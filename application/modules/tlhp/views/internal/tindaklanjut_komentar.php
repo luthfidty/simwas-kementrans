@@ -1,0 +1,72 @@
+<div class="direct-chat-messages" style="max-height: 250px;height: auto;">
+	<?php
+	if ($komentar_result) 
+	{
+		foreach ($komentar_result as $row) 
+		{
+			if ($row->created_by == $this->auth->user_id()) 
+			{
+				$position  = 'right';
+				$position2 = 'right';
+				$position3 = 'left';
+			}
+			else
+			{
+				$position  = '';
+				$position2 = 'left';
+				$position3 = 'right';
+			}
+
+			$exOn  = explode(" ", $row->created_on);
+			$exJam = explode(":", $exOn[1]);
+
+			if ($exJam[0] <= 12) 
+			{
+				$time_format = 'AM';
+			}
+			else
+			{
+				$time_format = 'PM';
+			}
+
+			if ($row->foto != '') 
+			{
+				$foto = $row->foto;
+			}
+			else
+			{
+				$foto = base_url().'/assets/simwas-assets/dist/img/user2-160x160.jpg';
+			}
+
+			if ($row->nama != '') 
+			{
+				$sender_name = $row->nama;
+			}
+			else
+			{
+				$sender_name = $row->display_name;
+			}
+			?>
+			<div class="direct-chat-msg <?=$position?>">
+				<div class="direct-chat-infos clearfix">
+					<span class="direct-chat-name float-<?=$position2?>"><?=$sender_name?></span>
+					<span class="direct-chat-timestamp float-<?=$position3?>"><?=tanggal($row->created_on)?> <?=$exJam[0]?> : <?=$exJam[1]?> <?=$time_format?></span>
+				</div>
+				<img class="direct-chat-img" src="<?=$foto?>" alt="message user image">
+				<div class="direct-chat-text">
+					<?=$row->message?>
+				</div>
+			</div>
+			<?php
+		}
+	}
+	else
+	{
+		?>
+		<center>
+			<h6 style="background-image: -webkit-linear-gradient(top,#ffbbbb,#ff4545);padding: 10px;font-weight: 800;color: white;border-radius: 5px;"><i class="fa fa-info-circle"></i> Data komentar tidak tersedia :(</h6>
+		</center>
+		<?php
+	}
+	?>
+</div>

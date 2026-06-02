@@ -1,0 +1,22 @@
+/application/config/config.php
+/application/config/database.php
+
+# User-uploaded content
+/uploads/lampiran/
+/uploads/profile/
+/uploads/image/
+/uploads/captcha/
+
+# Composer
+/vendor/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# CodeIgniter generated files
+/.htaccess
+/composer.lock
+
+# Readme files
+README.md
