@@ -32,7 +32,7 @@ class Ebmn extends Cms_Controller {
 		$status    		= base64_decode($this->uri->segment(5));
 		$nomor_surat    = base64_decode($this->uri->segment(6));
 
-		$this->db->select("a.*, b.signature as signature_pemakai, c.signature as signature_memvalidasi, c.nama as nama_memvalidasi, d.signature as signature_menyetujui, d.nama as nama_menyetujui, e.signature as signature_mengetahui, e.nama as nama_mengetahui, f.nomor as nomor_st, f.tanggal as tanggal_st", false);
+		$this->db->select("a.*, b.signature as signature_pemakai, c.signature as signature_memvalidasi, c.nama as nama_memvalidasi, d.signature as signature_menyetujui, d.nama as nama_menyetujui, d.nip as nip_menyetujui, d.jabatan as jabatan_menyetujui, e.signature as signature_mengetahui, e.nama as nama_mengetahui, e.nip as nip_mengetahui, e.jabatan as jabatan_mengetahui", false);
 		$this->db->from("z_bmn_peminjaman a");
 		$this->db->join("z_manajemen_auditor b","a.pegawai_id = b.id AND b.deleted = 0","LEFT");
 		$this->db->join("z_manajemen_auditor c","a.memvalidasi_pegawai_id = c.id AND c.deleted = 0","LEFT");
@@ -137,7 +137,7 @@ class Ebmn extends Cms_Controller {
 		$kode = base64_decode($this->uri->segment(4));
 
 		$this->db->select("a.*, b.signature as signature_pemakai, c.signature as signature_memvalidasi, c.nama as nama_memvalidasi, c.jabatan as jabatan_memvalidasi, c.nip as nip_memvalidasi, d.signature as signature_menyetujui, d.nama as nama_menyetujui, d.jabatan as jabatan_menyetujui, d.nip as nip_menyetujui, e.signature as signature_mengetahui, e.nama as nama_mengetahui, e.jabatan as jabatan_mengetahui, e.nip as nip_mengetahui, f.signature as signature_menerima, f.nama as nama_menerima, f.jabatan as jabatan_menerima, f.nip as nip_menerima, x.nomor as nomor_surat, x.kode as kode_pengembalian, x.tanggal as tanggal_penyerahan, x.pengajuan_status as pengajuan_status_pengembalian, x.mengetahui_pegawai_jabatan as mengetahui_pegawai_jabatan_pengembalian, g.nomor as nomor_st, g.tanggal as tanggal_st", false);
-		$this->db->from("z_bmn_peminjaman a");
+		$this->db->from("z_bmn_peminjaman a"); // <--- TAMBAHKAN BARIS INI KEMBALI
 		$this->db->join("z_bmn_pengembalian x","a.id = x.peminjaman_id AND x.deleted = 0");
 		$this->db->join("z_manajemen_auditor b","a.pegawai_id = b.id AND b.deleted = 0","LEFT");
 		$this->db->join("z_manajemen_auditor c","x.memvalidasi_pegawai_id = c.id AND c.deleted = 0","LEFT");

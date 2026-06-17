@@ -245,6 +245,13 @@
 	$(document).ready(function(){
 		$('#detail_proses').modal('show');	
 
+		$('#menerima_pegawai_id').select2({
+            dropdownParent: $('#detail_proses'), // Wajib ada agar tidak nge-bug di dalam Modal
+            placeholder: "Ketik untuk mencari nama penerima...",
+            allowClear: true,
+            width: '100%'
+        });
+
         $('#tanggal_peminjaman').datetimepicker({
 			format: 'Y-MM-DD'
 		});

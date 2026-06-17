@@ -183,4 +183,105 @@ class Manajemen extends Cms_Controller {
 
 		die(json_encode($result));
 	}
+
+	public function upload_scan_surat()
+    {
+        $this->auth->restrict('Ebmn.Manajemen.Pesanan');
+        $peminjaman_id = $this->input->post('peminjaman_id');
+
+        // Setting lokasi penyimpanan (Pastikan folder ini ada!)
+        $config['upload_path']   = FCPATH . 'uploads/lampiran/ebmn/scan/'; 
+        $config['allowed_types'] = 'pdf';
+        $config['max_size']      = 5120; // Maksimal 5MB
+        $config['encrypt_name']  = TRUE; // Mengubah nama file acak agar tidak bentrok
+
+        $this->load->library('upload', $config);
+
+        // Jika folder 'scan' belum ada, buat otomatis
+        if (!is_dir($config['upload_path'])) {
+            mkdir($config['upload_path'], 0777, TRUE);
+        }
+
+        if (!$this->upload->do_upload('file_scan')) 
+        {
+            // Jika gagal upload
+            $error = $this->upload->display_errors('','');
+            Template::set_message('Gagal mengupload dokumen: ' . $error, 'error');
+        } 
+        else 
+        {
+            // Jika sukses, simpan nama filenya ke database
+            $uploadData = $this->upload->data();
+            $fileName   = $uploadData['file_name'];
+
+            $this->db->where('id', $peminjaman_id);
+            $this->db->update('z_bmn_peminjaman', array('file_scan_surat' => $fileName));
+
+            Template::set_message('Dokumen TTD Basah berhasil diupload!', 'success');
+        }
+
+        // Arahkan kembali ke tab Disetujui
+        Template::redirect('/ebmn/manajemen/pesanan/?tabs=terima');
+    }
+
+	public function upload_scan_pengembalian()
+    {
+        $this->auth->restrict('Ebmn.Manajemen.Pesanan');
+        $peminjaman_id = $this->input->post('peminjaman_id');
+
+        // Kita satukan foldernya agar tidak repot
+        $config['upload_path']   = FCPATH . 'uploads/lampiran/ebmn/scan/'; 
+        $config['allowed_types'] = 'pdf';
+        $config['max_size']      = 5120; // 5MB
+        $config['encrypt_name']  = TRUE; 
+
+        $this->load->library('upload', $config);
+        
+        // Agar class upload reset state untuk multiple uploads
+        $this->upload->initialize($config);
+
+        if (!is_dir($config['upload_path'])) {
+            mkdir($config['upload_path'], 0777, TRUE);
+        }
+
+        if (!$this->upload->do_upload('file_scan')) 
+        {
+            $error = $this->upload->display_errors('','');
+            Template::set_message('Gagal mengupload dokumen: ' . $error, 'error');
+        } 
+        else 
+        {
+            $uploadData = $this->upload->data();
+            $fileName   = $uploadData['file_name'];
+
+            // Simpan ke kolom file_scan_pengembalian
+            $this->db->where('id', $peminjaman_id);
+            $this->db->update('z_bmn_peminjaman', array('file_scan_pengembalian' => $fileName));
+
+            Template::set_message('Dokumen TTD Basah Pengembalian berhasil diupload!', 'success');
+        }
+
+        // Kembali ke tab Selesai
+        Template::redirect('/ebmn/manajemen/pesanan/?tabs=selesai');
+    }
+
+	public function dokumen()
+    {
+        $this->auth->restrict('Ebmn.Manajemen.Pesanan');
+        $tabs = $this->input->get('tabs');
+        if (empty($tabs)) {
+            $tabs = 'peminjaman'; // Tab default saat halaman dibuka
+        }
+
+        // Ambil data dari model
+        $result_peminjaman = $this->bmn_model->get_dokumen_peminjaman($this->auth->user_id());
+        Template::set('result_peminjaman', $result_peminjaman);
+
+        $result_pengembalian = $this->bmn_model->get_dokumen_pengembalian($this->auth->user_id());
+        Template::set('result_pengembalian', $result_pengembalian);
+
+        Template::set('tabs', $tabs);
+        Template::set('toolbar_title', 'Arsip Dokumen PDF');
+        Template::render('wide_simwas'); 
+    }
 }

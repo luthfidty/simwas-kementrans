@@ -1,28 +1,73 @@
 <style type="text/css">
-	.dt-buttons {
-		width: 100%;
-		margin-bottom: 10px;
+
+	.main-sidebar {
+        position: fixed !important;
+        height: 100vh !important;
+        overflow-y: auto !important;
+    }
+	/* ======= CUSTOM DATATABLES ALIGNMENT (BAWAAN FILE) ======= */
+	.dt-buttons { width: 100%; margin-bottom: 10px; }
+	.dt-buttons.btn-group{ width: auto !important; float: left; margin-right: 2%; }
+	.dataTables_filter { float: left; margin-top: 4px; margin-right: 2%; text-align: left; }
+	.dataTables_info { float: right; }
+	.dataTables_length{ float: right; margin-top: 4px; margin-left: 2%; }
+
+	/* ======= MODERNISASI UI & ANIMASI (DARI SEKRETARIAT) ======= */
+	.text-overflow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	article.breadcrumbs { display: none; }
+	.fcgrey-light { color:#ccc; }
+	.toast { opacity: 1; }
+	
+	::-webkit-scrollbar { width: 8px; height: 8px; }
+	::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+	::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+	::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+	.card-outline-tabs { border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border-radius: 12px; }
+	.card-primary.card-outline-tabs>.card-header a.active { border-top: 4px solid #17a2b8; border-radius: 10px 10px 0 0; }
+	.nav-tabs .nav-link { font-weight: 700; letter-spacing: 0.5px; padding: 12px 25px; transition: all 0.3s ease; }
+	.nav-tabs .nav-link.active { color: #17a2b8 !important; background-color: #fff; }
+	.nav-tabs .nav-link:hover:not(.active) { color: #17a2b8; background: #f8f9fa; border-radius: 10px 10px 0 0; }
+
+	.info-box { border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.06); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+	.info-box:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+	.info-box-text { font-weight: 800; font-size: 15px; letter-spacing: 0.5px; }
+
+	.btn-group { margin-bottom: 8px !important; box-shadow: 0 2px 6px rgba(0,0,0,0.03); border-radius: 8px; }
+	.btn-group .btn { border: 1px solid #f1f1f1; background: #fff; transition: all 0.2s ease; border-radius: 8px !important; }
+	.btn-group .btn:hover { background: #f8f9fa; transform: translateX(4px); border-color: #17a2b8; color: #17a2b8; }
+	.btn-group .btn-danger.alert-box { background: #dc3545; color: white !important; border:none; animation: pulse 2s infinite; }
+	.btn-group .btn-default.w18 { background: #f8f9fa; font-weight: 800; color: #444; border-right: none; }
+
+	.table { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: none; }
+	.table thead tr:first-child td { background: linear-gradient(135deg, #17a2b8, #117a8b) !important; color: white; border: none; font-weight: 600; letter-spacing: 0.5px; }
+	.table thead tr:nth-child(2) td { background: #e0f3f6 !important; font-weight: 800; border-color: #bee5eb !important; color: #0c5460; }
+	.table tbody tr { transition: background 0.2s; }
+	.table tbody tr:hover { background-color: #f1f8fa !important; }
+
+	center h5 b { border-radius: 25px; box-shadow: 0 4px 10px rgba(23, 162, 184, 0.4); padding: 8px 25px !important; font-size: 15px; letter-spacing: 1px; display: inline-block; }
+	hr.hr-dash { border-top: 2px dashed #cbd5e1; margin-top: 1.5rem; }
+
+	@keyframes pulse {
+		0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.6); }
+		70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+		100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
 	}
-	.dt-buttons.btn-group{
-		width: auto !important;
-		float: left;
-		margin-right: 2%;
-	}
-	.dataTables_filter {
-		float: left;
-		margin-top: 4px;
-		margin-right: 2%;
-		text-align: left;
-	}
-	.dataTables_info {
-		float: right;
-	}
-	.dataTables_length{
-		float: right;
-		margin-top: 4px;
-		margin-left: 2%;
-	}
+
+	#slick-slider .col-lg-6:nth-child(2) > div,
+	#slick-slider-2 > div > div > div.col-lg-12 > div { background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px !important; box-shadow: 0 4px 15px rgba(0,0,0,0.02); padding: 20px !important; }
+	#slick-slider h5 u { text-decoration: none !important; border-bottom: 3px solid #17a2b8; padding-bottom: 6px; display: inline-block; margin-bottom: 15px; color: #0f172a !important; }
+	#slick-slider-2 h6 { border-bottom: none !important; position: relative; padding-bottom: 12px; margin-bottom: 18px !important; color: #0f172a !important; }
+	#slick-slider-2 h6::after { content: ''; position: absolute; left: 0; bottom: 0; width: 45px; height: 4px; background: #17a2b8; border-radius: 4px; }
+	#slick-slider ul, #slick-slider-2 ul { list-style-type: none; padding-left: 0 !important; }
+	#slick-slider ul li, #slick-slider-2 ul li { background: #ffffff; border-left: 4px solid #17a2b8; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+	#slick-slider ul li:hover, #slick-slider-2 ul li:hover { transform: translateX(5px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-left-color: #117a8b; }
+	#slick-slider ul li b, #slick-slider-2 ul li b { color: #1e293b !important; font-size: 14.5px; letter-spacing: 0.2px; }
+	#slick-slider ul li span, #slick-slider-2 ul li span { color: #64748b !important; font-size: 13px; font-weight: 500; display: inline-block; margin-top: 4px; }
+	.slick-dots li button:before { font-size: 12px; color: #cbd5e1; }
+	.slick-dots li.slick-active button:before { color: #17a2b8; }
 </style>
+
 <?php
 $list_tahun = array(
 	'' => 'Pilih Tahun',

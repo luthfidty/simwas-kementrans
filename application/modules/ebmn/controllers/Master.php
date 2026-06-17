@@ -693,6 +693,77 @@ class Master extends Cms_Controller {
     }
     return $hasil;
   }
+
+  public function aset_tik_delete($id_encoded = null)
+  {
+      $this->auth->restrict('Ebmn.Master.Aset_tik');
+      
+      // Jika $id_encoded kosong, coba ambil dari segment 4
+      if (empty($id_encoded)) {
+          $id_encoded = $this->uri->segment(4);
+      }
+      
+      $id = base64_decode($id_encoded);
+
+      if ($id) {
+        // ========================================================
+        // 1. CARI SIAPA SAJA YANG PESANANNYA AKAN DIBATALKAN
+        // ========================================================
+        $this->db->where('aset_id', $id);
+        $this->db->where('aset_kategori', 1); // 1 = TIK
+        $this->db->where('pengajuan_status', 1); // 1 = Diajukan/Menunggu
+        $pesanan_terdampak = $this->db->get('z_bmn_peminjaman')->result();
+
+        // Jika ada pesanan yang terdampak, buatkan notifikasi ke z_notifications
+        if (!empty($pesanan_terdampak)) {
+            foreach ($pesanan_terdampak as $pesanan) {
+                $data_notif = array(
+                    'received_id'      => $pesanan->created_by, // ID user yang mengajukan pinjaman
+                    'subject'          => 'Peminjaman Dibatalkan',
+                    'message'          => 'Pengajuan peminjaman aset Anda otomatis dibatalkan karena data barang ditarik/dihapus oleh Admin.',
+                    'url'              => 'ebmn/manajemen/pesanan?tab=ditolak',
+                    'read'             => 0, // 0 = Belum dibaca (akan muncul badge merah)
+                    'created_by'       => $this->auth->user_id(), // Admin yang melakukan penghapusan
+                    'created_username' => $this->auth->user_name(),
+                    'created_on'       => date('Y-m-d H:i:s')
+                );
+                
+                // Insert ke tabel notifikasi yang benar
+                $this->db->insert('z_notifications', $data_notif); 
+            }
+        }
+
+        // ========================================================
+        // 2. LOGIKA PEMBATALAN OTOMATIS
+        // ========================================================
+        $data_batal = array(
+            'pengajuan_status' => 9, // PASTIKAN ANGKA INI ADALAH STATUS DITOLAK DI SISTEMMU
+            'keterangan'       => 'Sistem: Pengajuan dibatalkan otomatis karena data aset telah ditarik/dihapus oleh Administrator.' 
+        );
+        
+        $this->db->where('aset_id', $id);
+        $this->db->where('aset_kategori', 1); 
+        $this->db->where('pengajuan_status', 1); 
+        $this->db->update('z_bmn_peminjaman', $data_batal);
+
+
+          // ========================================================
+          // 2. LOGIKA HAPUS MASTER BARANG
+          // ========================================================
+          $this->db->where('id', $id);
+          $delete = $this->db->delete('z_bmn_aset_tik');
+
+          if ($delete) {
+              Template::set_message('Data Aset berhasil dihapus dan pengajuan peminjaman terkait telah dibatalkan otomatis.', 'success');
+          } else {
+              Template::set_message('Gagal menghapus data aset.', 'error');
+          }
+      } else {
+          Template::set_message('ID Aset tidak valid.', 'error');
+      }
+
+      redirect('ebmn/master/aset_tik');
+  }
   
   public function aset_non_tik()
   {
@@ -805,6 +876,215 @@ class Master extends Cms_Controller {
     die(json_encode($result));
   }
   
+  public function aset_non_tik_manage($encoded_id = null)
+  {
+    $this->auth->restrict('Ebmn.Master.Aset_non_tik');
+    if (empty($encoded_id)) {
+        $encoded_id = $this->uri->segment(4);
+    }
+
+    $id = $encoded_id ? base64_decode($encoded_id) : null;
+    
+    // Ambil data untuk Edit
+    $detail = null;
+    if ($id) {
+        $detail = $this->bmn_aset_non_tik_model->get_detail($id);
+    }
+    Template::set('detail', $detail);
+
+    $list_jenis_bmn = array(
+      '0' => 'ASET BMN',
+      '1' => 'NON BMN',
+    );
+    Template::set('list_jenis_bmn', $list_jenis_bmn);
+
+    $list_tahun = array(
+      '' => 'Pilih Tahun',
+      date('Y',strtotime('-25 years')) => date('Y',strtotime('-25 years')),
+      date('Y',strtotime('-24 years')) => date('Y',strtotime('-24 years')),
+      date('Y',strtotime('-23 years')) => date('Y',strtotime('-23 years')),
+      date('Y',strtotime('-22 years')) => date('Y',strtotime('-22 years')),
+      date('Y',strtotime('-21 years')) => date('Y',strtotime('-21 years')),
+      date('Y',strtotime('-20 years')) => date('Y',strtotime('-20 years')),
+      date('Y',strtotime('-19 years')) => date('Y',strtotime('-19 years')),
+      date('Y',strtotime('-18 years')) => date('Y',strtotime('-18 years')),
+      date('Y',strtotime('-17 years')) => date('Y',strtotime('-17 years')),
+      date('Y',strtotime('-16 years')) => date('Y',strtotime('-16 years')),
+      date('Y',strtotime('-15 years')) => date('Y',strtotime('-15 years')),
+      date('Y',strtotime('-14 years')) => date('Y',strtotime('-14 years')),
+      date('Y',strtotime('-13 years')) => date('Y',strtotime('-13 years')),
+      date('Y',strtotime('-12 years')) => date('Y',strtotime('-12 years')),
+      date('Y',strtotime('-11 years')) => date('Y',strtotime('-11 years')),
+      date('Y',strtotime('-10 years')) => date('Y',strtotime('-10 years')),
+      date('Y',strtotime('-9 years')) => date('Y',strtotime('-9 years')),
+      date('Y',strtotime('-8 years')) => date('Y',strtotime('-8 years')),
+      date('Y',strtotime('-7 years')) => date('Y',strtotime('-7 years')),
+      date('Y',strtotime('-6 years')) => date('Y',strtotime('-6 years')),
+      date('Y',strtotime('-5 years')) => date('Y',strtotime('-5 years')),
+      date('Y',strtotime('-4 years')) => date('Y',strtotime('-4 years')),
+      date('Y',strtotime('-3 years')) => date('Y',strtotime('-3 years')),
+      date('Y',strtotime('-2 years')) => date('Y',strtotime('-2 years')),
+      date('Y',strtotime('-1 years')) => date('Y',strtotime('-1 years')),
+      date('Y') => date('Y'),
+      date('Y',strtotime('+1 years')) => date('Y',strtotime('+1 years'))
+    );
+    Template::set('list_tahun', $list_tahun);
+
+    $list_kondisi = array(
+      'Baik'         => 'Baik',
+      'Rusak Ringan' => 'Rusak Ringan',
+      'Rusak Berat'  => 'Rusak Berat',
+    );
+    Template::set('list_kondisi', $list_kondisi);
+    
+    $list_kelompok['ALL'] = 'Pilih Semua';
+    $query_kelompok = $this->bmn_aset_non_tik_model->get_group('kelompok');
+    foreach ($query_kelompok as $row) {
+      $list_kelompok[$row->kelompok] = $row->kelompok;
+    }
+    Template::set('list_kelompok', $list_kelompok);
+
+    $list_sub_kelompok['ALL'] = 'Pilih Semua';
+    $query_subkelompok = $this->bmn_aset_non_tik_model->get_group('sub_kelompok');
+    foreach ($query_subkelompok as $row) {
+      $list_sub_kelompok[$row->sub_kelompok] = $row->sub_kelompok;
+    }
+    Template::set('list_sub_kelompok', $list_sub_kelompok);
+
+    if ($this->input->post('submit')) {
+      $return = $this->aset_non_tik_save();
+      if ($return) {
+        Template::set_message('Data aset Non-TIK berhasil disimpan', 'success');
+        Template::redirect($this->module_path.$this->controller_path.'/aset_non_tik');
+      } else {
+        Template::set_message('Data aset Non-TIK gagal disimpan', 'error');
+        Template::redirect($this->module_path.$this->controller_path.'/aset_non_tik');
+      }
+    }
+        
+    Template::set('toolbar_title', ($id ? 'Edit Aset Non-TIK' : 'Tambah Aset Non-TIK'));
+    Template::render();
+  }
+
+  public function aset_non_tik_save()
+  {
+    $this->auth->restrict('Ebmn.Master.Aset_non_tik');
+    
+    $id                      = $this->input->post('id');
+    $non_bmn                 = $this->input->post('non_bmn');
+    $nup                     = $this->input->post('nup');
+    $kode_barang             = $this->input->post('kode_barang');
+    $tahun                   = $this->input->post('tahun');
+    $kelompok                = $this->input->post('kelompok');
+    $sub_kelompok            = $this->input->post('sub_kelompok');
+    $nama_barang             = $this->input->post('nama_barang');
+    $tanggal                 = $this->input->post('tanggal');
+    $tanggal_perolehan       = $this->input->post('tanggal_perolehan');
+    $tgl_buku                = $this->input->post('tgl_buku');
+    $tgl_rekam               = $this->input->post('tgl_rekam');
+    $tgl_rekam_pertama       = $this->input->post('tgl_rekam_pertama');
+    $nilai_perolehan_pertama = $this->input->post('nilai_perolehan_pertama');
+    $nilai_mutasi            = $this->input->post('nilai_mutasi');
+    $nilai_perolehan         = $this->input->post('nilai_perolehan');
+    $nilai_penyusutan        = $this->input->post('nilai_penyusutan');
+    $nilai_buku              = $this->input->post('nilai_buku');
+    $kondisi                 = $this->input->post('kondisi');
+    $merk                    = $this->input->post('merk');
+    $kuantitas               = $this->input->post('kuantitas');
+    $tgl_tarik               = $this->input->post('tgl_tarik');
+    $deskripsi_barang        = $this->input->post('deskripsi_barang');
+
+    if ($tanggal == '') { $tanggal = null; }
+    if ($tanggal_perolehan == '') { $tanggal_perolehan = null; }
+    if ($tgl_buku == '') { $tgl_buku = null; }
+    if ($tgl_rekam == '') { $tgl_rekam = null; }
+    if ($tgl_rekam_pertama == '') { $tgl_rekam_pertama = null; }
+    if ($tgl_tarik == '') { $tgl_tarik = null; }
+
+    if ($nilai_perolehan_pertama == '') { $nilai_perolehan_pertama = 0; }
+    if ($nilai_mutasi == '') { $nilai_mutasi = 0; }
+    if ($nilai_perolehan == '') { $nilai_perolehan = 0; }
+    if ($nilai_penyusutan == '') { $nilai_penyusutan = 0; }
+    if ($nilai_buku == '') { $nilai_buku = 0; }
+
+    // Array data yang disesuaikan dengan struktur tabel Non-TIK
+    $data = array(
+        "non_bmn"                 => $non_bmn,
+        "nup"                     => $nup,
+        "kode_barang"             => $kode_barang,
+        "tahun"                   => $tahun,
+        "kelompok"                => $kelompok,
+        "sub_kelompok"            => $sub_kelompok,
+        "nama_barang"             => $nama_barang,
+        "tanggal"                 => $tanggal,
+        "tanggal_perolehan"       => $tanggal_perolehan,
+        "tgl_buku"                => $tgl_buku,
+        "tgl_rekam"               => $tgl_rekam,
+        "tgl_rekam_pertama"       => $tgl_rekam_pertama,
+        "nilai_perolehan_pertama" => $nilai_perolehan_pertama,
+        "nilai_mutasi"            => $nilai_mutasi,
+        "nilai_perolehan"         => $nilai_perolehan,
+        "nilai_penyusutan"        => $nilai_penyusutan,
+        "nilai_buku"              => $nilai_buku,
+        "kondisi"                 => $kondisi,
+        "merk"                    => $merk,
+        "kuantitas"               => $kuantitas,
+        "tgl_tarik"               => $tgl_tarik,
+        "deskripsi_barang"        => $deskripsi_barang
+    );
+
+    if (!empty($id)) {
+        // Mode UPDATE (Karena ada ID)
+        $data['modified_by']       = $this->auth->user_id();
+        $data['modified_on']       = date('Y-m-d H:i:s');
+        $this->db->where("id", $id);
+        $hasil = $this->db->update("z_bmn_aset_non_tik", $data);
+    } else {
+        // Mode INSERT (Data Baru)
+        $data['created_by']        = $this->auth->user_id();
+        $data['created_on']        = date('Y-m-d H:i:s');
+        $hasil = $this->db->insert("z_bmn_aset_non_tik", $data);
+    }
+
+    if ($hasil) {
+        Template::set_message('Data berhasil disimpan', 'success');
+        redirect('ebmn/master/aset_non_tik');
+    } else {
+        Template::set_message('Data gagal disimpan', 'error');
+        redirect('ebmn/master/aset_non_tik');
+    }
+    return $hasil;
+  }
+
+  public function aset_non_tik_delete($id_encoded = null)
+  {
+      $this->auth->restrict('Ebmn.Master.Aset_non_tik');
+
+      // Jika ID dari URL kosong, ambil dari segment 4 (cara cadangan)
+      if (empty($id_encoded)) {
+          $id_encoded = $this->uri->segment(4);
+      }
+
+      $id = base64_decode($id_encoded);
+
+      if ($id) {
+          // Hapus data dari database
+          $this->db->where('id', $id);
+          $delete = $this->db->delete('z_bmn_aset_non_tik');
+
+          if ($delete) {
+              Template::set_message('Data aset berhasil dihapus', 'success');
+          } else {
+              Template::set_message('Data gagal dihapus', 'error');
+          }
+      } else {
+          Template::set_message('ID tidak valid', 'error');
+      }
+
+      // Redirect kembali ke halaman list
+      redirect('ebmn/master/aset_non_tik');
+  }
+
   public function aset_alat_angkutan()
   {
     $this->auth->restrict('Ebmn.Master.Aset_alat_angkutan');
@@ -1080,7 +1360,19 @@ class Master extends Cms_Controller {
     }
     die(json_encode($result));
   }
-  
+  public function aset_alat_angkutan_delete($id_encoded = null)
+  {
+      $this->auth->restrict('Ebmn.Master.Aset_alat_angkutan');
+      $id = base64_decode($id_encoded);
+
+      if ($id) {
+          $this->db->where('id', $id);
+          $this->db->delete('z_bmn_aset_alat_angkutan'); // Sesuaikan nama tabel
+          Template::set_message('Data Alat Angkutan berhasil dihapus', 'success');
+      }
+      redirect('ebmn/master/aset_alat_angkutan');
+  }
+
   public function aset_image()
   {
     $this->auth->restrict('Ebmn.Master.Aset_tik');
@@ -1301,41 +1593,47 @@ class Master extends Cms_Controller {
     die(json_encode($result));
   }
   
-  public function aset_image_add()
-  {
+  // GANTI FUNGSI INI DI MASTER.PHP
+public function aset_image_add()
+{
     $this->auth->restrict('Ebmn.Master.Aset_tik');
+    
+    // Ambil ID dari URL (Sangat Aman)
     $bmn_aset_kategori = base64_decode($this->uri->segment(4));
     $bmn_aset_id       = base64_decode($this->uri->segment(5));
     
     if ($this->input->post('submit'))
     {
-      $bmn_aset_id = $this->input->post('bmn_aset_id');
-      $return      = $this->aset_image_save();
-      if ($return)
-      {
-        Template::set_message('Foto berhasil disimpan', 'success');
-        Template::redirect($this->module_path.$this->controller_path.'/aset_image/'.base64_encode($bmn_aset_kategori).'/'.base64_encode($bmn_aset_id));
-      }
-      else
-      {
-        Template::set_message('Foto gagal disimpan', 'error');
-        Template::redirect($this->module_path.$this->controller_path.'/aset_image/'.base64_encode($bmn_aset_kategori).'/'.base64_encode($bmn_aset_id));
-      }
+        // Kirim ID langsung sebagai parameter, jangan ambil dari POST
+        $return = $this->aset_image_save($bmn_aset_kategori, $bmn_aset_id);
+        
+        if ($return)
+        {
+            Template::set_message('Foto berhasil disimpan', 'success');
+            Template::redirect($this->module_path.$this->controller_path.'/aset_image/'.base64_encode($bmn_aset_kategori).'/'.base64_encode($bmn_aset_id));
+        }
+        else
+        {
+            Template::set_message('Foto gagal disimpan', 'error');
+            Template::redirect($this->module_path.$this->controller_path.'/aset_image/'.base64_encode($bmn_aset_kategori).'/'.base64_encode($bmn_aset_id));
+        }
     }
     
     Template::set('bmn_aset_kategori', $bmn_aset_kategori);
     Template::set('bmn_aset_id', $bmn_aset_id);
     Template::set('toolbar_title','Tambah Foto Barang');
     Template::render();
-  }
-  
-  public function aset_image_save()
-  {
-    $bmn_aset_kategori    = $this->input->post('bmn_aset_kategori');
-    $bmn_aset_id          = $this->input->post('bmn_aset_id');
-    $keterangan           = $this->input->post('keterangan');
-    $fileStatus           = false;
-    $uploaddir            = './uploads/lampiran/ebmn/master/';
+}
+
+public function aset_image_save($kategori_param = 0, $id_param = 0)
+{
+    // Mengambil nilai, jika parameter kosong, ambil dari URL segment
+    $bmn_aset_kategori = !empty($kategori_param) ? (int)$kategori_param : (int)base64_decode($this->uri->segment(4));
+    $bmn_aset_id       = !empty($id_param) ? (int)$id_param : (int)base64_decode($this->uri->segment(5));
+    
+    $keterangan        = $this->input->post('keterangan');
+    $fileStatus        = false;
+    $uploaddir         = './uploads/lampiran/ebmn/master/';
     
     $config = array(
       'upload_path'   => $uploaddir,
@@ -1344,54 +1642,52 @@ class Master extends Cms_Controller {
       'overwrite'     => TRUE, 
     );
     $this->load->library('upload', $config);
-    $files = array();
-    foreach ($_FILES['files']['error'] as $key => $error) {
-      if ($error == UPLOAD_ERR_OK) {
-        $_FILES['files[]']['name']= $_FILES['files']['name'][$key];
-        $_FILES['files[]']['type']= $_FILES['files']['type'][$key];
-        $_FILES['files[]']['tmp_name']= $_FILES['files']['tmp_name'][$key];
-        $_FILES['files[]']['error']= $_FILES['files']['error'][$key];
-        $_FILES['files[]']['size']= $_FILES['files']['size'][$key];
-        $nama_file  = time() . '_' . $_FILES['files']["name"][$key];
-        $size_file  = $_FILES['files']['size'][$key];
-        $ext_file   = pathinfo($nama_file, PATHINFO_EXTENSION);
-        $files[]    = $nama_file;
-        $config['file_name'] = $nama_file;
-        $this->upload->initialize($config);
-
-        if ($this->upload->do_upload('files[]')) {
-					$upload = $this->upload->data();
-					// Validasi MIME type dan isi file
-					$file_path = $upload['full_path'];
-					$result_file = check_file_content($file_path);
-					if ($result_file['status']) {
-						$fileStatus = true;
-					} else {
-						$fileStatus = false;
-						$error = array('error' => $result_file['error']);
-						unlink($file_path); // Hapus file yang tidak valid
-					}
-	
-					if ($fileStatus) {
-						$data = array(
-              "bmn_aset_kategori" => $bmn_aset_kategori,
-              "bmn_aset_id"       => $bmn_aset_id,
-              "keterangan"        => $keterangan,
-            );
-            $data['file_pendukung']   = $nama_file;
-            $data['file_ukuran']      = $size_file;
-            $data['file_tipe']        = strtolower($ext_file);
-            $data['created_by']       = $this->auth->user_id();
-            $data['created_username'] = $this->auth->user_name();
-            $data['created_on']       = date('Y-m-d H:i:s', time());
-            $this->bmn_aset_image_model->insert($data);
-					}
-				}
-      }
-    }
     
+    if(isset($_FILES['files']['error'])) {
+        foreach ($_FILES['files']['error'] as $key => $error) {
+          if ($error == UPLOAD_ERR_OK) {
+            $_FILES['files[]']['name']     = $_FILES['files']['name'][$key];
+            $_FILES['files[]']['type']     = $_FILES['files']['type'][$key];
+            $_FILES['files[]']['tmp_name'] = $_FILES['files']['tmp_name'][$key];
+            $_FILES['files[]']['error']    = $_FILES['files']['error'][$key];
+            $_FILES['files[]']['size']     = $_FILES['files']['size'][$key];
+            $nama_file  = time() . '_' . $_FILES['files']["name"][$key];
+            $size_file  = $_FILES['files']['size'][$key];
+            $ext_file   = pathinfo($nama_file, PATHINFO_EXTENSION);
+            $config['file_name'] = $nama_file;
+            $this->upload->initialize($config);
+
+            if ($this->upload->do_upload('files[]')) {
+              $upload = $this->upload->data();
+              $file_path = $upload['full_path'];
+              $result_file = check_file_content($file_path);
+              
+              if ($result_file['status']) {
+                $fileStatus = true;
+                
+                $data = array(
+                  "bmn_aset_kategori" => $bmn_aset_kategori,
+                  "bmn_aset_id"       => $bmn_aset_id,
+                  "keterangan"        => $keterangan,
+                  "file_pendukung"    => $nama_file,
+                  "file_ukuran"       => $size_file,
+                  "file_tipe"         => strtolower($ext_file),
+                  "created_by"        => $this->auth->user_id(),
+                  "created_username"  => $this->auth->user_name(),
+                  "created_on"        => date('Y-m-d H:i:s', time())
+                );
+                
+                $this->bmn_aset_image_model->insert($data);
+              } else {
+                $fileStatus = false;
+                unlink($file_path);
+              }
+            }
+          }
+        }
+    }
     return $fileStatus;
-  }
+}
   
   public function aset_image_thumbnail()
   {

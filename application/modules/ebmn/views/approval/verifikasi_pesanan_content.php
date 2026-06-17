@@ -50,8 +50,12 @@ if ($result)
 							<tr>
 							<!-- <tr data-toggle="collapse" data-target="#tr-<?=$row->id?>" aria-expanded="false" aria-controls="tr-<?=$row->id?>" class="accordion-toggle"> -->
 								<td class="tvalign" width="25%"><img src="<?=base_url().'assets/simwas-assets/dist/img/user_blank.png'?>" class="img-circle-sm" title="<?=$row->pegawai_nama?>"> <b class="ml-2 fcgreen"><?=$row->pegawai_nama?></b></td>
-								<td class="tvalign"><?=$result_rinci[0]->pegawai_nip?></td>
-								<td class="tvalign"><?=$result_rinci[0]->pegawai_jabatan?></td>
+								<td class="tvalign">
+									<?= !empty($result_rinci[0]->manual_nip) ? $result_rinci[0]->manual_nip : $result_rinci[0]->pegawai_nip ?>
+								</td>
+								<td class="tvalign">
+									<?= !empty($result_rinci[0]->manual_jabatan) ? $result_rinci[0]->manual_jabatan : $result_rinci[0]->pegawai_jabatan ?>
+								</td>
 								<td class="tvalign" align="center"><span class="badge badge-primary fs12"><?=$metode?></span></td>
 								<td class="tvalign" align="center"><?=COUNT($result_rinci)?> Unit</td>
 							</tr>

@@ -115,9 +115,9 @@
 							<li class="nav-item">
 								<a class="nav-link text-gray <?php if ($tabs == 'pengembalian') { echo 'active'; } ?>" id="verifikasi-pengembalian-list-tab" data-toggle="pill" href="#verifikasi-pengembalian-list" role="tab" aria-controls="verifikasi-pengembalian-list" aria-selected="<?php if ($tabs == 'pengembalian') { echo 'true'; } else { echo 'false'; } ?>"><img class="dnone loading-verifikasi-pengembalian" src="<?php echo base_url(); ?>loading.gif"/> Pengembalian</a>
 							</li>
-							<li class="nav-item">
+							<!-- <li class="nav-item">
 								<a class="nav-link text-gray <?php if ($tabs == 'pemeliharaan') { echo 'active'; } ?>" id="verifikasi-pemeliharaan-list-tab" data-toggle="pill" href="#verifikasi-pemeliharaan-list" role="tab" aria-controls="verifikasi-pemeliharaan-list" aria-selected="<?php if ($tabs == 'pemeliharaan') { echo 'true'; } else { echo 'false'; } ?>"><img class="dnone loading-verifikasi-pemeliharaan" src="<?php echo base_url(); ?>loading.gif"/> Pemeliharaan</a>
-							</li>
+							</li> -->
 							<!-- <li class="nav-item">
 								<a class="nav-link text-gray <?php if ($tabs == 'pengajuan') { echo 'active'; } ?>" id="verifikasi-histori-tab" data-toggle="pill" href="#verifikasi-histori" role="tab" aria-controls="verifikasi-histori" aria-selected="<?php if ($tabs == 'pengajuan') { echo 'true'; } else { echo 'false'; } ?>"><img class="dnone loading-verifikasi-histori" src="<?php echo base_url(); ?>loading.gif"/> Pengajuan</a>
 							</li> -->
@@ -131,9 +131,9 @@
 							<div class="tab-pane fade <?php if ($tabs == 'pengembalian') { echo 'show active'; } ?>" id="verifikasi-pengembalian-list" role="tabpanel" aria-labelledby="verifikasi-pengembalian-list-tab" style="min-height:400px;">
 								<div id="verifikasi-pengembalian-content"></div>
 							</div>
-							<div class="tab-pane fade <?php if ($tabs == 'pemeliharaan') { echo 'show active'; } ?>" id="verifikasi-pemeliharaan-list" role="tabpanel" aria-labelledby="verifikasi-pemeliharaan-list-tab" style="min-height:400px;">
+							<!-- <div class="tab-pane fade <?php if ($tabs == 'pemeliharaan') { echo 'show active'; } ?>" id="verifikasi-pemeliharaan-list" role="tabpanel" aria-labelledby="verifikasi-pemeliharaan-list-tab" style="min-height:400px;">
 								<div id="verifikasi-pemeliharaan-content"></div>
-							</div>
+							</div> -->
 							<!-- <div class="tab-pane fade <?php if ($tabs == 'pengajuan') { echo 'show active'; } ?>" id="verifikasi-histori" role="tabpanel" aria-labelledby="verifikasi-histori-tab" style="min-height:400px;">
 								<div id="verifikasi-content-histori"></div>
 							</div> -->

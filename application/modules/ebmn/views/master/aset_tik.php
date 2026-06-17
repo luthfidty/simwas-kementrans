@@ -136,6 +136,12 @@
 											<button type="button" class="btn btn-default btn-xs action-foto" id="<?=$row->id?>" title="Manage Gambar"><i class="fa fa-camera"></i></button>
 											<button type="button" class="btn btn-default btn-xs action-deskripsi" id="<?=$row->id?>:<?=$row->kategori?>" title="Manage Deskripsi"><i class="fa fa-list"></i></button>
 											<button type="button" class="btn btn-default btn-xs action-detail" id="<?=$row->id?>:<?=$row->kategori?>" title="Detail"><i class="fa fa-search"></i></button>
+											<a href="<?= site_url('ebmn/master/aset_tik_delete/' . base64_encode($row->id)) ?>" 
+												class="btn btn-danger btn-xs" 
+												title="Hapus Data" 
+												onclick="return confirm('Yakin ingin menghapus data ini?')">
+													<i class="fa fa-trash"></i>
+											</a>
 										</td>
 									</tr>
 									<?php

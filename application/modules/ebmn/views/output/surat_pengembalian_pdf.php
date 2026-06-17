@@ -5,7 +5,15 @@
 	<meta charset="utf-8">
 	<title><?php echo isset($page_title) ? "{$page_title} : " : ''; e(class_exists('Settings_lib') ? settings_item('site.title') : 'kioslinecom'); ?> - <?php echo isset($toolbar_title) ? "{$toolbar_title}" : '';?></title>
 	<style type="text/css">
-		@page { margin: 20px; }
+		@page { 
+            margin-top: 70px;    /* Jarak atas untuk Page 2, 3, dst (lebih lega dan aman) */
+            margin-bottom: 20px; 
+            margin-left: 20px; 
+            margin-right: 20px; 
+        }
+        @page :first { 
+            margin-top: 20px;    /* Jarak atas khusus Page 1 dikembalikan seperti semula (mepet atas) */
+        }
 
 		#page_break {
 			page-break-after: always;
@@ -224,7 +232,7 @@
 					<!-- <td>&nbsp;</td> -->
 					<td>Alamat Kantor</td>
 					<td align="center"> : </td>
-					<td>Jln. Medan Merdeka Barat No. 9 Jakarta Pusat</td>
+					<td>Jalan TMP Kalibata Nomor 17, Kota Jakarta Selatan</td>
 				</tr>
 				<tr>
 					<td colspan="4">&nbsp;</td>
@@ -265,7 +273,7 @@
 					<td>&nbsp;</td>
 					<td>Alamat Kantor</td>
 					<td align="center"> : </td>
-					<td>Jln. Medan Merdeka Barat No. 9 Jakarta Pusat</td>
+					<td>Jalan TMP Kalibata Nomor 17, Kota Jakarta Selatan </td>
 				</tr>
 				<tr>
 					<td colspan="4">&nbsp;</td>
@@ -298,7 +306,7 @@
 					<td>&nbsp;</td>
 					<td>Alamat Kantor</td>
 					<td align="center"> : </td>
-					<td>Jln. Medan Merdeka Barat No. 9 Jakarta Pusat</td>
+					<td>Jalan TMP Kalibata Nomor 17, Kota Jakarta Selatan</td>
 				</tr>
 				<tr>
 					<td colspan="4">&nbsp;</td>
@@ -341,212 +349,189 @@
 				?>
 			</tr>
 			<?php
-			$no = 1;
-			foreach ($result as $row) 
-			{
-				$aset_result = Modules::run('ebmn/ebmn/get_aset', $row->aset_kategori, $row->aset_id);
-				?>
-				<tr>
-					<td align="center"><?=$no++?></td>
-					<td align="center"><?=$aset_result->nama_barang?></td>
-					<?php 
-					if ($result[0]->aset_kategori == 3) {
-						?>
-						<td align="center"><?=$aset_result->merk?> <?=$aset_result->type?></td>
-						<td align="center"><?=$aset_result->tahun?></td>
-						<td align="center"><?=$aset_result->no_rangka?></td>
-						<td align="center"><?=$aset_result->no_mesin?></td>
-						<td align="center"><?=$aset_result->no_polisi?></td>
-						<?php
-					} else {
-						?>
-						<td align="center"><?=$aset_result->merk?></td>
-						<td align="center"><?=date('Y', strtotime($aset_result->tanggal_perolehan))?></td>
-						<td align="center"><?=$aset_result->nup?></td>
-						<?php
-					}
-					?>
-				</tr>
-				<?php
-				}
-			?>
+            $no = 1;
+            foreach ($result as $row) 
+            {
+                $aset_result = Modules::run('ebmn/ebmn/get_aset', $row->aset_kategori, $row->aset_id);
+                
+                // Pastikan definisi variabel ada tepat di dalam perulangan
+                $jenis_type = '-';
+                if ($row->aset_kategori == 1) {
+                    $jenis_type = 'TIK';
+                } elseif ($row->aset_kategori == 2) {
+                    $jenis_type = 'NON-TIK';
+                } elseif ($row->aset_kategori == 3) {
+                    $jenis_type = 'Kendaraan';
+                }
+                ?>
+                <tr>
+                    <td align="center"><?=$no++?></td>
+                    <td align="center"><?=$aset_result->nama_barang?></td>
+                    <?php 
+                    if ($result[0]->aset_kategori == 3) {
+                        ?>
+                        <td align="center"><?=$aset_result->merk?> <?=$aset_result->type?></td>
+                        <td align="center"><?=$aset_result->tahun?></td>
+                        <td align="center"><?=$aset_result->no_rangka?></td>
+                        <td align="center"><?=$aset_result->no_mesin?></td>
+                        <td align="center"><?=$aset_result->no_polisi?></td>
+                        <?php
+                    } else {
+                        ?>
+                        <!-- Variabel jenis_type dipanggil di sini -->
+                        <td align="center"><?=$jenis_type?></td>
+                        <td align="center"><?=date('Y', strtotime($aset_result->tanggal_perolehan))?></td>
+                        <td align="center"><?=$aset_result->nup?></td>
+                        <?php
+                    }
+                    ?>
+                </tr>
+                <?php
+            }
+            ?>
 		</table>
-		<?php
-		if ($result[0]->aset_kategori == 3) {
-			?>
-			<table class="justify" align="center" width="90%" style="font-size: 12pt;">
-				<tr>
-					<td>&nbsp;</td>
-				</tr>
-				<tr>
-					<td>Surat Pengembalian Barang Inventaris ini berupa kunci kendaraan dan bukti kepemilikan berupa STNK Nomor: <?=$aset_header->no_stnk?></td>
-				</tr>
-			</table>
-			<?php
-		} else {
-			?>
-			<table class="justify" align="center" width="90%" style="font-size: 12pt;">
-				<tr>
-					<td>&nbsp;</td>
-				</tr>
-				<tr>
-					<td><strong>PIHAK KEDUA</strong> atas penyerahan barang milik negara tersebut telah melakukan pemeriksaan atas kondisi yang telah diserahkan, dan dinyatakan dalam keadaan baik serta lengkap peralatannya. Serah terima ini dilakukan sebagai pengembalian pemakaian barang inventaris kantor.</td>
-				</tr>
-				<tr>
-					<td>&nbsp;</td>
-				</tr>
-				<tr>
-					<td>Demikian Berita Acara ini dibuat untuk dipergunakan sebagaimana mestinya.</td>
-				</tr>
-			</table>
-			<?php
-		}
-		?>
-		<?php
-		if ($result[0]->aset_kategori == 3) {
-			?>
-			<table align="center" width="90%" style="font-size: 12pt;">
-				<tr>
-					<td colspan="3">&nbsp;</td>
-				</tr>
-				<tr>
-					<td align="center" width="40%">&nbsp;</td>
-					<td align="center" width="25%">&nbsp;</td>
-					<td>Jakarta, <?=tanggal($result[0]->tanggal_penyerahan)?></td>
-				</tr>
-				<tr>
-					<td align="center">&nbsp;</td>
-					<td align="center">&nbsp;</td>
-					<td>Menyetujui,</td>
-				</tr>
-				<tr>
-					<td align="center">Penanggungjawab</td>
-					<td align="center">&nbsp;</td>
-					<td><?=$result[0]->mengetahui_pegawai_jabatan_pengembalian?></td>
-				</tr>
-				<tr style="line-height: 70px;">
-					<td align="center">
-						<?php
-						if ($result[0]->pengajuan_status == 1 && $result[0]->penyerahan == 1 || $result[0]->pengajuan_status == 2 && $result[0]->penyerahan == 1 || $result[0]->pengajuan_status == 4 && $result[0]->penyerahan == 1 || $result[0]->pengajuan_status == 5 && $result[0]->penyerahan == 1 || $result[0]->pengajuan_status == 7 && $result[0]->penyerahan == 1) 
-						{
-							?>
-							<img src="<?=$result[0]->signature_pemakai?>" style="width: 40%;">
-							<?php
-						}
-						else
-						{
-							echo '&nbsp;';
-						}
-						?>
-					</td>
-					<td align="center">&nbsp;</td>
-					<td>
-						<?php
-						if ($result[0]->pengajuan_status == 7 && $result[0]->penyerahan == 1) 
-						{
-							?>
-							<img src="<?=$result[0]->signature_mengetahui?>" style="width: 45%;margin-left: 40px;">
-							<?php
-						}
-						else
-						{
-							echo '&nbsp;';
-						}
-						?>
-					</td>
-				</tr>
-				<tr>
-					<td align="center"><?=$result[0]->pegawai_nama?></td>
-					<td align="center">&nbsp;</td>
-					<td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<?=$result[0]->nama_mengetahui?></td>
-				</tr>
-			</table>
-			<?php
-		} else {
-			?>
-			<table align="center" width="90%" style="font-size: 12pt;">
-				<tr>
-					<td colspan="2">&nbsp;</td>
-				</tr>
-				<tr>
-					<td align="center" width="50%">Yang Menyerahkan,</td>
-					<td align="center" width="50%">Yang Menerima,</td>
-				</tr>
-				<tr style="line-height: 70px;">
-					<td align="center">
-						<?php
-							if ($result[0]->pengajuan_status_pengembalian == 1 || $result[0]->pengajuan_status_pengembalian == 2 || $result[0]->pengajuan_status_pengembalian == 4 || $result[0]->pengajuan_status_pengembalian == 5 || $result[0]->pengajuan_status_pengembalian == 7) 
-							{
-							?>
-							<img src="<?=$result[0]->signature_pemakai?>" style="width: 40%;">
-							<?php
-							}
-							else
-							{
-								echo '&nbsp;';
-							}
-						?>
-					</td>
-					<td align="center">
-						<?php
-							if ($result[0]->pengajuan_status_pengembalian == 5 || $result[0]->pengajuan_status_pengembalian == 7) 
-							{
-							?>
-							<img src="<?=$result[0]->signature_menerima?>" style="width: 40%;">
-							<?php
-							}
-							else
-							{
-								echo '&nbsp;';
-							}
-						?>
-					</td>
-				</tr>
-				<tr>
-					<td align="center"><?=$result[0]->pegawai_nama?></td>
-					<td align="center"><?=$result[0]->nama_menerima?></td>
-				</tr>
-			</table>
-			<?php
-		}
-		?>
-		
-		<!-- <table align="center" width="90%" style="font-size: 12pt;">
-			<tr>
-				<td>&nbsp;</td>
-			</tr>
-			<tr>
-				<td align="center">
-					Mengetahui,
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					<?php if ($result[0]->mengetahui_pegawai_jabatan_pengembalian != '') { echo $result[0]->mengetahui_pegawai_jabatan_pengembalian; } else { echo 'Sekretaris Inspektorat Jenderal'; } ?>
-				</td>
-			</tr>
-			<tr style="line-height: 70px;">
-				<td align="center">
-					<?php
-						if ($result[0]->pengajuan_status_pengembalian == 7) 
-						{
-						?>
-						<img src="<?=$result[0]->signature_mengetahui?>" style="width: 20%;">
-						<?php
-						}
-						else
-						{
-							echo '&nbsp;';
-						}
-					?>
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					<?=$result[0]->nama_mengetahui?>
-				</td>
-			</tr>
-		</table> -->
-	</div>
+		<!-- BUNGKUS DENGAN MASTER TABLE AGAR TIDAK TERPOTONG DAN TIDAK DUPLIKAT -->
+        <?php if ($result[0]->aset_kategori == 3) { ?>
+
+            <!-- TTD PENGEMBALIAN KENDARAAN (Kalimat penutup digabung ke dalam) -->
+            <table align="center" width="100%" style="font-size: 11pt; margin-top: 15px; border: none; page-break-inside: avoid;">
+                <tr>
+                    <td colspan="2" align="center" style="border: none;">
+                        <div style="width: 90%; text-align: justify; font-size: 12pt;">
+                            Surat Pengembalian Barang Inventaris ini berupa kunci kendaraan dan bukti kepemilikan berupa STNK Nomor: <?=$aset_header->no_stnk?><br><br>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td width="50%" align="center" style="border: none;">&nbsp;</td>
+                    <td width="50%" align="center" style="border: none;">Jakarta, <?=tanggal($result[0]->tanggal_penyerahan)?></td>
+                </tr>
+                <tr>
+                    <td align="center" style="border: none;">Penanggungjawab,</td>
+                    <td align="center" style="border: none;">Menyetujui/Menerima,</td>
+                </tr>
+                <tr>
+                    <td align="center" style="border: none;"><?=$result[0]->pegawai_jabatan?></td>
+                    <td align="center" style="border: none;"><?= !empty($result[0]->jabatan_menyetujui) ? $result[0]->jabatan_menyetujui : '-' ?></td>
+                </tr>
+                <tr>
+                    <td align="center" style="height: 90px; vertical-align: middle; border: none;">
+                        <!-- <?php if (in_array($result[0]->pengajuan_status_pengembalian, [1, 2, 4, 5, 7]) && !empty($result[0]->signature_pemakai)) { ?>
+                            <img src="<?=$result[0]->signature_pemakai?>" style="width: 40%; max-height: 70px; object-fit: contain;">
+                        <?php } ?> -->
+                    </td>
+                    <td align="center" style="vertical-align: middle; border: none;">
+                        <!-- <?php if ($result[0]->pengajuan_status_pengembalian == 7 && !empty($result[0]->signature_menyetujui)) { ?>
+                            <img src="<?=$result[0]->signature_menyetujui?>" style="width: 40%; max-height: 70px; object-fit: contain;">
+                        <?php } ?> -->
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center" style="border: none;"><u><?=$result[0]->pegawai_nama?></u></td>
+                    <td align="center" style="border: none;"><u><?= !empty($result[0]->nama_menyetujui) ? $result[0]->nama_menyetujui : '-' ?></u></td>
+                </tr>
+                <tr>
+                    <td align="center" style="border: none;">NIP. <?=$result[0]->pegawai_nip?></td>
+                    <td align="center" style="border: none;">NIP. <?= !empty($result[0]->nip_menyetujui) ? $result[0]->nip_menyetujui : '-' ?></td>
+                </tr>
+                
+                <tr><td colspan="2" style="border: none;">&nbsp;</td></tr>
+                
+                <tr>
+                    <td colspan="2" align="center" style="border: none;">Mengetahui,</td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center" style="border: none;"><?= !empty($result[0]->jabatan_mengetahui) ? $result[0]->jabatan_mengetahui : '-' ?></td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center" style="height: 90px; vertical-align: middle; border: none;">
+                        <!-- <?php if ($result[0]->pengajuan_status_pengembalian == 7 && !empty($result[0]->signature_mengetahui)) { ?>
+                            <img src="<?=$result[0]->signature_mengetahui?>" style="width: 20%; max-height: 70px; object-fit: contain;">
+                        <?php } ?> -->
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center" style="border: none;"><u><?= !empty($result[0]->nama_mengetahui) ? $result[0]->nama_mengetahui : '-' ?></u></td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center" style="border: none;">NIP. <?= !empty($result[0]->nip_mengetahui) ? $result[0]->nip_mengetahui : '-' ?></td>
+                </tr>
+            </table>
+
+        <?php } else { ?>
+            <!-- TEKS PARAGRAPH: Dibiarkan mengalir normal agar nyangkut di Halaman 1 -->
+            <table class="justify" align="center" width="90%" style="font-size: 12pt; margin-top: 10px; border: none;">
+                <tr>
+                    <td style="border: none; text-align: justify;"><strong>PIHAK KEDUA</strong> atas penyerahan barang milik negara tersebut telah melakukan pemeriksaan atas kondisi yang telah diserahkan, dan dinyatakan dalam keadaan baik serta lengkap peralatannya. Serah terima ini dilakukan sebagai pengembalian pemakaian barang inventaris kantor.</td>
+                </tr>
+            </table>
+
+            <!-- TTD PENGEMBALIAN BARANG TIK/NON-TIK (Kalimat penutup digabung ke dalam) -->
+            <table align="center" width="100%" style="font-size: 11pt; margin-top: 15px; border: none; page-break-inside: avoid;">
+                <tr>
+                    <td colspan="2" align="center" style="border: none;">
+                        <div style="width: 90%; text-align: justify; font-size: 12pt;">
+                            Demikian Berita Acara ini dibuat untuk dipergunakan sebagaimana mestinya.<br><br>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td width="50%" align="center" style="border: none;">&nbsp;</td>
+                    <td width="50%" align="center" style="border: none;">Jakarta, <?=tanggal($result[0]->tanggal_penyerahan)?></td>
+                </tr>
+                <tr>
+                    <td align="center" style="border: none;">Yang Menerima,</td>
+                    <td align="center" style="border: none;">Yang Menyerahkan,</td>
+                </tr>
+                <tr>
+                    <td align="center" style="border: none;"><?= !empty($result[0]->jabatan_menerima) ? $result[0]->jabatan_menerima : '-' ?></td>
+                    <td align="center" style="border: none;"><?=$result[0]->pegawai_jabatan?></td>
+                </tr>
+                <tr>
+                    <td align="center" style="height: 90px; vertical-align: middle; border: none;">
+                        <!-- <?php if (in_array($result[0]->pengajuan_status_pengembalian, [5, 7]) && !empty($result[0]->signature_menerima)) { ?>
+                            <img src="<?=$result[0]->signature_menerima?>" style="width: 40%; max-height: 70px; object-fit: contain;">
+                        <?php } ?> -->
+                    </td>
+                    <td align="center" style="vertical-align: middle; border: none;">
+                        <!-- <?php if (in_array($result[0]->pengajuan_status_pengembalian, [1, 2, 4, 5, 7]) && !empty($result[0]->signature_pemakai)) { ?>
+                            <img src="<?=$result[0]->signature_pemakai?>" style="width: 40%; max-height: 70px; object-fit: contain;">
+                        <?php } ?> -->
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center" style="border: none;"><u><?= !empty($result[0]->nama_menerima) ? $result[0]->nama_menerima : '-' ?></u></td>
+                    <td align="center" style="border: none;"><u><?=$result[0]->pegawai_nama?></u></td>
+                </tr>
+                <tr>
+                    <td align="center" style="border: none;">NIP. <?= !empty($result[0]->nip_menerima) ? $result[0]->nip_menerima : '-' ?></td>
+                    <td align="center" style="border: none;">NIP. <?=$result[0]->pegawai_nip?></td>
+                </tr>
+                
+                <tr><td colspan="2" style="border: none;">&nbsp;</td></tr>
+                
+                <tr>
+                    <td colspan="2" align="center" style="border: none;">Mengetahui,</td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center" style="border: none;"><?= !empty($result[0]->jabatan_mengetahui) ? $result[0]->jabatan_mengetahui : '-' ?></td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center" style="height: 90px; vertical-align: middle; border: none;">
+                        <!-- <?php if ($result[0]->pengajuan_status_pengembalian == 7 && !empty($result[0]->signature_mengetahui)) { ?>
+                            <img src="<?=$result[0]->signature_mengetahui?>" style="width: 20%; max-height: 70px; object-fit: contain;">
+                        <?php } ?> -->
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center" style="border: none;"><u><?= !empty($result[0]->nama_mengetahui) ? $result[0]->nama_mengetahui : '-' ?></u></td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center" style="border: none;">NIP. <?= !empty($result[0]->nip_mengetahui) ? $result[0]->nip_mengetahui : '-' ?></td>
+                </tr>
+            </table>
+
+        <?php } ?>
+    </div>
 </body>
 </html>

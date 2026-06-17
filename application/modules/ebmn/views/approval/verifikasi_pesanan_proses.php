@@ -131,45 +131,46 @@
 									<div class="col-sm-12">
 										<div class="form-group row mb-0">
 											<div class="col-sm-7">
-												<table align="center" width="100%" style="font-size: 11pt;">
+												<table align="center" width="100%" style="font-size: 11pt; table-layout: fixed; word-wrap: break-word;">
 													<tr>
-														<td colspan="6" style="line-height: 1;">&nbsp;</td>
+														<td width="33%" align="center" style="vertical-align: top; padding: 0 5px;">
+															<br>
+															Penanggungjawab/Pemakai,<br>
+															<?=$result[0]->pegawai_jabatan?>
+														</td>
+														<td width="33%" align="center" style="vertical-align: top; padding: 0 5px;">
+															<br>
+															Mengetahui,<br>
+															<span id="prev_jabatan_mengetahui">( Jabatan Mengetahui )</span>
+														</td>
+														<td width="33%" align="center" style="vertical-align: top; padding: 0 5px;">
+															Jakarta, <?=tanggal($result[0]->tanggal_pengambilan)?><br>
+															Menyetujui,<br>
+															<span id="prev_jabatan_menyetujui">( Jabatan Penyetuju )</span>
+														</td>
 													</tr>
 													<tr>
-														<td colspan="3" align="center">
-															Memvalidasi
+														<td width="33%" align="center" style="height: 90px; vertical-align: bottom;">
+															<u><?=$result[0]->pegawai_nama?></u>
 														</td>
-														<td colspan="3" align="center">
-															Jakarta, <?=tanggal($result[0]->tanggal_pengambilan)?>
+														<td width="33%" align="center" style="height: 90px; vertical-align: bottom;" id="prev_nama_mengetahui">
+															<u>( Nama Mengetahui )</u>
 														</td>
-													</tr>
-													<tr>
-														<td colspan="3" align="center">
-															PIC Tim Kerja,
-														</td>
-														<td colspan="3" align="center">
-															Pemakai,
-														</td>
-													</tr>
-													<tr style="line-height: 50px;">
-														<td colspan="6" align="center">&nbsp;</td>
-													</tr>
-													<tr>
-														<td colspan="3" align="center">
-															<?=$result[0]->nama_memvalidasi?>
-														</td>
-														<td colspan="3" align="center">
-															<?=$result[0]->pegawai_nama?>,
+														<td width="33%" align="center" style="height: 90px; vertical-align: bottom;" id="prev_nama_menyetujui">
+															<u>( Nama Penyetuju )</u>
 														</td>
 													</tr>
 												</table>
 											</div>
+
 											<div class="col-sm-5">
 												<div class="my-2 ml-0 p-2" style="border: 1px dashed blue;">
 													<label>Nomor Surat Peminjaman : </label>
 													<input type="text" size="25" name="nomor" class="form-control form-control-sm" value="<?=$result[0]->nomor?>" placeholder="Masukan Nomor Surat Peminjaman" required>
+													
 													<label class="mt-2">Ref Surat Tugas : </label>
 													<?=form_dropdown('internal_id',$list_st,set_value('internal_id',isset($default['internal_id']) ? $default['internal_id'] : $result[0]->internal_id),'', "id='internal_id' class='form-control form-control-sm select2' style='width: 100%;'")?>
+													
 													<div id="space-st" class="row" style="<?php if (!$penugasan) { echo 'display:none;'; } ?>">
 														<label class="col-sm-12 col-form-label pt-0 fw800 mt-2">Judul Kegiatan :</label>
 														<div class="col-sm-12">
@@ -183,21 +184,19 @@
 															<input type="text" id="tanggal_akhir_st" class="form-control form-control-sm" name="tanggal_akhir_st" value="<?=$penugasan->end_date?>" placeholder="Tanggal Kepulangan" readonly/>
 														</div>
 													</div>
-													<?php
-													if ($result[0]->aset_kategori == 3) {
-														?>
-														<label class="mt-2">Mengetahui : </label>
-														<?=form_dropdown('mengetahui_pegawai_id',$list_mengetahui,set_value('mengetahui_pegawai_id',isset($default['mengetahui_pegawai_id']) ? $default['mengetahui_pegawai_id'] : $result[0]->mengetahui_pegawai_id),'', "id='mengetahui_pegawai_id' class='form-control form-control-sm select2' style='width: 100%;' required")?>
-														<label class="mt-2">Jabatan Pejabat TTD : </label>
-														<input type="text" class="form-control form-control-sm" name="mengetahui_pegawai_jabatan" id="mengetahui_pegawai_jabatan" value="<?=$result[0]->mengetahui_pegawai_jabatan?>" placeholder="Jabatan Pejabat TTD" required>
-														<?php
-													}
-													?>
+
+													<label class="mt-2">Mengetahui : </label>
+													<?=form_dropdown('mengetahui_pegawai_id',$list_mengetahui,set_value('mengetahui_pegawai_id',isset($default['mengetahui_pegawai_id']) ? $default['mengetahui_pegawai_id'] : $result[0]->mengetahui_pegawai_id),'', "id='mengetahui_pegawai_id' class='form-control form-control-sm select2 dropdown-tanda-tangan' style='width: 100%;' required")?>
+													
+													<label class="mt-2">Menyetujui : </label>
+													<?=form_dropdown('menyetujui_pegawai_id', $list_menyetujui, set_value('menyetujui_pegawai_id', isset($default['menyetujui_pegawai_id']) ? $default['menyetujui_pegawai_id'] : $result[0]->menyetujui_pegawai_id), '', "id='menyetujui_pegawai_id' class='form-control form-control-sm select2 dropdown-tanda-tangan' style='width: 100%;' required")?>
+
 													<label class="mt-2">Untuk Keperluan : </label>
-													<textarea name="keterangan" class="form-control form-control-sm"><?php if ($result[0]->keterangan == '') {echo "Tidak ada keterangan"; } else { echo $result[0]->keterangan; }?></textarea>
+													<textarea name="keterangan" class="form-control form-control-sm"><?php if ($result[0]->keterangan == '') { echo "Tidak ada keterangan"; } else { echo $result[0]->keterangan; } ?></textarea>
 												</div>
 											</div>
-											<div class="col-sm-12">
+
+											<div class="col-sm-12 mt-3">
 												<button onclick="return confirm('Apakah anda yakin data sudah benar-benar sesuai?');" class="btn btn-secondary btn-sm float-right mb-2 fw800" type="submit" value="submit" name="submit" style="border-color: #f96d01;background: #f96d01;color: white;width: 20%;">Submit</button>
 											</div>
 										</div>
@@ -213,72 +212,156 @@
 </div>
 <?php echo form_close() ?>
 <script type="text/javascript">
-	$(document).ready(function(){
-		$('#detail_proses').modal('show');	
+    $(document).ready(function(){
+        $('#detail_proses').modal('show');  
 
-		$('#detail_proses').scroll(function() {
-			$('.tanggal_peminjaman').datepicker('place');
-			$('.tanggal_pengembalian').datepicker('place');
-			$('.tanggal_pengambilan').datepicker('place');
-		});
+        $('#detail_proses').scroll(function() {
+            $('.tanggal_peminjaman').datepicker('place');
+            $('.tanggal_pengembalian').datepicker('place');
+            $('.tanggal_pengambilan').datepicker('place');
+        });
 
-		$('.select2').select2();
+        $('.select2').select2();
 
-		$('.tanggal_peminjaman').datepicker({
-			format: 'yyyy-mm-dd',
-			autoclose: true
-		});
+        $('.tanggal_peminjaman').datepicker({ format: 'yyyy-mm-dd', autoclose: true });
+        $('.tanggal_pengembalian').datepicker({ format: 'yyyy-mm-dd', autoclose: true });
+        $('.tanggal_pengambilan').datepicker({ format: 'yyyy-mm-dd', autoclose: true });
 
-		$('.tanggal_pengembalian').datepicker({
-			format: 'yyyy-mm-dd',
-			autoclose: true
-		});
-
-		$('.tanggal_pengambilan').datepicker({
-			format: 'yyyy-mm-dd',
-			autoclose: true
-		});
-
-		$('#mengetahui_pegawai_id').on('change', function() {
+        // =========================================================
+		// 1 & 2. AJAX UNTUK DROPDOWN TANDA TANGAN (Global Semua Aset)
+		// =========================================================
+		$('.dropdown-tanda-tangan').on('change', function() {
 			var auditor_id = $(this).val();
-			$.ajax({
-				type: 'post',
-				url: '<?php echo site_url('/audit/manajemen/get_data_pegawai') ?>',
-				data: {auditor_id: auditor_id},
-				dataType: 'json',
-				success: function (dt) {
-					if (dt.status == 'success') {
-						$('#mengetahui_pegawai_jabatan').val(dt.result['jabatan'])
-					} else {
-						$('#mengetahui_pegawai_jabatan').val('')
+			var nama_pegawai = $(this).find("option:selected").text(); 
+			var jenis_dropdown = $(this).attr('id'); // 'mengetahui_pegawai_id' atau 'menyetujui_pegawai_id'
+			
+			// Tentukan ID mana yang mau diupdate di preview View Kiri
+			var target_nama = (jenis_dropdown == 'mengetahui_pegawai_id') ? '#prev_nama_mengetahui' : '#prev_nama_menyetujui';
+			var target_jabatan = (jenis_dropdown == 'mengetahui_pegawai_id') ? '#prev_jabatan_mengetahui' : '#prev_jabatan_menyetujui';
+			var default_nama = (jenis_dropdown == 'mengetahui_pegawai_id') ? '( Nama Mengetahui )' : '( Nama Penyetuju )';
+			var default_jabatan = (jenis_dropdown == 'mengetahui_pegawai_id') ? '( Jabatan Mengetahui )' : '( Jabatan Penyetuju )';
+
+			if (auditor_id) {
+				$.ajax({
+					type: 'post',
+					url: '<?php echo site_url('/audit/manajemen/get_data_pegawai') ?>',
+					data: {auditor_id: auditor_id},
+					dataType: 'json',
+					success: function (dt) {
+						if (dt.status == 'success') {
+							$(target_nama).html('<u>' + nama_pegawai + '</u>');
+							$(target_jabatan).html(dt.result['jabatan']);
+						} else {
+							$(target_nama).html(default_nama);
+							$(target_jabatan).html(default_jabatan);
+						}
 					}
-				}
-			});
+				});
+			} else {
+				$(target_nama).html(default_nama);
+				$(target_jabatan).html(default_jabatan);
+			}
 		});
 
-		$('#internal_id').on('change', function() {
-			var internal_id = $(this).val();
-			$.ajax({
-				type: "POST",
-				url: "<?php echo site_url('/ebmn/transaksi/get_surat_tugas') ?>",
-				dataType: "json",
-				data: {
-					internal_id: internal_id,
-				},
-				success: function(dt) {
-					if (dt.status == 'success') {
-						$("#space-st").show();
-						$("#judul_st").val(dt.data.judul);
-						$("#tanggal_awal_st").val(dt.data.start_date);
-						$("#tanggal_akhir_st").val(dt.data.end_date);
-					} else {
-						$('#space-st').hide();
-						$('#judul_st').val('');
-						$('#tanggal_awal_st').val('');
-						$('#tanggal_akhir_st').val('');
-					}
-				}
-			});
-		});
-	});
+        // =========================================================
+        // 3. AJAX UNTUK SURAT TUGAS (DIBIARKAN SEPERTI ASLINYA)
+        // =========================================================
+        $('#internal_id').on('change', function() {
+            var internal_id = $(this).val();
+            $.ajax({
+                type: "POST",
+                url: "<?php echo site_url('/ebmn/transaksi/get_surat_tugas') ?>",
+                dataType: "json",
+                data: {
+                    internal_id: internal_id,
+                },
+                success: function(dt) {
+                    if (dt.status == 'success') {
+                        $("#space-st").show();
+                        $("#judul_st").val(dt.data.judul);
+                        $("#tanggal_awal_st").val(dt.data.start_date);
+                        $("#tanggal_akhir_st").val(dt.data.end_date);
+                    } else {
+                        $('#space-st').hide();
+                        $('#judul_st').val('');
+                        $('#tanggal_awal_st').val('');
+                        $('#tanggal_akhir_st').val('');
+                    }
+                }
+            });
+        });
+    });
+
+	// =========================================================
+        // 4. LOGIKA HILANGKAN WAJIB ISI (REQUIRED) JIKA DITOLAK
+        // =========================================================
+        $('select[name="verifikasi[]"]').on('change', function() {
+            var adaTolak = false;
+
+            // Cek setiap dropdown verifikasi (berjaga-jaga jika ada lebih dari 1 barang dipinjam)
+            $('select[name="verifikasi[]"]').each(function() {
+                var teks = $(this).find("option:selected").text().toLowerCase();
+                var val  = $(this).val();
+                
+                // Jika teks pilihannya mengandung kata "tolak" atau ID value-nya tolak
+                if (teks.includes('tolak') || val === '3' || val === '6' || val === '8') {
+                    adaTolak = true;
+                }
+            });
+
+            if (adaTolak) {
+                // JIKA DITOLAK -> Cabut status Wajib Isi
+                $('input[name="nomor"]').removeAttr('required');
+                $('#mengetahui_pegawai_id').removeAttr('required');
+                $('#menyetujui_pegawai_id').removeAttr('required');
+                if ($('#mengetahui_pegawai_jabatan').length) {
+                    $('#mengetahui_pegawai_jabatan').removeAttr('required');
+                }
+            } else {
+                // JIKA DISETUJUI -> Pasang lagi status Wajib Isi
+                $('input[name="nomor"]').prop('required', true);
+                $('#mengetahui_pegawai_id').prop('required', true);
+                $('#menyetujui_pegawai_id').prop('required', true);
+                if ($('#mengetahui_pegawai_jabatan').length) {
+                    $('#mengetahui_pegawai_jabatan').prop('required', true);
+                }
+            }
+        });
+
+        // Jalankan otomatis satu kali saat modal baru dibuka
+        $('select[name="verifikasi[]"]').trigger('change');
+
+		// =========================================================
+        // 5. BIKIN PATEN MENYETUJUI & MENGETAHUI (FULL BYPASS)
+        // =========================================================
+        var valMengetahui = $('#mengetahui_pegawai_id option').filter(function () { 
+            return $(this).text().toLowerCase().indexOf('adityo wisnu') > -1; 
+        }).val();
+        
+        var valMenyetujui = $('#menyetujui_pegawai_id option').filter(function () { 
+            return $(this).text().toLowerCase().indexOf('dimas hardiansyah') > -1; 
+        }).val();
+
+        // 1. Set Value Dropdown Kanan
+        if(valMengetahui) { $('#mengetahui_pegawai_id').val(valMengetahui).trigger('change.select2'); }
+        if(valMenyetujui) { $('#menyetujui_pegawai_id').val(valMenyetujui).trigger('change.select2'); }
+
+        // 2. Kunci Dropdown Kanan agar tidak bisa diklik
+        $('#mengetahui_pegawai_id').on('select2:opening', function (e) { e.preventDefault(); });
+        $('#menyetujui_pegawai_id').on('select2:opening', function (e) { e.preventDefault(); });
+        $('#mengetahui_pegawai_id').next('.select2-container').find('.select2-selection').css('background-color', '#e9ecef');
+        $('#menyetujui_pegawai_id').next('.select2-container').find('.select2-selection').css('background-color', '#e9ecef');
+
+        // 3. Tembak Paksa Tampilan Kiri (Bypass AJAX)
+        // Menggunakan setTimeout agar script ini menang dan menimpa teks bawaan sistem
+        setTimeout(function() {
+            // Tampilan Mengetahui
+            $('#prev_nama_mengetahui').html('<u>Adityo Wisnu S</u>');
+            $('#prev_jabatan_mengetahui').html('Kepala Bagian Fasilitasi TLHP dan Umum');
+            
+            // Tampilan Menyetujui
+            $('#prev_nama_menyetujui').html('<u>Dimas Hardiansyah</u>');
+            $('#prev_jabatan_menyetujui').html('Kepala Subbagian Administrasi TLHP dan Umum');
+        }, 300);
+        // =========================================================
 </script>

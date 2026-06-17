@@ -347,6 +347,35 @@ class Approval extends Cms_Controller {
 					if ($validasi[$i] == 5) {
 						$this->kirim_wa_peminjaman($id[$i], 'PERSETUJUAN BMN');
 					}
+					// ================= LOGIKA VALIDASI =================
+					$cek_peminjaman = $this->db->get_where('z_bmn_peminjaman', ['id' => $id[$i]])->row();
+					$is_perpanjangan = $cek_peminjaman ? $cek_peminjaman->perpanjangan : 0;
+
+					if ($validasi[$i] != '') 
+					{
+						$status_validasi = $validasi[$i];
+						if ($status_validasi == 5) {
+							$data['status_master'] = 1;
+							$data['pengajuan_status'] = $status_validasi;
+						} else if ($status_validasi == 6) { // JIKA DITOLAK
+							if ($is_perpanjangan == 1) {
+								// Khusus perpanjangan ditolak: kembalikan ke tab Disetujui
+								$data['status_master'] = 1;
+								$data['pengajuan_status'] = 7;
+								$data['perpanjangan'] = 2;
+							} else {
+								// Penolakan normal
+								$data['status_master'] = 0;
+								$data['pengajuan_status'] = $status_validasi;
+							}
+						}
+					}
+					else
+					{
+						$data['status_master'] = 0;
+						$data['pengajuan_status'] = 4;
+					}
+					// ===================================================
 				}
 				if ($hasil) 
 				{
@@ -424,20 +453,32 @@ class Approval extends Cms_Controller {
 		$pengajuan_status     = $this->input->post('pengajuan_status');
 		$keterangan_tambahan2 = $this->input->post('keterangan_tambahan2');
 		$jumlah_pengajuan     = COUNT($kode_pengajuan);
+		
 		if ($jumlah_pengajuan > 0) {
 			for ($i=0; $i < $jumlah_pengajuan; $i++) { 
 				$data = array(
 					'validasi'             => 1, 
 					'validasi_by'          => $this->auth->user_id(), 
 					'validasi_on'          => date('Y-m-d H:i:s', time()), 
-					'pengajuan_status'     => $pengajuan_status, 
 					'keterangan_tambahan2' => $keterangan_tambahan2, 
 				);
 			
+				// LOGIKA VALIDASI & PERPANJANGAN (BULK)
+				$cek_peminjaman = $this->db->get_where('z_bmn_peminjaman', ['kode_pengajuan' => $kode_pengajuan[$i]])->row();
+				$is_perpanjangan = $cek_peminjaman ? $cek_peminjaman->perpanjangan : 0;
+
 				if ($pengajuan_status == 5) {
 					$data['status_master'] = 1;
-				} else if ($pengajuan_status == 6) {
-					$data['status_master'] = 0;
+					$data['pengajuan_status'] = 5;
+				} else if ($pengajuan_status == 6) { // JIKA DITOLAK
+					if ($is_perpanjangan == 1) {
+						$data['status_master'] = 1;
+						$data['pengajuan_status'] = 7;
+						$data['perpanjangan'] = 2; // Tanda perpanjangan ditolak
+					} else {
+						$data['status_master'] = 0;
+						$data['pengajuan_status'] = 6;
+					}
 				}
 
 				$data['modified_by']       = $this->auth->user_id();
@@ -447,16 +488,41 @@ class Approval extends Cms_Controller {
 				$hasil = $this->db->update("z_bmn_peminjaman", $data);
 
 				// Kirim WhatsApp
-				if ($pengajuan_status == 5) {
-					$this->db->select("*", false);
-					$this->db->from("z_bmn_peminjaman");
-					$this->db->where("deleted", 0);
-					$this->db->where("kode_pengajuan", $kode_pengajuan[$i]);
-					$cek_pengajuan = $this->db->get()->result();
-					if ($cek_pengajuan) {
-						foreach ($cek_pengajuan as $row_pengajuan) {
-							$this->kirim_wa_peminjaman($row_pengajuan->id, 'PERSETUJUAN BMN');
+				if ($pengajuan_status == 5 && $cek_peminjaman) {
+					$this->kirim_wa_peminjaman($cek_peminjaman->id, 'PERSETUJUAN BMN');
+				}
+
+				// LOGIKA NOTIFIKASI VALIDASI (BULK)
+				if ($cek_peminjaman) {
+					$subject = ''; $message = ''; $tab_url = '';
+					
+					if ($pengajuan_status == 5) { 
+						$subject = 'Pengajuan Divalidasi';
+						$message = 'Pengajuan peminjaman aset Anda telah divalidasi dan diteruskan ke tahap persetujuan akhir.';
+						$tab_url = 'ebmn/manajemen/pesanan?tab=proses';
+					} else if ($pengajuan_status == 6) { 
+						$subject = 'Pengajuan Ditolak Validator';
+						if ($is_perpanjangan == 1) {
+							$message = 'Pengajuan PERPANJANGAN peminjaman aset Anda ditolak pada tahap Validasi. Data telah dikembalikan ke tab Disetujui.';
+							$tab_url = 'ebmn/manajemen/pesanan?tab=disetujui';
+						} else {
+							$message = 'Mohon maaf, pengajuan peminjaman aset Anda telah ditolak pada tahap Validasi.';
+							$tab_url = 'ebmn/manajemen/pesanan?tab=ditolak';
 						}
+					}
+					
+					if ($subject != '') {
+						$data_notif = array(
+							'received_id'      => $cek_peminjaman->created_by,
+							'subject'          => $subject,
+							'message'          => $message,
+							'url'              => $tab_url,
+							'read'             => 0,
+							'created_by'       => $this->auth->user_id(),
+							'created_username' => $this->auth->user_name(),
+							'created_on'       => date('Y-m-d H:i:s')
+						);
+						$this->db->insert('z_notifications', $data_notif);
 					}
 				}
 			}
@@ -529,7 +595,7 @@ class Approval extends Cms_Controller {
 			}
 		}
 		
-		$this->db->select("a.*, b.internal_id, b.aset_kategori, b.aset_id, b.pegawai_nip, b.pegawai_nama, b.pegawai_jabatan, c.signature as signature_pemakai, d.signature as signature_memvalidasi, d.nama as nama_memvalidasi, e.signature as signature_menyetujui, e.nama as nama_menyetujui, f.signature as signature_mengetahui, f.nama as nama_mengetahui, g.signature as signature_menerima, g.nama as nama_menerima", false);
+		$this->db->select("a.*, b.internal_id, b.aset_kategori, b.aset_id, b.pegawai_nip, b.pegawai_nama, b.pegawai_jabatan, c.signature as signature_pemakai, d.signature as signature_memvalidasi, d.nama as nama_memvalidasi, e.signature as signature_menyetujui, e.nama as nama_menyetujui, f.signature as signature_mengetahui, f.nama as nama_mengetahui, f.nip as nip_mengetahui, g.signature as signature_menerima, g.nama as nama_menerima, g.nip as nip_menerima", false);
 		$this->db->from("z_bmn_pengembalian a");
 		$this->db->join("z_bmn_peminjaman b","a.peminjaman_id = b.id AND b.deleted = 0");
 		$this->db->join("z_manajemen_auditor c","b.pegawai_id = c.id AND c.deleted = 0","LEFT");
@@ -1273,8 +1339,10 @@ class Approval extends Cms_Controller {
 			$tanggal_pengambilan        = $this->input->post('tanggal_pengambilan');
 			$aset_id 			        = $this->input->post('aset_id');
 			$aset_kategori 		        = $this->input->post('aset_kategori');
+			$menyetujui_pegawai_id      = $this->input->post('menyetujui_pegawai_id');
 			$mengetahui_pegawai_id 	    = $this->input->post('mengetahui_pegawai_id');
 			$mengetahui_pegawai_jabatan = $this->input->post('mengetahui_pegawai_jabatan');
+			if ($menyetujui_pegawai_id == '') { $menyetujui_pegawai_id = 0; }
 			if ($mengetahui_pegawai_id == '') { $mengetahui_pegawai_id = 0; }
 			if ($mengetahui_pegawai_jabatan == '') { $mengetahui_pegawai_jabatan = null; }
 			$jumlah_unit                = COUNT($id);
@@ -1291,7 +1359,7 @@ class Approval extends Cms_Controller {
 						'keterangan'   			     => $keterangan, 
 						'keterangan_tambahan'        => $keterangan_tambahan[$i], 
 						'memvalidasi_pegawai_id'     => 31, 
-						'menyetujui_pegawai_id'      => 56, 
+						'menyetujui_pegawai_id'      => $menyetujui_pegawai_id, 
 						'mengetahui_pegawai_id'      => $mengetahui_pegawai_id, 
 						'mengetahui_pegawai_jabatan' => $mengetahui_pegawai_jabatan, 
 					);
@@ -1336,6 +1404,34 @@ class Approval extends Cms_Controller {
 					if ($verifikasi[$i] == 4) {
 						$this->kirim_wa_peminjaman($id[$i], 'VALIDASI BMN');
 					}
+					// ===== KODE NOTIF VERIFIKASI DITOLAK =====
+					$cek_peminjaman = $this->db->get_where('z_bmn_peminjaman', ['id' => $id[$i]])->row();
+					$is_perpanjangan = $cek_peminjaman ? $cek_peminjaman->perpanjangan : 0;
+
+					if ($verifikasi[$i] != '') 
+					{
+						$status_verifikasi = $verifikasi[$i];
+						if ($status_verifikasi == 4) {
+							$data['status_master'] = 1;
+							$data['pengajuan_status'] = $status_verifikasi;
+						} else if ($status_verifikasi == 3) { // JIKA DITOLAK
+							if ($is_perpanjangan == 1) {
+								// Khusus perpanjangan ditolak: kembalikan ke tab Disetujui
+								$data['status_master'] = 1; 
+								$data['pengajuan_status'] = 7; 
+								$data['perpanjangan'] = 2; // Tanda perpanjangan ditolak
+							} else {
+								// Penolakan normal
+								$data['status_master'] = 0;
+								$data['pengajuan_status'] = $status_verifikasi;
+							}
+						}
+					}
+					else
+					{
+						$data['status_master'] = 0;
+						$data['pengajuan_status'] = 1;
+					}
 				}
 				if ($hasil) 
 				{
@@ -1355,7 +1451,7 @@ class Approval extends Cms_Controller {
 			}
 		}
 		
-		$this->db->select("a.*, b.signature as signature_pemakai, c.signature as signature_memvalidasi, c.nama as nama_memvalidasi, d.signature as signature_menyetujui, d.nama as nama_menyetujui, e.signature as signature_mengetahui, e.nama as nama_mengetahui", false);
+		$this->db->select("a.*, b.signature as signature_pemakai, c.signature as signature_memvalidasi, c.nama as nama_memvalidasi, d.signature as signature_menyetujui, d.nama as nama_menyetujui, d.nip as nip_menyetujui, e.signature as signature_mengetahui, e.nama as nama_mengetahui, e.nip as nip_mengetahui", false);
 		$this->db->from("z_bmn_peminjaman a");
 		$this->db->join("z_manajemen_auditor b","a.pegawai_id = b.id AND b.deleted = 0","LEFT");
 		$this->db->join("z_manajemen_auditor c","a.memvalidasi_pegawai_id = c.id AND c.deleted = 0","LEFT");
@@ -1404,6 +1500,11 @@ class Approval extends Cms_Controller {
 		);
 		Template::set('list_verifikasi', $list_verifikasi);
 		
+		$list_menyetujui[''] = '== Pilih Satu ==';
+		$query_menyetujui = $this->db->query("SELECT * FROM z_manajemen_auditor WHERE deleted = 0 AND active = 1 AND internal = 1 ORDER BY nama")->result();
+		foreach ($query_menyetujui as $row) { $list_menyetujui[$row->id] = $row->nama; }
+		Template::set('list_menyetujui', $list_menyetujui);
+
 		$list_mengetahui[''] = '== Pilih Satu ==';
 		$query = $this->db->query("SELECT * FROM z_manajemen_auditor WHERE deleted = 0 AND active = 1 AND internal = 1 ORDER BY nama")->result();
 		foreach ($query as $row) { $list_mengetahui[$row->id] = $row->nama; }
@@ -1439,13 +1540,16 @@ class Approval extends Cms_Controller {
 			{
 				for ($i=0; $i < $jumlah_unit; $i++) 
 				{ 
+					$menyetujui_pegawai_id = $this->input->post('menyetujui_pegawai_id');
+					if ($menyetujui_pegawai_id == '') { $menyetujui_pegawai_id = 0; }
+					
 					$data = array(
 						'nomor'                  => $nomor, 
 						'tanggal_pengambilan'    => $tanggal_pengambilan[$i], 
 						'keterangan'   			 => $keterangan, 
 						'keterangan_tambahan'    => $keterangan_tambahan[$i], 
 						'memvalidasi_pegawai_id' => 31, 
-						'menyetujui_pegawai_id'  => 56, 
+						'menyetujui_pegawai_id'  => $menyetujui_pegawai_id, 
 					);
 					
 					if ($verifikasi[$i] != '') 
@@ -1659,39 +1763,49 @@ class Approval extends Cms_Controller {
 			$id                    = $this->input->post('id');
 			$approval              = $this->input->post('approval');
 			$nomor                 = $this->input->post('nomor');
-			$keterangan   		   = $this->input->post('keterangan');
+			$keterangan            = $this->input->post('keterangan');
 			$keterangan_tambahan3  = $this->input->post('keterangan_tambahan3');
 			$tanggal_pengambilan   = $this->input->post('tanggal_pengambilan');
-			$aset_id 			   = $this->input->post('aset_id');
-			$aset_kategori 		   = $this->input->post('aset_kategori');
+			$aset_id               = $this->input->post('aset_id');
+			$aset_kategori         = $this->input->post('aset_kategori');
 			$jumlah_unit           = COUNT($id);
 			if ($jumlah_unit > 0) 
 			{
 				for ($i=0; $i < $jumlah_unit; $i++) 
 				{ 
 					$data = array(
-						'nomor'                 => $nomor, 
-						'tanggal_pengambilan'   => $tanggal_pengambilan[$i], 
-						'keterangan'   			=> $keterangan, 
-						'keterangan_tambahan3'  => $keterangan_tambahan3[$i], 
+						'nomor'                => $nomor, 
+						'tanggal_pengambilan'  => $tanggal_pengambilan[$i], 
+						'keterangan'           => $keterangan, 
+						'keterangan_tambahan3' => $keterangan_tambahan3[$i], 
 					);
 					
+					// LOGIKA APPROVAL & PERPANJANGAN
+					$cek_peminjaman = $this->db->get_where('z_bmn_peminjaman', ['id' => $id[$i]])->row();
+					$is_perpanjangan = $cek_peminjaman ? $cek_peminjaman->perpanjangan : 0;
+
 					if ($approval[$i] != '') 
 					{
 						$status_approval = $approval[$i];
 						if ($status_approval == 7) {
 							$data['status_master'] = 1;
-						} else if ($status_approval == 8) {
-							$data['status_master'] = 0;
+							$data['pengajuan_status'] = $status_approval;
+						} else if ($status_approval == 8) { // JIKA DITOLAK
+							if ($is_perpanjangan == 1) {
+								$data['status_master'] = 1;
+								$data['pengajuan_status'] = 7;
+								$data['perpanjangan'] = 2;
+							} else {
+								$data['status_master'] = 0;
+								$data['pengajuan_status'] = $status_approval;
+							}
 						}
 					}
 					else
 					{
-						$status_approval = 5;
 						$data['status_master'] = 0;
+						$data['pengajuan_status'] = 5;
 					}
-					
-					$data['pengajuan_status'] = $status_approval;
 					
 					if ($approval[$i] != '') 
 					{
@@ -1711,6 +1825,43 @@ class Approval extends Cms_Controller {
 					$data['modified_on']       = date('Y-m-d H:i:s', time());
 					$this->db->where("id", $id[$i]);
 					$hasil = $this->db->update("z_bmn_peminjaman", $data);
+
+					// LOGIKA NOTIFIKASI
+					if ($approval[$i] != '') {
+						$pengajuan = $this->db->get_where('z_bmn_peminjaman', ['id' => $id[$i]])->row();
+						if ($pengajuan) {
+							$subject = ''; $message = ''; $tab_url = '';
+							
+							if ($approval[$i] == 7) { // Setuju
+								$subject = 'Pengajuan Disetujui';
+								$message = ($is_perpanjangan == 1) ? 'Pengajuan PERPANJANGAN peminjaman aset Anda telah disetujui.' : 'Pengajuan peminjaman aset Anda telah disetujui.';
+								$tab_url = 'ebmn/manajemen/pesanan?tab=disetujui';
+							} else if ($approval[$i] == 8) { // Tolak
+								$subject = 'Pengajuan Ditolak';
+								if ($is_perpanjangan == 1) {
+									$message = 'Pengajuan PERPANJANGAN peminjaman aset Anda ditolak. Data telah dikembalikan ke tab Disetujui, harap segera lakukan Pengembalian Barang.';
+									$tab_url = 'ebmn/manajemen/pesanan?tab=disetujui';
+								} else {
+									$message = 'Mohon maaf, pengajuan peminjaman aset Anda tidak disetujui.';
+									$tab_url = 'ebmn/manajemen/pesanan?tab=ditolak';
+								}
+							}
+							
+							if ($subject != '') {
+								$data_notif = array(
+									'received_id'      => $pengajuan->created_by,
+									'subject'          => $subject,
+									'message'          => $message,
+									'url'              => $tab_url,
+									'read'             => 0,
+									'created_by'       => $this->auth->user_id(),
+									'created_username' => $this->auth->user_name(),
+									'created_on'       => date('Y-m-d H:i:s')
+								);
+								$this->db->insert('z_notifications', $data_notif);
+							}
+						}
+					}
 				}
 				if ($hasil) 
 				{
@@ -1790,28 +1941,70 @@ class Approval extends Cms_Controller {
 		{
 			$id              = $this->input->post('id');
 			$nomor           = $this->input->post('nomor');
-			$tanggal     	 = $this->input->post('tanggal');
-			$aset_id 		 = $this->input->post('aset_id');
-			$aset_kategori 	 = $this->input->post('aset_kategori');
+			$tanggal         = $this->input->post('tanggal');
+			$aset_id         = $this->input->post('aset_id');
+			$aset_kategori   = $this->input->post('aset_kategori');
 			$status_approval = 7;
 			$jumlah_unit     = COUNT($id);
+            
 			if ($jumlah_unit > 0) 
 			{
 				for ($i=0; $i < $jumlah_unit; $i++) 
 				{ 
 					$data = array(
 						'nomor'             => $nomor, 
-						'tanggal'    		=> $tanggal[$i], 
-						'pengajuan_status' 	=> $status_approval, 
-						'approval' 			=> 1, 
-						'approval_by'  		=> $this->auth->user_id(), 
-						'approval_on' 		=> date('Y-m-d H:i:s', time()), 
-						'modified_by'  		=> $this->auth->user_id(), 
+						'tanggal'           => $tanggal[$i], 
+						'pengajuan_status'  => $status_approval, 
+						'approval'          => 1, 
+						'approval_by'       => $this->auth->user_id(), 
+						'approval_on'       => date('Y-m-d H:i:s', time()), 
+						'modified_by'       => $this->auth->user_id(), 
 						'modified_username' => $this->auth->user_name(), 
-						'modified_on' 		=> date('Y-m-d H:i:s', time()), 
+						'modified_on'       => date('Y-m-d H:i:s', time()), 
 					);
 					$this->db->where("id", $id[$i]);
 					$hasil = $this->db->update("z_bmn_pengembalian", $data);
+
+					// ==============================================================
+					// LOGIKA BUKA GEMBOK ASET & NOTIFIKASI
+					// ==============================================================
+					$pengembalian = $this->db->get_where('z_bmn_pengembalian', ['id' => $id[$i]])->row();
+					if ($pengembalian) {
+						
+						// 1. Tutup buku peminjaman agar tidak menahan antrean
+						$data_peminjaman['status_master'] = 2;
+						$this->db->where('id', $pengembalian->peminjaman_id);
+						$this->db->update('z_bmn_peminjaman', $data_peminjaman);
+
+						$peminjaman = $this->db->get_where('z_bmn_peminjaman', ['id' => $pengembalian->peminjaman_id])->row();
+						if ($peminjaman) {
+
+							// 2. Bebaskan fisik barang (Ubah status aset jadi 0 / Tersedia)
+							$tabel_aset = '';
+							if ($peminjaman->aset_kategori == 1) $tabel_aset = 'z_bmn_aset_tik';
+							else if ($peminjaman->aset_kategori == 2) $tabel_aset = 'z_bmn_aset_non_tik';
+							else if ($peminjaman->aset_kategori == 3) $tabel_aset = 'z_bmn_aset_alat_angkutan';
+
+							if ($tabel_aset != '') {
+								$this->db->where('id', $peminjaman->aset_id);
+								$this->db->update($tabel_aset, ['status' => 0]); 
+							}
+
+							// 3. Kirim Notifikasi Selesai
+							$data_notif = array(
+								'received_id'      => $peminjaman->created_by,
+								'subject'          => 'Peminjaman Selesai',
+								'message'          => 'Aset telah dikembalikan dan proses peminjaman dinyatakan selesai.',
+								'url'              => 'ebmn/manajemen/pesanan?tab=selesai',
+								'read'             => 0,
+								'created_by'       => $this->auth->user_id(),
+								'created_username' => $this->auth->user_name(),
+								'created_on'       => date('Y-m-d H:i:s')
+							);
+							$this->db->insert('z_notifications', $data_notif);
+						}
+					}
+					// ==============================================================
 				}
 				if ($hasil) 
 				{
@@ -1831,7 +2024,7 @@ class Approval extends Cms_Controller {
 			}
 		}
 		
-		$this->db->select("a.*, b.internal_id, b.aset_kategori, b.aset_id, b.pegawai_nip, b.pegawai_nama, b.pegawai_jabatan, c.signature as signature_pemakai, d.signature as signature_memvalidasi, d.nama as nama_memvalidasi, e.signature as signature_menyetujui, e.nama as nama_menyetujui, f.signature as signature_mengetahui, f.nama as nama_mengetahui, g.signature as signature_menerima, g.nama as nama_menerima", false);
+		$this->db->select("a.*, b.internal_id, b.aset_kategori, b.aset_id, b.pegawai_nip, b.pegawai_nama, b.pegawai_jabatan, c.signature as signature_pemakai, d.signature as signature_memvalidasi, d.nama as nama_memvalidasi, e.signature as signature_menyetujui, e.nama as nama_menyetujui, f.signature as signature_mengetahui, f.nama as nama_mengetahui, f.nip as nip_mengetahui, g.signature as signature_menerima, g.nama as nama_menerima, g.nip as nip_menerima", false);
 		$this->db->from("z_bmn_pengembalian a");
 		$this->db->join("z_bmn_peminjaman b","a.peminjaman_id = b.id AND b.deleted = 0");
 		$this->db->join("z_manajemen_auditor c","b.pegawai_id = c.id AND c.deleted = 0","LEFT");
@@ -1860,20 +2053,32 @@ class Approval extends Cms_Controller {
 		$pengajuan_status     = $this->input->post('pengajuan_status');
 		$keterangan_tambahan3 = $this->input->post('keterangan_tambahan3');
 		$jumlah_pengajuan     = COUNT($kode_pengajuan);
+		
 		if ($jumlah_pengajuan > 0) {
 			for ($i=0; $i < $jumlah_pengajuan; $i++) { 
 				$data = array(
 					'approval'             => 1, 
 					'approval_by'          => $this->auth->user_id(), 
 					'approval_on'          => date('Y-m-d H:i:s', time()), 
-					'pengajuan_status'     => $pengajuan_status, 
 					'keterangan_tambahan3' => $keterangan_tambahan3, 
 				);
 
+				// LOGIKA APPROVAL & PERPANJANGAN (BULK)
+				$cek_peminjaman = $this->db->get_where('z_bmn_peminjaman', ['kode_pengajuan' => $kode_pengajuan[$i]])->row();
+				$is_perpanjangan = $cek_peminjaman ? $cek_peminjaman->perpanjangan : 0;
+
 				if ($pengajuan_status == 7) {
 					$data['status_master'] = 1;
-				} else if ($pengajuan_status == 8) {
-					$data['status_master'] = 0;
+					$data['pengajuan_status'] = 7;
+				} else if ($pengajuan_status == 8) { // DITOLAK
+					if ($is_perpanjangan == 1) {
+						$data['status_master'] = 1;
+						$data['pengajuan_status'] = 7;
+						$data['perpanjangan'] = 2; 
+					} else {
+						$data['status_master'] = 0;
+						$data['pengajuan_status'] = 8;
+					}
 				}
 
 				$data['modified_by']       = $this->auth->user_id();
@@ -1881,6 +2086,40 @@ class Approval extends Cms_Controller {
 				$data['modified_on']       = date('Y-m-d H:i:s', time());
 				$this->db->where("kode_pengajuan", $kode_pengajuan[$i]);
 				$hasil = $this->db->update("z_bmn_peminjaman", $data);
+
+				// LOGIKA NOTIFIKASI APPROVAL (BULK)
+				if ($cek_peminjaman) {
+					$subject = ''; $message = ''; $tab_url = '';
+					
+					if ($pengajuan_status == 7) { 
+						$subject = 'Pengajuan Disetujui';
+						$message = ($is_perpanjangan == 1) ? 'Pengajuan PERPANJANGAN peminjaman aset Anda telah disetujui.' : 'Pengajuan peminjaman aset Anda telah disetujui.';
+						$tab_url = 'ebmn/manajemen/pesanan?tab=disetujui';
+					} else if ($pengajuan_status == 8) { 
+						$subject = 'Pengajuan Ditolak';
+						if ($is_perpanjangan == 1) {
+							$message = 'Pengajuan PERPANJANGAN peminjaman aset Anda ditolak. Data telah dikembalikan ke tab Disetujui, harap segera lakukan Pengembalian Barang.';
+							$tab_url = 'ebmn/manajemen/pesanan?tab=disetujui';
+						} else {
+							$message = 'Mohon maaf, pengajuan peminjaman aset Anda tidak disetujui.';
+							$tab_url = 'ebmn/manajemen/pesanan?tab=ditolak';
+						}
+					}
+					
+					if ($subject != '') {
+						$data_notif = array(
+							'received_id'      => $cek_peminjaman->created_by,
+							'subject'          => $subject,
+							'message'          => $message,
+							'url'              => $tab_url,
+							'read'             => 0,
+							'created_by'       => $this->auth->user_id(),
+							'created_username' => $this->auth->user_name(),
+							'created_on'       => date('Y-m-d H:i:s')
+						);
+						$this->db->insert('z_notifications', $data_notif);
+					}
+				}
 			}
 
 			if ($hasil) {

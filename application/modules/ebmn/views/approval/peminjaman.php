@@ -106,9 +106,9 @@
 							<li class="nav-item">
 								<a class="nav-link text-gray <?php if ($tabs == 'pengembalian') { echo 'active'; } ?>" id="approval-pengembalian-list-tab" data-toggle="pill" href="#approval-pengembalian-list" role="tab" aria-controls="approval-pengembalian-list" aria-selected="<?php if ($tabs == 'pengembalian') { echo 'true'; } else { echo 'false'; } ?>"><img class="dnone loading-approval-pengembalian" src="<?php echo base_url(); ?>loading.gif"/> Pengembalian</a>
 							</li>
-							<li class="nav-item">
+							<!-- <li class="nav-item">
 								<a class="nav-link text-gray <?php if ($tabs == 'pemeliharaan') { echo 'active'; } ?>" id="approval-pemeliharaan-list-tab" data-toggle="pill" href="#approval-pemeliharaan-list" role="tab" aria-controls="approval-pemeliharaan-list" aria-selected="<?php if ($tabs == 'pemeliharaan') { echo 'true'; } else { echo 'false'; } ?>"><img class="dnone loading-approval-pemeliharaan" src="<?php echo base_url(); ?>loading.gif"/> Pemeliharaan</a>
-							</li>
+							</li> -->
 						</ul>
 					</div>
 					<div class="card-body px-0 pb-0 pt-2" style="background: whitesmoke;">
@@ -119,9 +119,9 @@
 							<div class="tab-pane fade <?php if ($tabs == 'pengembalian') { echo 'show active'; } ?>" id="approval-pengembalian-list" role="tabpanel" aria-labelledby="approval-pengembalian-list-tab" style="min-height:400px;">
 								<div id="approval-pengembalian-content"></div>
 							</div>
-							<div class="tab-pane fade <?php if ($tabs == 'pemeliharaan') { echo 'show active'; } ?>" id="approval-pemeliharaan-list" role="tabpanel" aria-labelledby="approval-pemeliharaan-list-tab" style="min-height:400px;">
+							<!-- <div class="tab-pane fade <?php if ($tabs == 'pemeliharaan') { echo 'show active'; } ?>" id="approval-pemeliharaan-list" role="tabpanel" aria-labelledby="approval-pemeliharaan-list-tab" style="min-height:400px;">
 								<div id="approval-pemeliharaan-content"></div>
-							</div>
+							</div> -->
 						</div>
 					</div>
 					<!-- /.card -->

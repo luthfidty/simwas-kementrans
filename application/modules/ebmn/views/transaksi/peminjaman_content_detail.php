@@ -677,11 +677,36 @@ p {
 															<input value="<?=$data_peminjaman->tanggal_pengambilan?>" type="hidden" name="tanggal_pengambilan" id="tanggal_pengambilan">
 														</div>
 														<div class="w-100">
-															<label class="col-sm-12 col-form-label pt-0 fw800 px-0">Peminjam :</label>
-															<div class="col-sm-12 px-0 mb-3">
-																<?=form_dropdown('pegawai_users_id',$list_pegawai,set_value('pegawai_users_id',isset($default['pegawai_users_id']) ? $default['pegawai_users_id'] : $pegawai_users_id),'', "id='pegawai_users_id' class='form-control form-control-sm select2 pegawai_users_id' style='width: 100%;' required")?>
-															</div>
-															<label class="col-sm-12 col-form-label pt-0 fw800 px-0">Referensi Surat Tugas :</label>
+                                                            <label class="col-sm-12 col-form-label pt-0 fw800 px-0">Peminjam :</label>
+                                                            <div class="col-sm-12 px-0 mb-3">
+                                                                <?=form_dropdown('pegawai_users_id',$list_pegawai,set_value('pegawai_users_id',isset($default['pegawai_users_id']) ? $default['pegawai_users_id'] : $pegawai_users_id),'', "id='pegawai_users_id' class='form-control form-control-sm select2 pegawai_users_id' style='width: 100%;' onchange='cekPeminjamManual(this)' required")?>
+                                                            </div>
+                                                            
+                                                            <div id="form_manual_peminjam" style="display:none; padding:10px; background:#fffbe6; border:1px dashed orange; margin-bottom:15px;">
+                                                                <label class="col-form-label pt-0 fw800 px-0" style="color:orange;"><i class="fa fa-info-circle"></i> Mode Input Manual (Eksternal)</label>
+                                                                
+                                                                <label class="col-sm-12 col-form-label pt-0 fw800 px-0 mt-2">NIP / NIK :</label>
+																<div class="col-sm-12 px-0 mb-2">
+																	<input type="text" id="manual_nip" name="manual_nip" class="form-control form-control-sm" 
+																		value="<?= isset($data_peminjaman) ? ($data_peminjaman->manual_nip ?: '') : '' ?>" 
+																		placeholder="Masukkan NIP / NIK peminjam">
+																</div>
+
+																<label class="col-sm-12 col-form-label pt-0 fw800 px-0">Jabatan :</label>
+																<div class="col-sm-12 px-0 mb-2">
+																	<input type="text" id="manual_jabatan" name="manual_jabatan" class="form-control form-control-sm" 
+																		value="<?= isset($data_peminjaman) ? ($data_peminjaman->manual_jabatan ?: '') : '' ?>" 
+																		placeholder="Masukkan Jabatan peminjam">
+																</div>
+
+																<label class="col-sm-12 col-form-label pt-0 fw800 px-0">Unit Kerja (Instansi) :</label>
+																<div class="col-sm-12 px-0">
+																	<input type="text" id="manual_unit_kerja" name="manual_unit_kerja" class="form-control form-control-sm" 
+																		value="<?= isset($data_peminjaman) ? ($data_peminjaman->manual_unit_kerja ?: '') : '' ?>" 
+																		placeholder="Contoh: Kementerian Transmigrasi">
+																</div>
+                                                            </div>
+                                                            <label class="col-sm-12 col-form-label pt-0 fw800 px-0">Referensi Surat Tugas :</label>
 															<div class="col-sm-12 px-0 mb-3">
 																<?=form_dropdown('internal_id',$list_st,set_value('internal_id',isset($default['internal_id']) ? $default['internal_id'] : $data_peminjaman->internal_id),'', "id='internal_id' class='form-control form-control-sm select2 select2-wrap-enabled' style='width: 100%;'")?>
 															</div>
@@ -1282,4 +1307,66 @@ function slideImage(){
 }
 
 window.addEventListener('resize', slideImage);
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('#pegawai_users_id').select2({
+            dropdownParent: $('#pegawai_users_id').closest('.modal'),
+            tags: true, // KUNCI UTAMA: Mengizinkan ketik bebas (input manual)
+            createTag: function (params) {
+                var term = $.trim(params.term);
+                // Mencegah spasi kosong diinput
+                if (term === '') {
+                    return null;
+                }
+                return {
+                    id: term, // Value yang akan dikirim ke form
+                    text: term, // Tampilan di dropdown
+                    newTag: true 
+                }
+            }
+        });
+    });
+</script>
+<script type="text/javascript">
+    function cekPeminjamManual(element) {
+        var selectedValue = $(element).val();
+        // Karena data internal pakai ID Angka, jika isinya teks (nama) berarti itu tag baru (manual)
+        // Kita cek pakai fungsi isNaN (Not a Number). Kalau true, berarti teks.
+        if (isNaN(selectedValue) && selectedValue != '') {
+            $('#form_manual_peminjam').slideDown('fast');
+            // Tambahkan atribut required agar form wajib diisi
+            $('#manual_nip').prop('required', true);
+            $('#manual_jabatan').prop('required', true);
+            $('#manual_unit_kerja').prop('required', true);
+        } else {
+            $('#form_manual_peminjam').slideUp('fast');
+            // Hilangkan status required jika kembali ke pegawai internal
+            $('#manual_nip').prop('required', false).val('');
+            $('#manual_jabatan').prop('required', false).val('');
+            $('#manual_unit_kerja').prop('required', false).val('');
+        }
+    }
+
+    $(document).ready(function() {
+        $('#pegawai_users_id').select2({
+            dropdownParent: $('#pegawai_users_id').closest('.modal'),
+            tags: true, 
+            createTag: function (params) {
+                var term = $.trim(params.term);
+                if (term === '') {
+                    return null;
+                }
+                return {
+                    id: term, 
+                    text: term, 
+                    newTag: true 
+                }
+            }
+        });
+        
+        // Panggil fungsi cek di awal jika ternyata sudah ada isian manual yang nyangkut
+        cekPeminjamManual($('#pegawai_users_id'));
+    });
 </script>

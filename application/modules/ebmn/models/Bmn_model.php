@@ -131,83 +131,83 @@ class Bmn_model extends BF_Model
 	}
 
 	public function get_data_pesanan($users_id)
-	{
-		$this->db->select("*");
-		$this->db->from("z_bmn_peminjaman");
-		$this->db->where("deleted", 0);
-		$this->db->where("pegawai_users_id", $users_id);
-		$this->db->where("pengajuan_status", 0);
-		$this->db->order_by("created_on","DESC");
-		$result = $this->db->get()->result();
-		return $result;
-	}
+    {
+        $this->db->select("*");
+        $this->db->from("z_bmn_peminjaman");
+        $this->db->where("deleted", 0);
+        $this->db->where("created_by", $users_id); // Diubah menjadi created_by
+        $this->db->where("pengajuan_status", 0);
+        $this->db->order_by("created_on","DESC");
+        $result = $this->db->get()->result();
+        return $result;
+    }
 
 	public function get_data_pesanan_proses($users_id)
-	{
-		$this->db->select("*");
-		$this->db->from("z_bmn_peminjaman");
-		$this->db->where("deleted", 0);
-		$this->db->where("pegawai_users_id", $users_id);
-		$this->db->where("pengajuan_status IN ('1','2','4','5')");
-		$this->db->order_by("kode_pengajuan","DESC");
-		$result = $this->db->get()->result();
-		return $result;
-	}
+    {
+        $this->db->select("*");
+        $this->db->from("z_bmn_peminjaman");
+        $this->db->where("deleted", 0);
+        $this->db->where("created_by", $users_id); // Diubah menjadi created_by
+        $this->db->where("pengajuan_status IN ('1','2','4','5')");
+        $this->db->order_by("kode_pengajuan","DESC");
+        $result = $this->db->get()->result();
+        return $result;
+    }
 
 	public function get_data_pesanan_terima($users_id)
-	{
-		$this->db->select("*");
-		$this->db->from("z_bmn_peminjaman");
-		$this->db->where("deleted", 0);
-		$this->db->where("pegawai_users_id", $users_id);
-		$this->db->where("pengajuan_status", 7);
-		$this->db->where("status_master", 1);
-		$this->db->order_by("kode_pengajuan","DESC");
-		$result = $this->db->get()->result();
-		return $result;
-	}
+    {
+        $this->db->select("*");
+        $this->db->from("z_bmn_peminjaman");
+        $this->db->where("deleted", 0);
+        $this->db->where("created_by", $users_id); // Diubah menjadi created_by
+        $this->db->where("pengajuan_status", 7);
+        $this->db->where("status_master", 1);
+        $this->db->order_by("kode_pengajuan","DESC");
+        $result = $this->db->get()->result();
+        return $result;
+    }
 
 	public function get_data_pesanan_tolak($users_id)
-	{
-		$this->db->select("*");
-		$this->db->from("z_bmn_peminjaman");
-		$this->db->where("deleted", 0);
-		$this->db->where("pegawai_users_id", $users_id);
-		$this->db->where("pengajuan_status IN ('3','6','8')");
-		$this->db->order_by("kode_pengajuan","DESC");
-		$result = $this->db->get()->result();
-		return $result;
-	}
+    {
+        $this->db->select("*");
+        $this->db->from("z_bmn_peminjaman");
+        $this->db->where("deleted", 0);
+        $this->db->where("created_by", $users_id); // Diubah menjadi created_by
+        $this->db->where("pengajuan_status IN ('3','6','8')");
+        $this->db->order_by("kode_pengajuan","DESC");
+        $result = $this->db->get()->result();
+        return $result;
+    }
 
 	public function get_data_pesanan_pengembalian($users_id)
-	{
-		$this->db->select("a.*, b.kode, b.tanggal as tanggal_kembali, b.kondisi, b.pengajuan_status as pengajuan_status_pengembalian, b.kondisi as kondisi_pengembalian");
-		$this->db->from("z_bmn_peminjaman a");
-		$this->db->join("z_bmn_pengembalian b","a.id = b.peminjaman_id AND b.deleted = 0");
-		$this->db->where("a.deleted", 0);
-		$this->db->where("a.pegawai_users_id", $users_id);
-		$this->db->where("a.pengajuan_status", 7);
-		$this->db->where("b.pengajuan_status !=", 7);
-		$this->db->where("a.status_master", 2);
-		$this->db->order_by("b.tanggal","ASC");
-		$result = $this->db->get()->result();
-		return $result;
-	}
+    {
+        $this->db->select("a.*, b.kode, b.tanggal as tanggal_kembali, b.kondisi, b.pengajuan_status as pengajuan_status_pengembalian, b.kondisi as kondisi_pengembalian");
+        $this->db->from("z_bmn_peminjaman a");
+        $this->db->join("z_bmn_pengembalian b","a.id = b.peminjaman_id AND b.deleted = 0");
+        $this->db->where("a.deleted", 0);
+        $this->db->where("a.created_by", $users_id); // Diubah menjadi created_by
+        $this->db->where("a.pengajuan_status", 7);
+        $this->db->where("b.pengajuan_status !=", 7);
+        $this->db->where("a.status_master", 2);
+        $this->db->order_by("b.tanggal","ASC");
+        $result = $this->db->get()->result();
+        return $result;
+    }
 
 	public function get_data_pesanan_selesai($users_id)
-	{
-		$this->db->select("a.*, b.kode, b.tanggal as tanggal_kembali, b.kondisi, b.pengajuan_status as pengajuan_status_pengembalian, b.kondisi as kondisi_pengembalian");
-		$this->db->from("z_bmn_peminjaman a");
-		$this->db->join("z_bmn_pengembalian b","a.id = b.peminjaman_id AND b.deleted = 0");
-		$this->db->where("a.deleted", 0);
-		$this->db->where("a.pegawai_users_id", $users_id);
-		$this->db->where("b.pengajuan_status", 7);
-		$this->db->where("a.status_master", 2);
-		$this->db->order_by("b.kode","DESC");
-		$result = $this->db->get()->result();
-		return $result;
-	}
-
+    {
+        // PERHATIKAN BARIS INI: Kita panggil paksa a.file_scan_surat dan a.file_scan_pengembalian
+        $this->db->select("a.*, a.file_scan_surat, a.file_scan_pengembalian, b.kode, b.tanggal as tanggal_kembali, b.kondisi, b.pengajuan_status as pengajuan_status_pengembalian, b.kondisi as kondisi_pengembalian", FALSE);
+        $this->db->from("z_bmn_peminjaman a");
+        $this->db->join("z_bmn_pengembalian b","a.id = b.peminjaman_id AND b.deleted = 0");
+        $this->db->where("a.deleted", 0);
+        $this->db->where("a.created_by", $users_id); // Diubah menjadi created_by
+        $this->db->where("b.pengajuan_status", 7);
+        $this->db->where("a.status_master", 2);
+        $this->db->order_by("b.kode","DESC");
+        $result = $this->db->get()->result();
+        return $result;
+    }
 	public function get_data_transaksi_peminjaman($id)
 	{
 		$this->db->select("*");
@@ -331,4 +331,29 @@ class Bmn_model extends BF_Model
 		$result = $this->db->get()->row();
 		return $result;
 	}
+
+	public function get_dokumen_peminjaman($users_id)
+    {
+        // Langsung panggil a.pegawai_nama karena kolomnya ada di tabel z_bmn_peminjaman
+        $this->db->select("a.*, a.pegawai_nama as nama_peminjam");
+        $this->db->from("z_bmn_peminjaman a");
+        $this->db->where("a.deleted", 0);
+        $this->db->where("a.file_scan_surat !=", "");
+        $this->db->where("a.file_scan_surat IS NOT NULL");
+        $this->db->order_by("a.id", "DESC");
+        return $this->db->get()->result();
+    }
+
+    public function get_dokumen_pengembalian($users_id)
+    {
+        // Langsung panggil a.pegawai_nama dan join ke tabel pengembalian
+        $this->db->select("a.*, a.pegawai_nama as nama_peminjam, b.tanggal as tanggal_kembali");
+        $this->db->from("z_bmn_peminjaman a");
+        $this->db->join("z_bmn_pengembalian b", "a.id = b.peminjaman_id AND b.deleted = 0", "left");
+        $this->db->where("a.deleted", 0);
+        $this->db->where("a.file_scan_pengembalian !=", "");
+        $this->db->where("a.file_scan_pengembalian IS NOT NULL");
+        $this->db->order_by("a.id", "DESC");
+        return $this->db->get()->result();
+    }
 }

@@ -324,13 +324,37 @@ $menu_content     = $this->uri->segment(4);
 
                         // Render HTML jika $show bernilai true
                         if ($show === true) :
-                ?>
+                        ?>
                         <li class="menu-item <?=$active?>">
                             <a href="javascript:void(0);" class="menu-link menu-toggle">
                                 <i class="menu-icon mdi <?=$kat['icon']?>"></i>
                                 <div data-i18n="<?php echo $kat['caption']; ?>"><?php echo $kat['caption']; ?></div>
                             </a>
                             <ul class="menu-sub">
+                                <?php
+                                // ==============================================================
+                                // INJECT MENU MANUAL: INPUT DIKLAT BARU
+                                // ==============================================================
+                                if ($kat['caption'] == 'Pengembangan Kompetensi') {
+                                    
+                                    // Masukkan ID Role Administrator dan Kepegawaian di sini
+                                    // (Misal: 1 = Admin, 4 = Kepegawaian, silakan sesuaikan dengan tabel 'roles' di database)
+                                    $allowed_roles = array(1, 4, 6); 
+                                    
+                                    if (in_array($this->auth->role_id(), $allowed_roles)) {
+                                        $active_manual = ($this->uri->segment(3) == 'form_diklat') ? 'active' : '';
+                                        ?>
+                                        <li class="menu-item <?=$active_manual?>">
+                                            <a href="<?=site_url('ewai/bangkom/form_diklat')?>" class="menu-link">
+                                                <div data-i18n="Input Diklat Baru">Input Diklat Baru</div>
+                                            </a>
+                                        </li>
+                                        <?php
+                                    }
+                                }
+                                // ==============================================================
+                                ?>
+
                                 <?php 
                                 foreach ($kat['submenu'] as $sub) : 
                                     // Cek apakah submenu ini yang sedang aktif
@@ -339,10 +363,23 @@ $menu_content     = $this->uri->segment(4);
                                         $active_sub = 'active';
                                     }
 
-                                    // Pisahkan caption jika mengandung titik (misal: 01. Nama Menu)
+                                    // Pisahkan caption jika mengandung titik
                                     $exCaption = explode('.', $sub['caption']);
-                                    $strCaption = isset($exCaption[1]) ? $exCaption[1] : $exCaption[0];
+                                    $strCaption = isset($exCaption[1]) ? trim($exCaption[1]) : trim($exCaption[0]);
                                     $prefixCaption = isset($exCaption[1]) ? $exCaption[0] : '';
+                                    
+                                    // =========================================================
+                                    // 1. KUNCI MENU "STATISTIK DIKLAT" KESELURUHAN
+                                    // =========================================================
+                                    $tampilkan_menu = true;
+                                    if ($strCaption == 'Statistik Diklat') {
+                                        $allowed_roles = array(1, 4, 6, 22); // Hanya Admin & Kepegawaian
+                                        if (!in_array($this->auth->role_id(), $allowed_roles)) {
+                                            $tampilkan_menu = false; // Sembunyikan untuk user biasa
+                                        }
+                                    }
+
+                                    if ($tampilkan_menu):
                                 ?>
                                     <li class="menu-item <?=$active_sub?>">
                                         <a href="<?=$sub['uri']?>" class="menu-link">
@@ -351,7 +388,27 @@ $menu_content     = $this->uri->segment(4);
                                             </div>
                                         </a>
                                     </li>
-                                <?php endforeach; ?>
+                                <?php 
+                                    endif;
+                                endforeach; 
+                                ?>
+
+                                <?php
+                                // =========================================================
+                                // 2. INJECT MENU "STATISTIK DIKLAT SAYA" UNTUK SEMUA ORANG
+                                // =========================================================
+                                if ($kat['caption'] == 'Pengembangan Kompetensi') {
+                                    $active_saya = ($this->uri->segment(3) == 'statistik_diklat_saya') ? 'active' : '';
+                                    ?>
+                                    <li class="menu-item <?=$active_saya?>">
+                                        <a href="<?=site_url('ewai/bangkom/statistik_diklat_saya')?>" class="menu-link">
+                                            <div data-i18n="Statistik Diklat Saya">Statistik Diklat Saya</div>
+                                        </a>
+                                    </li>
+                                    <?php
+                                }
+                                // =========================================================
+                                ?>
                             </ul>
                         </li>
                 <?php 
@@ -542,7 +599,7 @@ $menu_content     = $this->uri->segment(4);
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                      <a class="dropdown-item" href="pages-account-settings-account.html">
+                      <a class="dropdown-item" href="<?= site_url('profil') ?>">
                         <div class="d-flex">
                           <div class="flex-shrink-0 me-3">
                             <div class="avatar avatar-online">

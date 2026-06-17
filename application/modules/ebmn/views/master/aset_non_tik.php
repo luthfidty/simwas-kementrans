@@ -130,10 +130,19 @@
 												<label class="custom-control-label" for="switch-<?=$row->id?>">&nbsp;</label>
 											</div>
 										</td>
-										<td align="center" width="8%">
+										<td align="center" width="10%"> <a href="<?= site_url('ebmn/master/aset_non_tik_manage/' . base64_encode($row->id)) ?>" 
+											class="btn btn-default btn-xs" title="Edit Data">
+												<i class="fa fa-edit"></i>
+											</a>
 											<button type="button" class="btn btn-default btn-xs action-foto" id="<?=$row->id?>" title="Manage Gambar"><i class="fa fa-camera"></i></button>
 											<button type="button" class="btn btn-default btn-xs action-deskripsi" id="<?=$row->id?>:<?=$row->kategori?>" title="Manage Deskripsi"><i class="fa fa-list"></i></button>
 											<button type="button" class="btn btn-default btn-xs action-detail" id="<?=$row->id?>:<?=$row->kategori?>" title="Detail"><i class="fa fa-search"></i></button>
+											<a href="<?= site_url('ebmn/master/aset_non_tik_delete/' . base64_encode($row->id)) ?>" 
+												class="btn btn-danger btn-xs" 
+												title="Hapus Data" 
+												onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')">
+													<i class="fa fa-trash"></i>
+											</a>
 										</td>
 									</tr>
 									<?php

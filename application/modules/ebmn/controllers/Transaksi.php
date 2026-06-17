@@ -693,133 +693,173 @@ class Transaksi extends Cms_Controller {
 	}
 	
 	public function add_order()
-	{
-		$this->auth->restrict('Ebmn.Transaksi.Peminjaman');
-		$pegawai_users_id  	  = $this->input->post('pegawai_users_id');
-		$metode  	   		  = $this->input->post('metode');
-		$tanggal_peminjaman   = $this->input->post('tanggal_peminjaman');
-		$tanggal_pengembalian = $this->input->post('tanggal_pengembalian');
-		$tanggal_pengambilan  = $this->input->post('tanggal_pengambilan');
-		$keterangan  	      = $this->input->post('keterangan');
-		$aset_id  	   		  = $this->input->post('aset_id');
-		$aset_kategori  	  = $this->input->post('aset_kategori');
-		$pengajuan  	      = $this->input->post('pengajuan');
-		$internal_id  	      = $this->input->post('internal_id');
-		$peminjaman_id  	  = $this->input->post('peminjaman_id');
-		
-		$memvalidasi_pegawai_id = 31;
-		$menyetujui_pegawai_id  = 56;
-		$mengetahui_pegawai_id  = 122;
-		
-		$cek_master = Modules::run('ebmn/ebmn/get_aset', $aset_kategori, $aset_id);
-		if ($cek_master)
-		{
-			$data_peminjam = $this->bmn_model->get_data_peminjam($pegawai_users_id);
-			if ($peminjaman_id != '' && $pengajuan == 2) {
-				$data = array(
-					'internal_id'          => $internal_id,
-					'pelaksana_id'         => $data_peminjam->inspektorat_id,
-					'pegawai_id'           => $data_peminjam->id,
-					'pegawai_nip'          => $data_peminjam->nip,
-					'pegawai_nama'         => $data_peminjam->nama,
-					'pegawai_jabatan'      => $data_peminjam->jabatan,
-					'pegawai_users_id'     => $data_peminjam->users_id,
-					'metode'          	   => $metode,
-					'tanggal_peminjaman'   => $tanggal_peminjaman,
-					'tanggal_pengembalian' => $tanggal_pengembalian,
-					'tanggal_pengambilan'  => $tanggal_pengambilan,
-					'keterangan'           => $keterangan,
-					'modified_by'          => $this->auth->user_id(),
-					'modified_username'    => $this->auth->user_name(),
-					'modified_on'          => date('Y-m-d H:i:s', time()),
-				);
-				
-				$this->db->where("id", $peminjaman_id);
-				$hasil = $this->db->update("z_bmn_peminjaman", $data);
-				if ($hasil)
-				{
-					$result['status']    = 'success';
-					$result['msg']       = $cek_master->merk.' telah diubah';
-				}
-				else
-				{
-					$result['status']    = 'error';
-					$result['msg']       = $cek_master->merk.' gagal diubah';
-				}
-			} else {
-				$data_kopsurat = $this->bmn_model->get_data_kop_surat();
-				if ($data_peminjam)
-				{
-					if ($tanggal_peminjaman == '') { $tanggal_peminjaman = null; }
-					if ($tanggal_pengembalian == '') { $tanggal_pengembalian = null; }
-					if ($tanggal_pengambilan == '') { $tanggal_pengambilan = null; }
-					
-					$data = array(
-						'internal_id'            => $internal_id,
-						'pelaksana_id'           => $data_peminjam->inspektorat_id,
-						'pegawai_id'             => $data_peminjam->id,
-						'pegawai_nip'            => $data_peminjam->nip,
-						'pegawai_nama'           => $data_peminjam->nama,
-						'pegawai_jabatan'        => $data_peminjam->jabatan,
-						'pegawai_users_id'       => $data_peminjam->users_id,
-						'aset_kategori'          => $aset_kategori,
-						'aset_id'                => $aset_id,
-						'metode'          	     => $metode,
-						'tanggal_peminjaman'     => $tanggal_peminjaman,
-						'tanggal_pengembalian'   => $tanggal_pengembalian,
-						'tanggal_pengambilan'    => $tanggal_pengambilan,
-						'keterangan'             => $keterangan,
-						'memvalidasi_pegawai_id' => $memvalidasi_pegawai_id, 
-						'menyetujui_pegawai_id'  => $menyetujui_pegawai_id, 
-						'mengetahui_pegawai_id'  => $mengetahui_pegawai_id, 
-						'mengetahui_pegawai_jabatan' => 'Kuasa Pengguna Barang', 
-						'kop_surat'              => $data_kopsurat->kop_surat,
-						'created_by'             => $this->auth->user_id(),
-						'created_username'       => $this->auth->user_name(),
-						'created_on'             => date('Y-m-d H:i:s', time()),
-					);
-					
-					if ($pengajuan == 1) {
-						$pengkodean        = 'P-BMN';
-						$nopeminjaman      = $this->bmn_model->ambilnomor($pengkodean);
-						$no_peminjaman     = $nopeminjaman;
-						$update_peminjaman = $no_peminjaman + 1;
-						$kode_pengajuan    = $pengkodean.'-'.$no_peminjaman;
-						$this->bmn_model->updatenomor($pengkodean, $update_peminjaman);
-						
-						$data['kode_pengajuan']   = $kode_pengajuan;
-						$data['pengajuan'] 		  = $pengajuan;
-						$data['pengajuan_by'] 	  = $this->auth->user_id();
-						$data['pengajuan_on']     = date('Y-m-d H:i:s', time());
-						$data['pengajuan_status'] = 1;
-					}
-					
-					$hasil = $this->bmn_peminjaman_model->insert($data);
-					if ($hasil)
-					{
-						$result['status']    = 'success';
-						$result['msg']       = $cek_master->merk.' telah ditambahkan ke pesanan saya';
-					}
-					else
-					{
-						$result['status']    = 'error';
-						$result['msg']       = $cek_master->merk.' gagal ditambahkan ke pesanan';
-					}
-				}
-				else
-				{
-					$result['status']    = 'error';
-					$result['msg']       = 'Pastikan user sudah login dan mapping akun ke data pegawai, silahkan hubungi administrator.';
-				}
-			}
-		}
-		else
-		{
-			$result['status']    = 'error';
-			$result['msg']       = 'Data master tidak tersedia';
-		}
-		die(json_encode($result));
-	}
+    {
+        $this->auth->restrict('Ebmn.Transaksi.Peminjaman');
+        $pegawai_users_id     = $this->input->post('pegawai_users_id');
+        $metode               = $this->input->post('metode');
+        $tanggal_peminjaman   = $this->input->post('tanggal_peminjaman');
+        $tanggal_pengembalian = $this->input->post('tanggal_pengembalian');
+        $tanggal_pengambilan  = $this->input->post('tanggal_pengambilan');
+        $keterangan           = $this->input->post('keterangan');
+        $aset_id              = $this->input->post('aset_id');
+        $aset_kategori        = $this->input->post('aset_kategori');
+        $pengajuan            = $this->input->post('pengajuan');
+        $internal_id          = $this->input->post('internal_id');
+        $peminjaman_id        = $this->input->post('peminjaman_id');
+        
+        // Menangkap Input Peminjam Manual
+        $manual_nip           = $this->input->post('manual_nip');
+        $manual_jabatan       = $this->input->post('manual_jabatan');
+        $manual_unit_kerja    = $this->input->post('manual_unit_kerja');
+        
+        $memvalidasi_pegawai_id = 31;
+        $menyetujui_pegawai_id  = 56;
+        $mengetahui_pegawai_id  = 122;
+        
+        $cek_master = Modules::run('ebmn/ebmn/get_aset', $aset_kategori, $aset_id);
+        if ($cek_master)
+        {
+            $data_peminjam = false;
+            
+            // =========================================================
+            // PERBAIKAN BUG: Cek Angka vs Huruf
+            // =========================================================
+            // Jika inputannya ANGKA dan lebih dari 0, cari ke database master pegawai
+            if (is_numeric($pegawai_users_id) && $pegawai_users_id > 0) {
+                $data_peminjam = $this->bmn_model->get_data_peminjam($pegawai_users_id);
+            }
+            
+            // Jika inputannya HURUF (teks manual), atau data tidak ditemukan di database
+            if (!$data_peminjam) 
+            {
+                // Ambil data admin yang sedang login untuk dijadikan "Induk/Pemilik" pesanan
+                $admin = $this->bmn_model->get_data_peminjam($this->auth->user_id());
+                
+                $data_peminjam = new stdClass();
+                $data_peminjam->inspektorat_id = $admin ? $admin->inspektorat_id : 0;
+                
+                // KUNCI UTAMA: Pakai ID Pegawai Admin agar pesanan muncul di tab "Proses"
+                $data_peminjam->id             = $admin ? $admin->id : 0; 
+                
+                $data_peminjam->nip            = $manual_nip;
+                $data_peminjam->nama           = $pegawai_users_id; // Simpan Teks Nama Eksternal (Contoh: "Coba")
+                $data_peminjam->jabatan        = $manual_jabatan;
+                $data_peminjam->users_id       = $this->auth->user_id(); 
+            }
+            // =========================================================
+
+            if ($peminjaman_id != '' && $pengajuan == 2) {
+                $data = array(
+                    'internal_id'          => $internal_id,
+                    'pelaksana_id'         => $data_peminjam->inspektorat_id,
+                    'pegawai_id'           => $data_peminjam->id,
+                    'pegawai_nip'          => $data_peminjam->nip,
+                    'pegawai_nama'         => $data_peminjam->nama,
+                    'pegawai_jabatan'      => $data_peminjam->jabatan,
+                    'pegawai_users_id'     => $data_peminjam->users_id,
+                    'manual_nip'           => $manual_nip,
+                    'manual_jabatan'       => $manual_jabatan,
+                    'manual_unit_kerja'    => $manual_unit_kerja,
+                    'metode'               => $metode,
+                    'tanggal_peminjaman'   => $tanggal_peminjaman,
+                    'tanggal_pengembalian' => $tanggal_pengembalian,
+                    'tanggal_pengambilan'  => $tanggal_pengambilan,
+                    'keterangan'           => $keterangan,
+                    'modified_by'          => $this->auth->user_id(),
+                    'modified_username'    => $this->auth->user_name(),
+                    'modified_on'          => date('Y-m-d H:i:s', time()),
+                );
+                
+                $this->db->where("id", $peminjaman_id);
+                $hasil = $this->db->update("z_bmn_peminjaman", $data);
+                if ($hasil)
+                {
+                    $result['status']    = 'success';
+                    $result['msg']       = $cek_master->merk.' telah diubah';
+                }
+                else
+                {
+                    $result['status']    = 'error';
+                    $result['msg']       = $cek_master->merk.' gagal diubah';
+                }
+            } else {
+                $data_kopsurat = $this->bmn_model->get_data_kop_surat();
+
+                if ($data_peminjam)
+                {
+                    if ($tanggal_peminjaman == '') { $tanggal_peminjaman = null; }
+                    if ($tanggal_pengembalian == '') { $tanggal_pengembalian = null; }
+                    if ($tanggal_pengambilan == '') { $tanggal_pengambilan = null; }
+                    
+                    $data = array(
+                        'internal_id'            => $internal_id,
+                        'pelaksana_id'           => $data_peminjam->inspektorat_id,
+                        'pegawai_id'             => $data_peminjam->id,
+                        'pegawai_nip'            => $data_peminjam->nip,
+                        'pegawai_nama'           => $data_peminjam->nama,
+                        'pegawai_jabatan'        => $data_peminjam->jabatan,
+                        'pegawai_users_id'       => $data_peminjam->users_id,
+                        'manual_nip'             => $manual_nip,
+                        'manual_jabatan'         => $manual_jabatan,
+                        'manual_unit_kerja'      => $manual_unit_kerja,
+                        'aset_kategori'          => $aset_kategori,
+                        'aset_id'                => $aset_id,
+                        'metode'                 => $metode,
+                        'tanggal_peminjaman'     => $tanggal_peminjaman,
+                        'tanggal_pengembalian'   => $tanggal_pengembalian,
+                        'tanggal_pengambilan'    => $tanggal_pengambilan,
+                        'keterangan'             => $keterangan,
+                        'memvalidasi_pegawai_id' => $memvalidasi_pegawai_id, 
+                        'menyetujui_pegawai_id'  => $menyetujui_pegawai_id, 
+                        'mengetahui_pegawai_id'  => $mengetahui_pegawai_id, 
+                        'mengetahui_pegawai_jabatan' => 'Kuasa Pengguna Barang', 
+                        'kop_surat'              => $data_kopsurat->kop_surat,
+                        'created_by'             => $this->auth->user_id(),
+                        'created_username'       => $this->auth->user_name(),
+                        'created_on'             => date('Y-m-d H:i:s', time()),
+                    );
+                    
+                    if ($pengajuan == 1) {
+                        $pengkodean        = 'P-BMN';
+                        $nopeminjaman      = $this->bmn_model->ambilnomor($pengkodean);
+                        $no_peminjaman     = $nopeminjaman;
+                        $update_peminjaman = $no_peminjaman + 1;
+                        $kode_pengajuan    = $pengkodean.'-'.$no_peminjaman;
+                        $this->bmn_model->updatenomor($pengkodean, $update_peminjaman);
+                        
+                        $data['kode_pengajuan']   = $kode_pengajuan;
+                        $data['pengajuan']        = $pengajuan;
+                        $data['pengajuan_by']     = $this->auth->user_id();
+                        $data['pengajuan_on']     = date('Y-m-d H:i:s', time());
+                        $data['pengajuan_status'] = 1;
+                    }
+                    
+                    $hasil = $this->bmn_peminjaman_model->insert($data);
+                    if ($hasil)
+                    {
+                        $result['status']    = 'success';
+                        $result['msg']       = $cek_master->merk.' telah ditambahkan ke pesanan';
+                    }
+                    else
+                    {
+                        $result['status']    = 'error';
+                        $result['msg']       = $cek_master->merk.' gagal ditambahkan ke pesanan';
+                    }
+                }
+                else
+                {
+                    $result['status']    = 'error';
+                    $result['msg']       = 'Pastikan user sudah login dan mapping akun ke data pegawai, silahkan hubungi administrator.';
+                }
+            }
+        }
+        else
+        {
+            $result['status']    = 'error';
+            $result['msg']       = 'Data master tidak tersedia';
+        }
+        die(json_encode($result));
+    }
 	
 	public function add_maintenance()
 	{
@@ -1263,178 +1303,105 @@ class Transaksi extends Cms_Controller {
 	}
 
 	public function perpanjangan_form() 
-	{
-		$this->auth->restrict('Ebmn.Transaksi.Pengembalian');
-		$kode_pengajuan = $this->input->post("kode_pengajuan");
-		$aset_id 		= $this->input->post("aset_id");
-		$aset_kategori  = $this->input->post("aset_kategori");
-		
-		$this->db->select("a.*, b.signature as signature_pemakai, c.signature as signature_memvalidasi, c.nama as nama_memvalidasi, d.signature as signature_menyetujui, d.nama as nama_menyetujui, e.signature as signature_mengetahui, e.nama as nama_mengetahui", false);
-		$this->db->from("z_bmn_peminjaman a");
-		$this->db->join("z_manajemen_auditor b","a.pegawai_id = b.id AND b.deleted = 0","LEFT");
-		$this->db->join("z_manajemen_auditor c","a.memvalidasi_pegawai_id = c.id AND c.deleted = 0","LEFT");
-		$this->db->join("z_manajemen_auditor d","a.menyetujui_pegawai_id = d.id AND d.deleted = 0","LEFT");
-		$this->db->join("z_manajemen_auditor e","a.mengetahui_pegawai_id = e.id AND e.deleted = 0","LEFT");
-		$this->db->where("a.deleted", 0);
-		$this->db->where("a.kode_pengajuan", $kode_pengajuan);
-		$this->db->where("a.aset_id", $aset_id);
-		$this->db->where("a.aset_kategori", $aset_kategori);
-		$result = $this->db->get()->result();
-		Template::set('result',$result);
+    {
+        $this->auth->restrict('Ebmn.Transaksi.Pengembalian');
+        $kode_pengajuan = $this->input->post("kode_pengajuan");
+        $aset_id        = $this->input->post("aset_id");
+        $aset_kategori  = $this->input->post("aset_kategori");
+        
+        $this->db->select("a.*, b.signature as signature_pemakai, c.signature as signature_memvalidasi, c.nama as nama_memvalidasi, d.signature as signature_menyetujui, d.nama as nama_menyetujui, e.signature as signature_mengetahui, e.nama as nama_mengetahui", false);
+        $this->db->from("z_bmn_peminjaman a");
+        $this->db->join("z_manajemen_auditor b","a.pegawai_id = b.id AND b.deleted = 0","LEFT");
+        $this->db->join("z_manajemen_auditor c","a.memvalidasi_pegawai_id = c.id AND c.deleted = 0","LEFT");
+        $this->db->join("z_manajemen_auditor d","a.menyetujui_pegawai_id = d.id AND d.deleted = 0","LEFT");
+        $this->db->join("z_manajemen_auditor e","a.mengetahui_pegawai_id = e.id AND e.deleted = 0","LEFT");
+        $this->db->where("a.deleted", 0);
+        $this->db->where("a.kode_pengajuan", $kode_pengajuan);
+        $this->db->where("a.aset_id", $aset_id);
+        $this->db->where("a.aset_kategori", $aset_kategori);
+        $result = $this->db->get()->result();
+        Template::set('result',$result);
 
-		$list_pegawai[''] = 'Pilih Penerima';
-		$query_pegawai = $this->db->query("SELECT a.* FROM z_manajemen_auditor a JOIN users b ON a.users_id = b.id WHERE a.deleted = 0 AND b.role_id IN('21') AND a.active = 1 ORDER BY a.nama")->result();
-		foreach ($query_pegawai as $row) { $list_pegawai[$row->id] = $row->nama; }
-		Template::set('list_pegawai', $list_pegawai);
-		
-		if ($result[0]->tanggal_pengembalian == null) 
-		{
-			$tanggal_pengembalian = '-';
-			$jumlah_hari          = '-';
-		}
-		else
-		{
-			$tanggal_pengembalian = tanggal($result[0]->tanggal_pengembalian);
-			
-			$awal         = new DateTime($result[0]->tanggal_peminjaman);
-			$akhir        = new DateTime($result[0]->tanggal_pengembalian);
-			$interval     = $awal->diff($akhir);
-			$jumlah_hari  = ($interval->days + 1)." Hari";
-		}
-		Template::set('jumlah_hari',$jumlah_hari);
-		Template::set('tanggal_pengembalian',$tanggal_pengembalian);
-		
-		if ($result[0]->metode == 1) 
-		{
-			$metode = 'Pemakaian';
-		}
-		else
-		{
-			$metode = 'Peminjaman';
-		}
-		Template::set('metode',$metode);
+        $list_pegawai[''] = ''; // Kosongkan string default agar placeholder Select2 jalan
+        // Hapus filter role_id agar semua pegawai aktif terbaca
+        $query_pegawai = $this->db->query("SELECT * FROM z_manajemen_auditor WHERE deleted = 0 AND active = 1 ORDER BY nama")->result();
+        foreach ($query_pegawai as $row) { $list_pegawai[$row->id] = $row->nama; }
+        Template::set('list_pegawai', $list_pegawai);
+        
+        if ($result[0]->tanggal_pengembalian == null) 
+        {
+            $tanggal_pengembalian = '-';
+            $jumlah_hari          = '-';
+        }
+        else
+        {
+            $tanggal_pengembalian = tanggal($result[0]->tanggal_pengembalian);
+            
+            $awal         = new DateTime($result[0]->tanggal_peminjaman);
+            $akhir        = new DateTime($result[0]->tanggal_pengembalian);
+            $interval     = $awal->diff($akhir);
+            $jumlah_hari  = ($interval->days + 1)." Hari";
+        }
+        Template::set('jumlah_hari',$jumlah_hari);
+        Template::set('tanggal_pengembalian',$tanggal_pengembalian);
+        
+        if ($result[0]->metode == 1) 
+        {
+            $metode = 'Pemakaian';
+        }
+        else
+        {
+            $metode = 'Peminjaman';
+        }
+        Template::set('metode',$metode);
 
-		if ($this->input->post('submit')) 
-		{
-			$peminjaman_id 		  = $this->input->post('peminjaman_id');
-			$nomor 		  		  = $this->input->post('nomor');
-			$kondisi              = 'Baik';
-			$kondisi_keterangan   = '';
+        // =========================================================================
+        // BLOK SUBMIT YANG BARU (Hanya Update Data Lama, Tidak Bikin Pengembalian)
+        // =========================================================================
+        if ($this->input->post('submit')) 
+        {
+            $peminjaman_id        = $this->input->post('peminjaman_id');
+            $tanggal_pengembalian = $this->input->post('tanggal_pengembalian');
+            $keterangan           = $this->input->post('keterangan');
 
-			$menerima_pegawai_id    = $this->input->post('menerima_pegawai_id');
-			$memvalidasi_pegawai_id = 31;
-			$menyetujui_pegawai_id  = 56;
-			$mengetahui_pegawai_id  = 122;
-			
-			$pengkodean          = 'R-BMN';
-			$nopengembalian      = $this->bmn_model->ambilnomor($pengkodean);
-			$no_pengembalian     = $nopengembalian;
-			$update_pengembalian = $no_pengembalian + 1;
-			$kode_pengajuan      = $no_pengembalian.'/'.$pengkodean.'/'.date('m').'/'.date('Y');
-			
-			$data_pengembalian = array(
-				'peminjaman_id'          => $peminjaman_id, 
-				'nomor'          		 => $nomor, 
-				'kode'    				 => $kode_pengajuan, 
-				'tanggal'   			 => date('Y-m-d'), 
-				'kondisi'   			 => $kondisi, 
-				'kondisi_keterangan'   	 => $kondisi_keterangan, 
-				'menerima_pegawai_id' 	 => $menerima_pegawai_id, 
-				'memvalidasi_pegawai_id' => $memvalidasi_pegawai_id, 
-				'menyetujui_pegawai_id'  => $menyetujui_pegawai_id, 
-				'mengetahui_pegawai_id'  => $mengetahui_pegawai_id, 
-				'mengetahui_pegawai_jabatan' => 'Kuasa Pengguna Barang', 
-				'pengajuan_status'       => 7, 
-				'verifikasi'       		 => 1, 
-				'verifikasi_by'          => $this->auth->user_id(), 
-				'verifikasi_on'          => date('Y-m-d H:i:s', time()),
-				'validasi'       		 => 1, 
-				'validasi_by'            => $this->auth->user_id(), 
-				'validasi_on'            => date('Y-m-d H:i:s', time()),
-				'approval'       		 => 1, 
-				'approval_by'            => $this->auth->user_id(), 
-				'approval_on'            => date('Y-m-d H:i:s', time()),
-				'perpanjangan'    		 => 1,
-				'created_by'             => $this->auth->user_id(), 
-				'created_username'       => $this->auth->user_name(), 
-				'created_on'             => date('Y-m-d H:i:s', time()) 
-			);
-			$hasil = $this->bmn_pengembalian_model->insert($data_pengembalian);
-			if ($hasil) 
-			{
-				$this->bmn_model->updatenomor($pengkodean, $update_pengembalian);
-				// Update Status Master
-				$data_peminjaman_lama['status_master'] = 2;
-				$this->db->where("id", $peminjaman_id);
-				$this->db->update("z_bmn_peminjaman", $data_peminjaman_lama);
+            // UPDATE pesanan yang sudah ada: kembalikan ke Proses (1) agar diverifikasi ulang
+            $data_perpanjang = array(
+                'tanggal_pengembalian' => $tanggal_pengembalian,
+                'keterangan'           => $keterangan,
+                'pengajuan_status'     => 1, // 1 = Kembali ke tab Proses
+                'verifikasi'           => 0, // Reset status persetujuan ke 0
+                'verifikasi_by'        => null,
+                'verifikasi_on'        => null,
+                'validasi'             => 0,
+                'validasi_by'          => null,
+                'validasi_on'          => null,
+                'approval'             => 0,
+                'approval_by'          => null,
+                'approval_on'          => null,
+                'perpanjangan'         => 1, // Penanda bahwa ini adalah perpanjangan
+                'modified_by'          => $this->auth->user_id(),
+                'modified_username'    => $this->auth->user_name(),
+                'modified_on'          => date('Y-m-d H:i:s')
+            );
+            
+            $this->db->where("id", $peminjaman_id);
+            $hasil = $this->db->update("z_bmn_peminjaman", $data_perpanjang);
+            
+            if ($hasil) 
+            {
+                Template::set_message('Perpanjangan berhasil diajukan', 'success');
+                Template::redirect($this->module_path.'/manajemen/pesanan/?tabs=proses');
+            }
+            else
+            {
+                Template::set_message('Perpanjangan gagal diajukan, silahkan hubungi administrator', 'error');
+                Template::redirect($this->module_path.'/manajemen/pesanan');
+            }
+        }
+        // =========================================================================
 
-				// Data Peminjaman Baru
-				$metode 		      = $this->input->post('metode');
-				$keterangan  	      = $this->input->post('keterangan');
-				$aset_id  	   		  = $this->input->post('aset_id');
-				$aset_kategori  	  = $this->input->post('aset_kategori');
-				$pelaksana_id  	      = $this->input->post('pelaksana_id');
-				$pegawai_id  	      = $this->input->post('pegawai_id');
-				$pegawai_nip  	      = $this->input->post('pegawai_nip');
-				$pegawai_nama  	      = $this->input->post('pegawai_nama');
-				$pegawai_jabatan  	  = $this->input->post('pegawai_jabatan');
-				$pegawai_users_id  	  = $this->input->post('pegawai_users_id');
-				$tanggal_peminjaman   = $this->input->post('tanggal_peminjaman');
-				$tanggal_pengembalian = $this->input->post('tanggal_pengembalian');
-				$tanggal_pengambilan  = $tanggal_peminjaman;
-				$data_kopsurat 		  = $this->bmn_model->get_data_kop_surat();
-
-				$pengkodean2        = 'P-BMN';
-				$nopeminjaman2      = $this->bmn_model->ambilnomor($pengkodean2);
-				$no_peminjaman2     = $nopeminjaman2;
-				$update_peminjaman2 = $no_peminjaman2 + 1;
-				$kode_pengajuan2    = $pengkodean2.'-'.$no_peminjaman2;
-				$this->bmn_model->updatenomor($pengkodean2, $update_peminjaman2);
-
-				$data_peminjaman = array(
-					'internal_id'            => 0,
-					'kode_pengajuan'         => $kode_pengajuan2,
-					'pengajuan'         	 => 1,
-					'pengajuan_status'       => 1,
-					'pengajuan_by'           => $this->auth->user_id(),
-					'pengajuan_on'           => date('Y-m-d H:i:s', time()),
-					'pelaksana_id'           => $pelaksana_id,
-					'pegawai_id'             => $pegawai_id,
-					'pegawai_nip'            => $pegawai_nip,
-					'pegawai_nama'           => $pegawai_nama,
-					'pegawai_jabatan'        => $pegawai_jabatan,
-					'pegawai_users_id'       => $pegawai_users_id,
-					'aset_kategori'          => $aset_kategori,
-					'aset_id'                => $aset_id,
-					'metode'          	     => $metode,
-					'tanggal_peminjaman'     => $tanggal_peminjaman,
-					'tanggal_pengembalian'   => $tanggal_pengembalian,
-					'tanggal_pengambilan'    => $tanggal_pengambilan,
-					'keterangan'             => $keterangan,
-					'memvalidasi_pegawai_id' => $memvalidasi_pegawai_id, 
-					'menyetujui_pegawai_id'  => $menyetujui_pegawai_id, 
-					'mengetahui_pegawai_id'  => $mengetahui_pegawai_id, 
-					'mengetahui_pegawai_jabatan' => 'Kuasa Pengguna Barang', 
-					'kop_surat'              => $data_kopsurat->kop_surat,
-					'perpanjangan'    		 => 1,
-					'created_by'             => $this->auth->user_id(),
-					'created_username'       => $this->auth->user_name(),
-					'created_on'             => date('Y-m-d H:i:s', time()),
-				);
-				$this->bmn_peminjaman_model->insert($data_peminjaman);
-				
-				Template::set_message('Pengembalian berhasil diajukan', 'success');
-				Template::redirect($this->module_path.'/manajemen/pesanan/?tabs=proses');
-			}
-			else
-			{
-				Template::set_message('Pengembalian gagal diajukan, silahkan hubungi administrator', 'error');
-				Template::redirect($this->module_path.$this->controller_path.'/pengembalian');
-			}
-		}
-
-		Template::render();
-	}
+        Template::render();
+    }
 	
 	public function pengembalian_list()
 	{

@@ -104,7 +104,7 @@
 															PIC Tim Kerja,
 														</td>
 														<td colspan="3" align="center">
-															Ketua Tim Kerja,
+															Kepala Sub Bagian,
 														</td>
 														<td colspan="3" align="center">
 															Pemakai,

@@ -125,49 +125,55 @@
 			</div>
 			
 			<div class="col-lg-5">
-				<?php
-				if ($result->internal == 1) {
-					?>
-					<div class="card border shadow-none">
-						<div class="card-header">
-							<h3 class="card-title fs14 ffRoboto"><i class="fa fa-whatsapp mr-1"></i> Notifikasi WhatsApp</h3>
-						</div>
-						<div class="card-body ffRoboto fs14">
-							<div class="form-group row ffRoboto fs14 mb-0">
-								<label class="col-sm-4 col-form-label">Nomor WhatsApp Anda</label>
+				<?php if ($result->internal == 1) { ?>
+				<!-- <div class="card border shadow-none">
+					<div class="card-header">
+						<h3 class="card-title fs14 ffRoboto"><i class="fa fa-whatsapp mr-1"></i> Notifikasi WhatsApp</h3>
+					</div>
+					<div class="card-body ffRoboto fs14">
+						<div id="form-wa">
+							<input type="hidden" name="pegawai_id" value="<?=$result->id?>">
+							<input type="hidden" name="pegawai_nama" value="<?= isset($result->nama) ? $result->nama : 'Pegawai' ?>">
+							<input type="hidden" name="pegawai_internal" value="1">
+							<input type="hidden" name="whatsapp_send" id="val-whatsapp-send" value="<?=$result->whatsapp_send?>">
+
+							<div class="form-group row ffRoboto fs14 mb-2">
+								<label class="col-sm-4 col-form-label">Nomor WhatsApp</label>
 								<div class="col-sm-8">
-									<input type="number" class="form-control form-control-sm fs14" name="whatsapp" value="<?=$result->whatsapp?>" placeholder="Nomor WhatsApp" autocomplete="off" readonly>
+									<input type="number" class="form-control form-control-sm fs14" id="input-wa" name="whatsapp" value="<?=$result->whatsapp?>" placeholder="Contoh: 0812..." autocomplete="off">
 								</div>
 							</div>
-							<hr class="hr-dash">
+							
+							<hr class="hr-dash mt-2 mb-2">
+							
 							<div class="form-group row ffRoboto fs14 mb-0">
-								<?php 
-								if ($result->whatsapp_send == 1) {
-									?>
-									<div class="col-sm-12">
-										<p>Uncheck kolom dibawah jika tidak ingin menerima notifikasi whatsapp untuk pengingat Penugasan dan tandatangan Perjadin:</p>
-									</div>
-									<div class="col-sm-12">
-										<h4 class="fs14 cpointer whatsapp-notsend"><i class="fa fa-check-square text-primary"></i> <b class="ffSystemUi">Notif Penugasan dan tandatangan Perjadin</b></h4>
-									</div>
-									<?php
-								} else {
-									?>
-									<div class="col-sm-12">
-										<p>Checklist kolom dibawah jika ingin menerima notifikasi whatsapp untuk pengingat Penugasan dan tandatangan Perjadin:</p>
-									</div>
-									<div class="col-sm-12">
-										<h4 class="fs14 cpointer whatsapp-send"><i class="fa fa-square-o"></i> <b class="ffSystemUi">Notif Penugasan dan tandatangan Perjadin</b></h4>
-									</div>
-									<?php
-								}
-								?>
+								<div class="col-sm-12 mb-1">
+									<p class="text-muted" style="font-size: 12px;">Klik teks di bawah untuk mengaktifkan/menonaktifkan notifikasi:</p>
+								</div>
+								<div class="col-sm-12">
+									<h4 class="fs14 cpointer" id="btn-toggle-wa">
+										<?php if ($result->whatsapp_send == 1) { ?>
+											<i class="fa fa-check-square text-primary" id="icon-wa"></i> 
+										<?php } else { ?>
+											<i class="fa fa-square-o" id="icon-wa"></i> 
+										<?php } ?>
+										<b class="ffSystemUi">Notif Penugasan dan tandatangan Perjadin</b>
+									</h4>
+								</div>
 							</div>
-						</div>
-					</div>
-					<?php
-				}
-				?>
+
+							<div class="form-group row mt-3 mb-0">
+								<div class="col-sm-12 text-right">
+									<button type="button" class="btn btn-sm btn-success" id="btn-simpan-wa">
+										<i class="fa fa-save"></i> Simpan Preferensi WA
+									</button>
+								</div>
+							</div>
+						</div> </div>
+				</div> -->
+				<?php } ?>
+
+				<div id="activator"></div>
 
 				<div class="card border shadow-none">
 					<div class="card-header">
@@ -210,7 +216,7 @@
 					</div>
 				</div>
 
-				<div class="card border shadow-none">
+				<!-- <div class="card border shadow-none">
 					<div class="card-header">
 						<h3 class="card-title fs14 ffRoboto"><i class="fas fa-signature mr-1"></i> Signature</h3>
 					</div>
@@ -260,7 +266,7 @@
 							?>
 						</div>
 					</div>
-				</div>
+				</div> -->
 			</div>
 		</div>
 	</div>
@@ -333,45 +339,136 @@
 			}
 		});
 
-		$('.whatsapp-send').on('click', function() {
-			$.ajax({
-				url: '<?php echo site_url();?>profil/profil/form_nomor_wa/<?=base64_encode(1)?>',
-				dataType: 'html',
-				success: function (data) {
-					$('#activator').html(data);
-				}
-			});
-		});
+		// 1. Logika: Otomatis copy Nomor WA ke kolom Mobile
+        $('#input-wa').on('input', function() {
+            var nilaiWa = $(this).val();
+            $('.mobile').val(nilaiWa); // .mobile adalah class dari input Mobile di Personal Data
+        });
 
-		$('.whatsapp-notsend').on('click', function(e) {
-			var pegawai_id = '<?=$result->id?>';
-			var setuju     = confirm('Apakah anda yakin tidak akan menerima notifikasi melalui pesan WhatsApp??');
-			if (setuju == true) {
-				$.ajax({
-					type: "POST",
-					dataType: 'json',
-					url: '<?php echo site_url(); ?>profil/profil/unset_nomor_wa',
-					data: {pegawai_id: pegawai_id},
-					success: function (data) {
-						const Toast = Swal.mixin({
-							toast: true,
-							position: 'bottom-end',
-							showConfirmButton: false,
-							timer: 3000
-						});
+        // 2. Logika Klik Check/Uncheck
+        $('#btn-toggle-wa').on('click', function() {
+            var icon = $('#icon-wa');
+            var inputSend = $('#val-whatsapp-send');
+            
+            if (inputSend.val() == '1') {
+                // Ubah menjadi Unchecked
+                icon.removeClass('fa-check-square text-primary').addClass('fa-square-o');
+                inputSend.val('0');
+            } else {
+                // Ubah menjadi Checked
+                icon.removeClass('fa-square-o').addClass('fa-check-square text-primary');
+                inputSend.val('1');
+            }
+        });
 
-						Toast.fire({
-							icon: data.status,
-							title: data.msg
-						});
+        // 3. Logika Submit Simpan WA
+        // Logika Submit WA + Verifikasi OTP
+        $('#btn-simpan-wa').on('click', function(e) {
+            e.preventDefault();
+            
+            var btn = $(this);
+            var originalText = btn.html();
+            var waNumber = $('#input-wa').val();
+            var waSend = $('#val-whatsapp-send').val();
 
-						setTimeout(function() {
-							location.reload();
-						}, 1000);
-					}
-				});
-				e.preventDefault();
-			}
-		});
+            // Skenario 1: Jika User Menyalakan Notifikasi
+            if (waSend == '1') {
+                if (waNumber == '' || waNumber == '0') {
+                    Swal.fire('Perhatian', 'Nomor WhatsApp wajib diisi!', 'warning');
+                    $('#input-wa').focus();
+                    return;
+                }
+
+                // Ubah tombol jadi loading saat proses kirim API
+                btn.html('<i class="fa fa-spinner fa-spin"></i> Mengirim OTP...').prop('disabled', true);
+
+                // Minta OTP ke Controller
+                $.ajax({
+                    type: "POST",
+                    url: "<?php echo site_url('profil/profil/send_otp_wa'); ?>",
+                    data: { whatsapp: waNumber },
+                    dataType: "json",
+                    success: function(res) {
+                        btn.html(originalText).prop('disabled', false); // Kembalikan tombol
+
+                        if(res.status == 'success') {
+                            // Munculkan Pop-Up SweetAlert untuk Input OTP
+                            Swal.fire({
+                                title: 'Verifikasi Nomor WA',
+                                text: 'Masukkan 6 digit kode OTP yang baru saja kami kirimkan ke nomor ' + waNumber,
+                                input: 'text',
+                                inputAttributes: {
+                                    maxlength: 6,
+                                    autocapitalize: 'off',
+                                    autocorrect: 'off',
+                                    style: 'text-align: center; font-size: 24px; letter-spacing: 5px;'
+                                },
+                                showCancelButton: true,
+                                confirmButtonText: 'Verifikasi',
+                                cancelButtonText: 'Batal',
+                                showLoaderOnConfirm: true,
+                                preConfirm: (otpInput) => {
+                                    if (!otpInput || otpInput.length < 6) {
+                                        Swal.showValidationMessage('Masukkan 6 digit OTP dengan benar');
+                                        return false;
+                                    }
+                                    return otpInput;
+                                }
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    // Jika user mengisi OTP dan klik Verifikasi, panggil fungsi eksekusi simpan
+                                    eksekusiSimpanWa(result.value); 
+                                }
+                            });
+                        } else {
+                            Swal.fire('Gagal', res.msg, 'error');
+                        }
+                    },
+                    error: function() {
+                        btn.html(originalText).prop('disabled', false);
+                        Swal.fire('Error', 'Gagal terhubung ke server Qontak', 'error');
+                    }
+                });
+
+            } else {
+                // Skenario 2: Jika User Mematikan Notifikasi (Langsung simpan tanpa OTP)
+                eksekusiSimpanWa('');
+            }
+        });
+
+        // Fungsi Eksekusi Simpan Akhir ke Pangkalan Data
+        function eksekusiSimpanWa(otpCode) {
+            var formData = $('#form-wa :input').serialize() + '&otp_code=' + otpCode;
+            
+            // Paparkan visual "Menyimpan..."
+            Swal.fire({
+                title: 'Menyimpan...',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); }
+            });
+
+            $.ajax({
+                type: "POST",
+                url: "<?php echo site_url('profil/profil/save_nomor_wa'); ?>",
+                data: formData,
+                dataType: "json",
+                success: function(response) {
+                    if (response.status === 'success') {
+                        // Jika berjaya, tunjuk mesej dan reload selepas pengguna klik OK
+                        Swal.fire('Berjaya!', response.msg, 'success').then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        // Jika OTP salah atau ralat lain
+                        Swal.fire('Gagal', response.msg, 'error');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    // Jika pelayan (server) tergendala (Error 500)
+                    console.log("Ralat penuh:", xhr.responseText);
+                    Swal.fire('Ralat Sistem', 'Gagal berhubung dengan pelayan. Sila periksa Console.', 'error');
+                }
+            });
+        }
 	});
 </script>

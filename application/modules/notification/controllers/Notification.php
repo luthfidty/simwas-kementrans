@@ -100,13 +100,13 @@ class Notification extends Cms_Controller {
 			'modified_on'       => date('Y-m-d H:i:s', time()),
 		);
 		$this->db->where("id", $notification_id);
+		
+		// PASTIKAN BARIS INI AKTIF (TIDAK DI-KOMENTAR)
 		$hasil = $this->db->update("z_notifications", $data);
-		if ($hasil)
-		{
+		
+		if ($hasil) {
 			$result['status'] = 'success';
-		}
-		else
-		{
+		} else {
 			$result['status'] = 'error';
 		}
 		die(json_encode($result));
@@ -205,7 +205,7 @@ class Notification extends Cms_Controller {
 		$this->db->join("users b","a.created_by = b.id","LEFT");
 		$this->db->join("z_manajemen_auditor c","b.id = c.users_id","LEFT");
 		$this->db->where("a.received_id", $this->auth->user_id());
-		$this->db->where("a.read", 0);
+		// $this->db->where("a.read", 0);
 		$this->db->order_by("a.created_on", "DESC");
 		$notification_result = $this->db->get()->result();
 

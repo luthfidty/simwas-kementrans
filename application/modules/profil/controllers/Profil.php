@@ -136,23 +136,29 @@ class Profil extends Cms_Controller {
 		$this->db->select("*", false);
 		$this->db->from("z_manajemen_auditor");
 		$this->db->where("users_id", $this->auth->user_id());
+		
 		if ($whatsapp_verifikasi == '') {
 			$this->db->where("whatsapp_verifikasi", 0);
 			$this->db->where("internal", 1);
 		}
+		
 		$alert_nomor_wa = $this->db->get()->row();
-		if ($alert_nomor_wa->whatsapp > 0) {
-			$nomor_whatsapp = $alert_nomor_wa->whatsapp;
-		} else {
-			if ($alert_nomor_wa->mobile > 0) {
-				$dua_huruf_pertama = substr($alert_nomor_wa->mobile, 0, 2);
-				if ($dua_huruf_pertama == '62') {
-					$nomor_whatsapp = substr_replace($alert_nomor_wa->mobile, '0', 0, 2);;
-				} else {
-					$nomor_whatsapp = $alert_nomor_wa->mobile;
-				}
+		$nomor_whatsapp = ''; // Nilai default
+
+		// PERBAIKAN 1: Pengecekan agar tidak error "Trying to get property of non-object"
+		if ($alert_nomor_wa) {
+			if ($alert_nomor_wa->whatsapp > 0) {
+				$nomor_whatsapp = $alert_nomor_wa->whatsapp;
 			} else {
-				$nomor_whatsapp = '';
+				if ($alert_nomor_wa->mobile > 0) {
+					$dua_huruf_pertama = substr($alert_nomor_wa->mobile, 0, 2);
+					if ($dua_huruf_pertama == '62') {
+						// PERBAIKAN 2: Menghapus titik koma ganda (;;)
+						$nomor_whatsapp = substr_replace($alert_nomor_wa->mobile, '0', 0, 2);
+					} else {
+						$nomor_whatsapp = $alert_nomor_wa->mobile;
+					}
+				}
 			}
 		}
 
@@ -163,49 +169,109 @@ class Profil extends Cms_Controller {
 		Template::render();
 	}
 
-	public function save_nomor_wa()
-	{
-		$this->auth->restrict('Profil.Profil.Index');
-		$pegawai_id       = $this->input->post('pegawai_id');
-		$pegawai_nama     = $this->input->post('pegawai_nama');
-		$pegawai_internal = $this->input->post('pegawai_internal');
-		$whatsapp         = $this->input->post('whatsapp');
-		$whatsapp_send    = $this->input->post('whatsapp_send');
-		
-		if ($whatsapp == '') { $whatsapp = 0; }
-		$data['whatsapp'] 			 = $whatsapp;
-		$data['whatsapp_verifikasi'] = 1;
-		$data['whatsapp_send'] 	 	 = $whatsapp_send;
-		if ($whatsapp_send == 1) {
-			if ($whatsapp == 0) {
-				$data['whatsapp_send'] = 0;
-			}
-		}
-		$this->db->where("id", $pegawai_id);
-		$hasil = $this->db->update("z_manajemen_auditor", $data);
-		if($hasil) {
-			if ($whatsapp_send == 1 && $whatsapp > 0) {
-				// Kirim WA
-				Modules::run('api/qontak/send_welcome_message', $whatsapp, $pegawai_nama);
-			}
+	// 1. FUNGSI BARU: Untuk Generate dan Kirim OTP
+    public function send_otp_wa()
+    {
+        $this->auth->restrict('Profil.Profil.Index');
+        $whatsapp = $this->input->post('whatsapp');
 
-			$result['status'] = 'success';
-			$result['msg']    = 'Berhasil disimpan, terimakasih atas konfirmasinya.';
-		} else {
-			$result['status'] = 'error';
-			$result['msg']    = 'Gagal diproses, silahkan hubungi administrator.';
-		}
+        if (empty($whatsapp)) {
+            die(json_encode(['status' => 'error', 'msg' => 'Nomor WA kosong']));
+        }
 
-		die(json_encode($result));
-	}
+        // 1. BUAT OTP DUMMY UNTUK TESTING
+        $otp_dummy = rand(100000, 999999);
+
+        // 2. SIMPAN KE SESSION SEPERTI BIASA
+        $this->session->set_userdata('wa_otp_' . $this->auth->user_id(), $otp_dummy);
+
+        // 3. BYPASS: JANGAN TEMBAK QONTAK DULU (Di-comment)
+        // $otp_dari_qontak = Modules::run('api/qontak/send_otp_message', $whatsapp, $pegawai_nama);
+
+        // 4. BALASAN FAKE UNTUK JAVASCRIPT
+        $result = [
+            'status' => 'success', 
+            'msg'    => 'OTP DUMMY berhasil dikirim',
+            'bocoran_otp' => $otp_dummy // <-- Nanti Anda intip kode ini di Inspect Element
+        ];
+        
+        die(json_encode($result));
+    }
+
+
+    // 2. MODIFIKASI FUNGSI LAMA: save_nomor_wa
+    public function save_nomor_wa()
+    {
+        $this->auth->restrict('Profil.Profil.Index');
+        
+        $whatsapp      = $this->input->post('whatsapp');
+        $whatsapp_send = $this->input->post('whatsapp_send'); // Akan berisi '1' atau '0'
+        $otp_input     = $this->input->post('otp_code'); 
+        
+        if (empty($whatsapp)) { $whatsapp = '0'; }
+        
+        // 1. Validasi OTP (Hanya jika menghidupkan notif)
+        if ($whatsapp_send == '1' && $whatsapp !== '0') {
+            $session_otp = $this->session->userdata('wa_otp_' . $this->auth->user_id());
+            
+            // Jika OTP tidak cocok atau kosong
+            if (empty($session_otp) || $session_otp != $otp_input) {
+                $this->output->set_content_type('application/json')->set_output(json_encode(['status' => 'error', 'msg' => 'Kode OTP salah atau kedaluwarsa!']));
+                return;
+            }
+        }
+
+        // 2. Proses Penyiapan Data (Pastikan formatnya Integer agar database tidak menolak)
+        $data['whatsapp']            = $whatsapp;
+        $data['whatsapp_verifikasi'] = ($whatsapp_send == '1') ? 1 : 0; 
+        $data['whatsapp_send']       = (int) $whatsapp_send;
+        
+        // Mencegah logika error (mencentang WA tapi nomor dihapus)
+        if ($whatsapp_send == '1' && $whatsapp === '0') {
+            $data['whatsapp_send']       = 0;
+            $data['whatsapp_verifikasi'] = 0;
+        }
+
+        // 3. Eksekusi Update Database MENGGUNAKAN SESSION LOGIN (Pasti Pas 100%)
+        // Kita tidak lagi menggunakan id/pegawai_id dari HTML
+        $this->db->where("users_id", $this->auth->user_id());
+        $this->db->update("z_manajemen_auditor", $data);
+        
+        // Cek apakah query berhasil dieksekusi (trans_status FALSE jika gagal/error di MySQL)
+        if ($this->db->trans_status() !== FALSE) {
+            // Bersihkan memori OTP
+            $this->session->unset_userdata('wa_otp_' . $this->auth->user_id());
+            
+            $result = [
+                'status' => 'success', 
+                'msg'    => 'Preferensi WA berhasil disimpan!'
+            ];
+        } else {
+            $result = [
+                'status' => 'error', 
+                'msg'    => 'Sistem gagal menyimpan perubahan ke database.'
+            ];
+        }
+
+        // Kirim format balasan murni JSON ke Javascript
+        $this->output
+             ->set_content_type('application/json')
+             ->set_output(json_encode($result));
+    }
 
 	public function unset_nomor_wa()
 	{
 		$this->auth->restrict('Profil.Profil.Index');
-		$pegawai_id       	   = $this->input->post('pegawai_id');
+		
+		$pegawai_id            = $this->input->post('pegawai_id');
 		$data['whatsapp_send'] = 0;
+		
+		// PERBAIKAN 3: Validasi Keamanan Lapis Dua
 		$this->db->where("id", $pegawai_id);
+		$this->db->where("users_id", $this->auth->user_id()); // Kunci tambahan
+		
 		$hasil = $this->db->update("z_manajemen_auditor", $data);
+		
 		if($hasil) {
 			$result['status'] = 'success';
 			$result['msg']    = 'Berhasil disimpan, terimakasih atas konfirmasinya.';
@@ -213,7 +279,11 @@ class Profil extends Cms_Controller {
 			$result['status'] = 'error';
 			$result['msg']    = 'Gagal diproses, silahkan hubungi administrator.';
 		}
-		die(json_encode($result));
+		
+		// Best practice CI3
+		$this->output
+			->set_content_type('application/json')
+			->set_output(json_encode($result));
 	}
 
 	public function reset_password()

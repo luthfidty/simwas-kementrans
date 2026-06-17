@@ -362,4 +362,114 @@ class Bangkom extends Cms_Controller {
 
         die(json_encode($result));
     }
+	// Fungsi untuk menampilkan halaman form input
+    public function form_diklat() 
+    {
+        $this->auth->restrict('Ewai.Bangkom.Riwayat_kompetensi');
+
+        // --- KUNCI KEAMANAN ROLE ---
+        $allowed_roles = array(1, 4, 6); 
+        if (!in_array($this->auth->role_id(), $allowed_roles)) {
+            Template::set_message('Akses Ditolak! Anda tidak memiliki izin untuk membuka halaman ini.', 'error');
+            Template::redirect('/ewai/bangkom/statistik_diklat');
+        }
+        // ---------------------------
+
+        // 1. MENGAMBIL DATA PEGAWAI DARI DATABASE
+        $this->db->select('nip, nama');
+        $this->db->from('z_manajemen_auditor');
+        // Jangan tampilkan data yang sudah dihapus (opsional jika ada kolom deleted)
+        // $this->db->where('deleted', 0); 
+        $this->db->order_by('nama', 'ASC'); // Urutkan berdasarkan nama abjad A-Z
+        $list_pegawai = $this->db->get()->result();
+        
+        // 2. KIRIM DATA KE VIEW
+        Template::set('list_pegawai', $list_pegawai);
+
+        Template::set('toolbar_title', 'Input Riwayat Diklat Baru');
+        Template::render('materialize'); 
+    }
+
+    // Fungsi untuk memproses penyimpanan ke database
+    public function save_diklat() 
+    {
+        $this->auth->restrict('Ewai.Bangkom.Riwayat_kompetensi');
+
+		// --- KUNCI KEAMANAN ROLE ---
+        $allowed_roles = array(1, 4, 6); 
+        if (!in_array($this->auth->role_id(), $allowed_roles)) {
+            Template::set_message('Akses Ditolak! Anda tidak memiliki izin untuk menyimpan data.', 'error');
+            Template::redirect('/ewai/bangkom/statistik_diklat');
+        }
+        // ---------------------------
+
+        // Menangkap data dari form input
+        $nip         = $this->input->post('nip');
+        $kategori    = $this->input->post('kategori');
+        $jumlah_jam  = $this->input->post('jumlah_jam');
+        $tgl_mulai   = $this->input->post('tgl_mulai');
+        $tgl_selesai = $this->input->post('tgl_selesai');
+
+        // Menyusun array untuk diinsert ke database
+        $data = array(
+            'nip'              => $nip,
+            'kategori'         => $kategori,
+            'jumlah_jam'       => $jumlah_jam,
+            'tgl_mulai'        => $tgl_mulai,
+            'tgl_selesai'      => $tgl_selesai,
+            'deleted'          => 0,
+            'created_by'       => $this->auth->user_id(),
+            'created_on'       => date('Y-m-d H:i:s', time())
+        );
+
+        // Menyimpan ke tabel z_wai_diklat
+        $hasil = $this->db->insert('z_wai_diklat', $data);
+
+        if ($hasil) {
+            Template::set_message('Data riwayat diklat berhasil ditambahkan!', 'success');
+        } else {
+            Template::set_message('Gagal menyimpan data. Silakan coba lagi.', 'error');
+        }
+
+        // Kembali ke halaman statistik atau halaman riwayat
+        Template::redirect('/ewai/bangkom/statistik_diklat'); 
+    }
+
+	public function statistik_diklat_saya()
+    {
+        // Menggunakan hak akses umum yang dimiliki semua auditor
+        $this->auth->restrict('Ewai.Bangkom.Riwayat_kompetensi'); 
+
+        // Ambil data diri user (NIP dan Nama) yang sedang login
+        $this->db->select("nip, nama");
+        $this->db->where("users_id", $this->auth->user_id());
+        $pegawai = $this->db->get("z_manajemen_auditor")->row();
+        Template::set('pegawai', $pegawai);
+
+        Template::set('toolbar_title', 'Statistik Diklat Saya');
+        Template::render('materialize');
+    }
+
+    public function statistik_diklat_saya_kategori()
+    {
+        $tahun = $this->input->post('tahun');
+        $nip   = $this->input->post('nip');
+
+        $this->db->select("kategori, COUNT(distinct id) as jumlah, SUM(jumlah_jam) as jam_pelajaran", false);
+        $this->db->from("z_wai_diklat");
+        $this->db->where("nip", $nip); // Filter khusus NIP user login
+        $this->db->where("deleted", 0);
+        
+        if ($tahun != 'ALL') {
+            $this->db->where("YEAR(tgl_mulai)", $tahun);
+        }
+        $this->db->group_by("kategori");
+        $per_kategori = $this->db->get()->result();
+        
+        Template::set('per_kategori', $per_kategori);
+        
+        // Kita "reuse" (pakai ulang) view chart bawaan yang sudah ada agar hemat kodingan!
+        Template::set_view('ewai/bangkom/statistik_diklat_kategori'); 
+        Template::render();
+    }
 }

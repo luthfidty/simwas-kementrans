@@ -1,55 +1,135 @@
 <style type="text/css">
-	.text-overflow {
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+	/* ======= STYLE BAWAAN YANG DIPERTAHANKAN ======= */
+	.text-overflow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	article.breadcrumbs { display: none; }
+	.fcgrey-light { color:#ccc; }
+	.toast { opacity: 1; }
+
+	/* ======= MODERNISASI UI & ANIMASI (TAMBAHAN BARU) ======= */
+	
+	/* 1. Kustomisasi Scrollbar agar lebih ramping dan elegan */
+	::-webkit-scrollbar { width: 8px; height: 8px; }
+	::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+	::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+	::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+	/* 2. Style untuk Tab Menu Utama */
+	.card-outline-tabs { border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border-radius: 12px; }
+	.card-primary.card-outline-tabs>.card-header a.active { border-top: 4px solid #17a2b8; border-radius: 10px 10px 0 0; }
+	.nav-tabs .nav-link { font-weight: 700; letter-spacing: 0.5px; padding: 12px 25px; transition: all 0.3s ease; }
+	.nav-tabs .nav-link.active { color: #17a2b8 !important; background-color: #fff; }
+	.nav-tabs .nav-link:hover:not(.active) { color: #17a2b8; background: #f8f9fa; border-radius: 10px 10px 0 0; }
+
+	/* 3. Efek Hover & Shadow untuk Info Box (Sesuai, Belum Sesuai, dll) */
+	.info-box { border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.06); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+	.info-box:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+	.info-box-text { font-weight: 800; font-size: 15px; letter-spacing: 0.5px; }
+
+	/* 4. Percantik Tombol List Status (Draft, Diajukan, dll) */
+	.btn-group { margin-bottom: 8px !important; box-shadow: 0 2px 6px rgba(0,0,0,0.03); border-radius: 8px; }
+	.btn-group .btn { border: 1px solid #f1f1f1; background: #fff; transition: all 0.2s ease; border-radius: 8px !important; }
+	.btn-group .btn:hover { background: #f8f9fa; transform: translateX(4px); border-color: #17a2b8; color: #17a2b8; }
+	.btn-group .btn-danger.alert-box { background: #dc3545; color: white !important; border:none; animation: pulse 2s infinite; }
+	.btn-group .btn-default.w18 { background: #f8f9fa; font-weight: 800; color: #444; border-right: none; }
+
+	/* 5. Modernisasi Tabel */
+	.table { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: none; }
+	.table thead tr:first-child td { background: linear-gradient(135deg, #17a2b8, #117a8b) !important; color: white; border: none; font-weight: 600; letter-spacing: 0.5px; }
+	.table thead tr:nth-child(2) td { background: #e0f3f6 !important; font-weight: 800; border-color: #bee5eb !important; color: #0c5460; }
+	.table tbody tr { transition: background 0.2s; }
+	.table tbody tr:hover { background-color: #f1f8fa !important; }
+
+	/* 6. Judul & Header (Bentuk Kapsul / Pill Shape) */
+	center h5 b { border-radius: 25px; box-shadow: 0 4px 10px rgba(23, 162, 184, 0.4); padding: 8px 25px !important; font-size: 15px; letter-spacing: 1px; display: inline-block; }
+	hr.hr-dash { border-top: 2px dashed #cbd5e1; margin-top: 1.5rem; }
+
+	/* Keyframe Animasi Denyut untuk tombol notifikasi (Merah) */
+	@keyframes pulse {
+		0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.6); }
+		70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+		100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
 	}
 
-	.info-box:hover {
-		background-color: #a6a6a6 !important;
+	/* ======= 7. AREA LHP & PROGRES (MODERN LIST CARDS) ======= */
+	
+	/* Merapikan Box/Container LHP (Kanan) & Progres */
+	#slick-slider .col-lg-6:nth-child(2) > div,
+	#slick-slider-2 > div > div > div.col-lg-12 > div {
+		background: #f8fafc !important; /* Warna dasar soft abu/biru */
+		border: 1px solid #e2e8f0;
+		border-radius: 12px !important;
+		box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+		padding: 20px !important;
 	}
-	article.breadcrumbs {
-		display: none;
+
+	/* Modifikasi Judul LHP (Membuang Underline Bawaan) */
+	#slick-slider h5 u {
+		text-decoration: none !important;
+		border-bottom: 3px solid #17a2b8;
+		padding-bottom: 6px;
+		display: inline-block;
+		margin-bottom: 15px;
+		color: #0f172a !important; /* Warna text lebih gelap & tegas */
 	}
-	.fcgrey-light {
-		color:#ccc;
+
+	/* Modifikasi Judul Progres Tindak Lanjut */
+	#slick-slider-2 h6 {
+		border-bottom: none !important;
+		position: relative;
+		padding-bottom: 12px;
+		margin-bottom: 18px !important;
+		color: #0f172a !important;
 	}
-	.card-primary.card-outline-tabs>.card-header a.active {
-    border-top: 3px solid #3f51b5;
+	/* Garis aksen kecil di bawah judul progres */
+	#slick-slider-2 h6::after {
+		content: ''; position: absolute; left: 0; bottom: 0;
+		width: 45px; height: 4px; background: #17a2b8; border-radius: 4px;
 	}
-	.nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link.active {
-    color: #3f51b5;
-    background-color: #fff;
-    border-color: #dee2e6 #dee2e6 #fff;
+
+	/* Menyulap <ul> <li> menjadi Modern Card */
+	#slick-slider ul, #slick-slider-2 ul {
+		list-style-type: none; /* Hilangkan titik peluru */
+		padding-left: 0 !important;
 	}
-	.toast {
-		opacity: 1;
+	#slick-slider ul li, #slick-slider-2 ul li {
+		background: #ffffff;
+		border-left: 4px solid #17a2b8; /* Pita biru di kiri */
+		padding: 12px 16px;
+		margin-bottom: 12px;
+		border-radius: 0 8px 8px 0;
+		box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
 	}
+	#slick-slider ul li:hover, #slick-slider-2 ul li:hover {
+		transform: translateX(5px); /* Geser sedikit ke kanan saat di-hover */
+		box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+		border-left-color: #117a8b;
+	}
+
+	/* Merapikan Teks di Dalam List */
+	#slick-slider ul li b, #slick-slider-2 ul li b {
+		color: #1e293b !important; /* Warna judul item */
+		font-size: 14.5px;
+		letter-spacing: 0.2px;
+	}
+	#slick-slider ul li span, #slick-slider-2 ul li span {
+		color: #64748b !important; /* Warna deskripsi item (soft grey) */
+		font-size: 13px;
+		font-weight: 500;
+		display: inline-block;
+		margin-top: 4px;
+	}
+
+	/* Opsional: Merapikan Titik Navigasi (Dots) Slider */
+	.slick-dots li button:before { font-size: 12px; color: #cbd5e1; }
+	.slick-dots li.slick-active button:before { color: #17a2b8; }
 </style>
 <?php
-$list_tahun = array(
-	'' => 'Pilih Tahun',
-	date('Y',strtotime('-18 years')) => date('Y',strtotime('-18 years')),
-	date('Y',strtotime('-17 years')) => date('Y',strtotime('-17 years')),
-	date('Y',strtotime('-16 years')) => date('Y',strtotime('-16 years')),
-	date('Y',strtotime('-15 years')) => date('Y',strtotime('-15 years')),
-	date('Y',strtotime('-14 years')) => date('Y',strtotime('-14 years')),
-	date('Y',strtotime('-13 years')) => date('Y',strtotime('-13 years')),
-	date('Y',strtotime('-12 years')) => date('Y',strtotime('-12 years')),
-	date('Y',strtotime('-11 years')) => date('Y',strtotime('-11 years')),
-	date('Y',strtotime('-10 years')) => date('Y',strtotime('-10 years')),
-	date('Y',strtotime('-9 years')) => date('Y',strtotime('-9 years')),
-	date('Y',strtotime('-8 years')) => date('Y',strtotime('-8 years')),
-	date('Y',strtotime('-7 years')) => date('Y',strtotime('-7 years')),
-	date('Y',strtotime('-6 years')) => date('Y',strtotime('-6 years')),
-	date('Y',strtotime('-5 years')) => date('Y',strtotime('-5 years')),
-	date('Y',strtotime('-4 years')) => date('Y',strtotime('-4 years')),
-	date('Y',strtotime('-3 years')) => date('Y',strtotime('-3 years')),
-	date('Y',strtotime('-2 years')) => date('Y',strtotime('-2 years')),
-	date('Y',strtotime('-1 years')) => date('Y',strtotime('-1 years')),
-	date('Y') => date('Y'),
-	date('Y',strtotime('+1 years')) => date('Y',strtotime('+1 years'))
-);
+$list_tahun = ['' => 'Pilih Tahun'];
+
+foreach (range(2003, date('Y') + 1) as $tahun) {
+    $list_tahun[$tahun] = $tahun;
+}
 
 function custom_echo($x, $length)
 {
@@ -661,8 +741,8 @@ function custom_echo($x, $length)
 										</table>
 									</div>
 									<div class="col-lg-12" style="margin-bottom: 10px;">
-										<div class="container">
-											<div id="slick-slider" class="card-deck">
+										<div class="container" style="max-height: 550px; overflow-y: auto; overflow-x: hidden; padding: 15px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+											<div class="row">
 												<?php
 												if ($result_years)
 												{
@@ -677,46 +757,54 @@ function custom_echo($x, $length)
 
 														$lhp_rekomendasi_bpk_result = $this->db->select("a.eksternal_id, COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi, d.judul")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->group_by("d.id")->get()->result();
 														?>
-														<div>
-															<div class="row">
-																<div class="col-lg-6 mb-3">
-																	<div id="chart_eksternal1_<?=$tahun?>" style="height: 300px; width: 100%;"></div>
-																	<h6 style="font-weight: 800;color: #ff6384;margin-top: 10px;">Terdiri dari <?=$lhp_rekomendasi_bpk->jumlah_rekomendasi?> Rekomendasi senilai Rp. <?=rupiah($lhp_rekomendasi_bpk->nilai_rekomendasi)?></h6>
+														<div class="col-lg-4 mb-4">
+															<div class="h-100 d-flex flex-column justify-content-center align-items-center"
+																style="background: #fff;
+																		border: 1px solid #e2e8f0;
+																		border-radius: 12px;
+																		padding: 15px;
+																		min-height: 120px;
+																		box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+																
+																<div style="border-bottom: 1px dashed #e2e8f0; padding-bottom: 15px; margin-bottom: 15px;">
+																	<div id="chart_eksternal1_<?=$tahun?>" style="height: 220px; width: 100%;"></div>
+																	<h6 class="text-center" style="font-weight: 800;color: #ff6384;margin-top: 10px; font-size: 13px;">
+																		Terdiri dari <?=$lhp_rekomendasi_bpk->jumlah_rekomendasi?> Rekomendasi<br>Rp. <?=rupiah($lhp_rekomendasi_bpk->nilai_rekomendasi)?>
+																	</h6>
 																</div>
-																<div class="col-lg-6">
-																	<div style="padding: 1.25rem;">
-																		<h5 style="font-weight: 800;color: #215182;"><u>LHP Tahun <?=$tahun?></u></h5>
-																		<?php
-																		foreach ($lhp_rekomendasi_bpk_result as $row)
-																		{
-																			$lhp_rekomendasi_bpk_eselon1 = $this->db->select("f.kode as eselon1")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.id",$row->eksternal_id)->where("d.tahun_audit",$tahun)->group_by("f.id")->order_by("f.kode")->get()->result();
-																			?>
-																			<ul style="padding-left: 15px;margin-bottom: 0px;">
-																				<li>
-																					<b style="font-weight: 800;color: #215182;">
-																						<?=$row->judul?>
-																						<?php
-																						if ($lhp_rekomendasi_bpk_eselon1)
-																						{
-																							foreach ($lhp_rekomendasi_bpk_eselon1 as $row_eselon)
-																							{
-																								$data_eselon[$tahun.'-'.$row->eksternal_id][] = $row_eselon->eselon1;
-																							}
-																							$impEselon = implode(", ", $data_eselon[$tahun.'-'.$row->eksternal_id]);
-																							?>
-																							(<?=$impEselon?>)
-																							<?php
-																						}
-																						?>
-																					</b>
-																					<br>
-																					<span style="color: #215182;">(<?=$row->jumlah_rekomendasi?> Rekomendasi<?php if(($row->nilai_rekomendasi * 1) > 0) { echo " Rp. ".rupiah($row->nilai_rekomendasi); } ?>)</span>
-																				</li>
-																			</ul>
-																			<?php
-																		}
+																
+																<div>
+																	<h5 class="text-center" style="font-weight: 800;color: #215182; font-size: 16px; margin-bottom: 15px;">LHP Tahun <?=$tahun?></h5>
+																	<?php
+																	foreach ($lhp_rekomendasi_bpk_result as $row)
+																	{
+																		$lhp_rekomendasi_bpk_eselon1 = $this->db->select("f.kode as eselon1")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.id",$row->eksternal_id)->where("d.tahun_audit",$tahun)->group_by("f.id")->order_by("f.kode")->get()->result();
 																		?>
-																	</div>
+																		<ul style="padding-left: 15px;margin-bottom: 0px;">
+																			<li>
+																				<b style="font-weight: 800;color: #215182;">
+																					<?=$row->judul?>
+																					<?php
+																					if ($lhp_rekomendasi_bpk_eselon1)
+																					{
+																						foreach ($lhp_rekomendasi_bpk_eselon1 as $row_eselon)
+																						{
+																							$data_eselon[$tahun.'-'.$row->eksternal_id][] = $row_eselon->eselon1;
+																						}
+																						$impEselon = implode(", ", $data_eselon[$tahun.'-'.$row->eksternal_id]);
+																						?>
+																						(<?=$impEselon?>)
+																						<?php
+																					}
+																					?>
+																				</b>
+																				<br>
+																				<span style="color: #215182;">(<?=$row->jumlah_rekomendasi?> Rekomendasi<?php if(($row->nilai_rekomendasi * 1) > 0) { echo " Rp. ".rupiah($row->nilai_rekomendasi); } ?>)</span>
+																			</li>
+																		</ul>
+																		<?php
+																	}
+																	?>
 																</div>
 															</div>
 														</div>
@@ -735,77 +823,67 @@ function custom_echo($x, $length)
 									</div>
 									<div class="col-lg-12 mt-3">
 										<div class="row">
-											<div class="col-lg-7" style="margin-bottom: 20px;font-size: 14px;">
-												<div class="container">
-													<div id="slick-slider-2" class="card-deck">
+											<div class="col-lg-12 d-flex justify-content-center"
+												style="margin-bottom:20px;font-size:14px;">									
+												<div class="container" al style="max-height: 550px; overflow-y: auto; overflow-x: hidden; padding: 15px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+													<div class="row">
 														<?php
 														for ($i=0; $i < COUNT($result_years); $i++)
 														{
 															$tahun = $result_years[$i];
 															$lhp_rekomendasi_bpk_eselon1 = $this->db->select("f.kode as eselon1, f.id as eselon_id")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->group_by("f.id")->order_by("f.kode")->get()->result();
 															?>
-															<div>
-																<div class="row">
-																	<div class="col-lg-12" style="padding: 0px 20px;">
-																		<h6 style="font-weight: 800;color: #215182;border-bottom: 1px solid #215182;">Tindak Lanjut LHP <?=$tahun?></h6>
-																		<div style="padding: 10px;border-radius: 10px;background: #e9f3fd;margin-bottom: 20px;">
-																			<?php
-																			foreach ($lhp_rekomendasi_bpk_eselon1 as $row)
+															<div class="col-lg-4 mb-4">
+																<div class="h-100" style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+																	<h6 class="text-center" style="font-weight: 800;color: #215182; border-bottom: 2px solid #17a2b8; padding-bottom: 10px; margin-bottom: 15px;">Tindak Lanjut LHP <?=$tahun?></h6>
+																	<div>
+																		<?php
+																		foreach ($lhp_rekomendasi_bpk_eselon1 as $row)
+																		{
+																			if ($row->eselon1 != '')
 																			{
-																				if ($row->eselon1 != '')
-																				{
-																					$lhp_rekomendasi_tl = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->where("f.id",$row->eselon_id)->group_by("f.id")->get()->row();
+																				$lhp_rekomendasi_tl = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->where("f.id",$row->eselon_id)->group_by("f.id")->get()->row();
 
-																					$lhp_rekomendasi_tl_selesai = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.status",4)->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->where("f.id",$row->eselon_id)->group_by("f.id")->get()->row();
+																				$lhp_rekomendasi_tl_selesai = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.status",4)->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->where("f.id",$row->eselon_id)->group_by("f.id")->get()->row();
 
-																					$lhp_rekomendasi_tl_pending = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.status !=",4)->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->where("f.id",$row->eselon_id)->group_by("f.id")->get()->row();
+																				$lhp_rekomendasi_tl_pending = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.status !=",4)->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->where("f.id",$row->eselon_id)->group_by("f.id")->get()->row();
 
-																					if ($lhp_rekomendasi_tl->jumlah_rekomendasi > 0)
-																					{
-																						$jumlah_rekomendasi = $lhp_rekomendasi_tl->jumlah_rekomendasi;
-																					}
-																					else
-																					{
-																						$jumlah_rekomendasi = 0;
-																					}
-
-																					if ($lhp_rekomendasi_tl_selesai->jumlah_rekomendasi > 0)
-																					{
-																						$jumlah_rekomendasi_selesai = $lhp_rekomendasi_tl_selesai->jumlah_rekomendasi;
-																					}
-																					else
-																					{
-																						$jumlah_rekomendasi_selesai = 0;
-																					}
-
-																					if ($lhp_rekomendasi_tl_pending->jumlah_rekomendasi > 0)
-																					{
-																						$jumlah_rekomendasi_pending = $lhp_rekomendasi_tl_pending->jumlah_rekomendasi;
-																					}
-																					else
-																					{
-																						$jumlah_rekomendasi_pending = 0;
-																					}
-
-																					$lhp_rekomendasi_tl_persentase_jumlah = round(($jumlah_rekomendasi_selesai / $jumlah_rekomendasi) * 100, 2);
-
-																					?>
-																					<ul style="padding-left: 20px;margin-bottom: 0px;">
-																						<li>
-																							<b style="font-weight: 800;color: #215182;">
-																								<?=$row->eselon1?>
-																							</b>
-																							<br>
-																							<span style="color: #215182;">
-																								<?=$jumlah_rekomendasi_selesai?> Selesai (<?=$lhp_rekomendasi_tl_persentase_jumlah?>%), <?=$jumlah_rekomendasi_pending?> Belum Sesuai
-																							</span>
-																						</li>
-																					</ul>
-																					<?php
+																				if ($lhp_rekomendasi_tl->jumlah_rekomendasi > 0) {
+																					$jumlah_rekomendasi = $lhp_rekomendasi_tl->jumlah_rekomendasi;
+																				} else {
+																					$jumlah_rekomendasi = 0;
 																				}
+
+																				if ($lhp_rekomendasi_tl_selesai->jumlah_rekomendasi > 0) {
+																					$jumlah_rekomendasi_selesai = $lhp_rekomendasi_tl_selesai->jumlah_rekomendasi;
+																				} else {
+																					$jumlah_rekomendasi_selesai = 0;
+																				}
+
+																				if ($lhp_rekomendasi_tl_pending->jumlah_rekomendasi > 0) {
+																					$jumlah_rekomendasi_pending = $lhp_rekomendasi_tl_pending->jumlah_rekomendasi;
+																				} else {
+																					$jumlah_rekomendasi_pending = 0;
+																				}
+
+																				$lhp_rekomendasi_tl_persentase_jumlah = round(($jumlah_rekomendasi_selesai / $jumlah_rekomendasi) * 100, 2);
+
+																				?>
+																				<ul style="padding-left: 20px;margin-bottom: 0px;">
+																					<li>
+																						<b style="font-weight: 800;color: #215182;">
+																							<?=$row->eselon1?>
+																						</b>
+																						<br>
+																						<span style="color: #215182;">
+																							<?=$jumlah_rekomendasi_selesai?> Selesai (<?=$lhp_rekomendasi_tl_persentase_jumlah?>%), <?=$jumlah_rekomendasi_pending?> Belum Sesuai
+																						</span>
+																					</li>
+																				</ul>
+																				<?php
 																			}
-																			?>
-																		</div>
+																		}
+																		?>
 																	</div>
 																</div>
 															</div>
@@ -1056,6 +1134,12 @@ $lhp_rekomendasi_bpk_eselon1_chart2 = $this->db->select("COUNT(a.id) as jumlah_r
 ?>
 <script type="text/javascript">
 	$(document).ready(function () {
+		$('.main-sidebar').css({
+			'position': 'fixed',
+			'height': '100vh',
+			'overflow-y': 'auto'
+		});
+
 		$('#cetak-dashboard').bind('click', function(e) {
 			e.preventDefault();
 			html2canvas(document.querySelector("#chart_eksternal3")).then(canvas => {
@@ -1255,7 +1339,6 @@ $lhp_rekomendasi_bpk_eselon1_chart2 = $this->db->select("COUNT(a.id) as jumlah_r
 			autoplay: true,
 			autoplaySpeed: 3000,
 		});
-
 		oTable = $("#datatable-tl1").dataTable({
 			"dom": '<"dt-buttons"Bfli>rtp',
 			"responsive": true,

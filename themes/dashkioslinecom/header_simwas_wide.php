@@ -503,7 +503,8 @@ if ($cek_user_verifikasi)
                             <ul class="dropdown-menu" style="left: auto; right: 0;">
 								<li><a class="dropdown-item" href="<?=site_url('ebmn')?>"><i class="fa fa-exchange"></i> Peminjaman</a></li>
 								<li><a class="dropdown-item" href="<?=site_url('ebmn/master/aset_tik_manage')?>"><i class="fa fa-plus-circle"></i> Input Aset TIK</a></li>
-								<li><a class="dropdown-item" href="<?=site_url('ebmn/master/aset_alat_angkutan_manage')?>"><i class="fa fa-list"></i> Input Kendaraan</a></li>
+								<li><a class="dropdown-item" href="<?=site_url('ebmn/master/aset_non_tik_manage')?>"><i class="fa fa-plus-circle"></i> Input Aset non TIK</a></li>
+								<li><a class="dropdown-item" href="<?=site_url('ebmn/master/aset_alat_angkutan_manage')?>"><i class="fa fa-car"></i> Input Kendaraan</a></li>
 								
 								<!-- Garis Pemisah -->
 								<div class="dropdown-divider"></div>

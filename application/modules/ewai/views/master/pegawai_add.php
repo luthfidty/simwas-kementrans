@@ -166,7 +166,8 @@ $list_kelas_jabatan = array(
 						<?=form_dropdown('auditee_id',$list_satker,set_value('auditee_id',isset($default['auditee_id']) ? $default['auditee_id'] : $detail->auditee_id),'', "id='auditee_id' class='form-control select2' style='width: 100%;'")?>
 					</div>
 				</div>
-				<div class="form-group row">
+
+				<div class="form-group row" id="form-group-inspektorat" style="display: none;">
 					<label class="col-sm-4 col-form-label"><b style="color: red;">*</b> Inspektorat</label>
 					<div class="col-sm-4">
 						<?=form_dropdown('inspektorat_id',$list_inspektorat,set_value('inspektorat_id',isset($default['inspektorat_id']) ? $default['inspektorat_id'] : $detail->inspektorat_id),'', "id='inspektorat_id' class='form-control select2' style='width: 100%;'")?>
@@ -202,7 +203,7 @@ $list_kelas_jabatan = array(
 				<div class="form-group row">
 					<label class="col-sm-4 col-form-label"><b style="color: red;">*</b> Jabatan SIMPATIK</label>
 					<div class="col-sm-8">
-						<input type="text" class="form-control jabatan_simpatik" name="jabatan_simpatik" value="<?=$detail->jabatan_simpatik?>" placeholder="Jabatan SIMPATIK" readonly>
+						<input type="text" class="form-control jabatan_simpatik" name="jabatan_simpatik" value="<?=$detail->jabatan_simpatik?>" placeholder="Jabatan SIMPATIK">
 					</div>
 				</div>
 				<div class="form-group row">
@@ -377,9 +378,9 @@ $list_kelas_jabatan = array(
 			<div class="modal-footer">
 				<input type="hidden" name="id" value="<?=$detail->id?>">
 				<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-				<button onclick="return confirm('Apakah anda yakin data sudah benar?');" type="submit" class="btn btn-primary waves-effect waves-light btn-block form-pegawai-add-save" name="submit" value="submit"><img class="dnone form-pegawai-add-loading" src="<?php echo base_url(); ?>loading.gif"> Simpan</button>
-			</div>
-			<?php echo form_close()?>
+				<button formnovalidate onclick="return confirm('Apakah anda yakin data sudah benar?');" type="submit" class="btn btn-primary waves-effect waves-light btn-block form-pegawai-add-save" name="submit" value="submit">
+					<img class="dnone form-pegawai-add-loading" src="<?php echo base_url(); ?>loading.gif"> Simpan 
+				</button>
 		</div>
 	</div>
 </div>
@@ -561,4 +562,44 @@ $list_kelas_jabatan = array(
 			e.preventDefault();
 		});
 	});
+</script>
+
+<script type="text/javascript">
+$(document).ready(function() {
+    
+    // Fungsi untuk mengecek dan menyembunyikan/menampilkan form Inspektorat
+    function cekSatuanKerja() {
+        // Ambil teks dari pilihan Satuan Kerja saat ini
+        var selectedText = $('#auditee_id option:selected').text().trim().toUpperCase();
+        
+        // Daftar nama Satker yang diperbolehkan memunculkan form (Gunakan huruf KAPITAL semua agar presisi)
+        var satkerKhusus = [
+            'INSPEKTORAT I',
+            'INSPEKTORAT II',
+            'INSPEKTORAT JENDERAL',
+            'SEKRETARIAT INSPEKTORAT JENDERAL'
+        ];
+
+        // Cek apakah teks yang dipilih ada di dalam daftar di atas
+        if (satkerKhusus.includes(selectedText)) {
+            $('#form-group-inspektorat').slideDown(); // Tampilkan form
+        } else {
+            $('#form-group-inspektorat').slideUp();   // Sembunyikan form
+            
+            // Opsional: Jika ingin otomatis mereset form inspektorat saat disembunyikan
+            // $('#inspektorat_id').val('0').trigger('change');
+            // $('#inspektorat_bidang_id').val('0').trigger('change');
+        }
+    }
+
+    // 1. Jalankan fungsi saat halaman pertama kali dimuat 
+    // (Sangat penting agar saat mode "Ubah Data", form otomatis muncul jika dari awal satkernya sudah Inspektorat)
+    cekSatuanKerja();
+
+    // 2. Jalankan fungsi setiap kali dropdown Satuan Kerja diubah (diklik)
+    $('#auditee_id').on('change', function() {
+        cekSatuanKerja();
+    });
+
+});
 </script>

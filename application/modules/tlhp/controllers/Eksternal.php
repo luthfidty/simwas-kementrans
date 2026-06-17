@@ -753,6 +753,7 @@ class Eksternal extends Cms_Controller
 		$dasar_pemeriksaan    = $this->input->post('dasar_pemeriksaan');
 		$tujuan_pemeriksaan   = $this->input->post('tujuan_pemeriksaan');
 		$ruang_lingkup        = $this->input->post('ruang_lingkup');
+		$unit_kerja           = $this->input->post('unit_kerja');
 		$uploaddir 			  = './uploads/lampiran/tlhp/';
 		$nama_file_pelaksana  = "0";
 
@@ -829,6 +830,7 @@ class Eksternal extends Cms_Controller
 			"dasar_pemeriksaan"      => $dasar_pemeriksaan,
 			"tujuan_pemeriksaan"     => $tujuan_pemeriksaan,
 			"ruang_lingkup"          => $ruang_lingkup,
+			"unit_kerja"             => $unit_kerja,
 		);
 
 		if ($id != '') {

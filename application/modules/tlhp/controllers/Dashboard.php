@@ -44,7 +44,7 @@ class Dashboard extends Cms_Controller
 			$tahun_awal = $this->input->post('tahun_awal');
 			$tahun_akhir = $this->input->post('tahun_akhir');
 		} else {
-			$tahun_awal = '2005';
+			$tahun_awal = '2003';
 			$tahun_akhir = date('Y');
 		}
 
@@ -154,8 +154,8 @@ class Dashboard extends Cms_Controller
 			}
 			Template::set('list_satker', $list_satker);
 		} else {
-			$tahun_awal  = '2005';
-			$tahun_akhir = date('Y');
+			$tahun_awal  = '2003';
+			$tahun_akhir = date('Y') + 1;
 			$eselon_id   = 'ALL';
 			$satker_id   = 'ALL';
 
@@ -168,7 +168,7 @@ class Dashboard extends Cms_Controller
 		$period = new DatePeriod(
 			new DateTime($tahun_awal . '-01-01'),
 			new DateInterval('P1Y'),
-			new DateTime($tahun_akhir . '-12-31')
+			new DateTime(($tahun_akhir + 1) . '-01-01')
 		);
 
 		foreach ($period as $key => $value) {
@@ -409,7 +409,7 @@ class Dashboard extends Cms_Controller
 		Template::set('eselon_id', $eselon_id);
 		Template::set('satker_id', $satker_id);
 
-		$tahun_awal = '2005';
+		$tahun_awal = '2003';
 		$tahun_akhir = date('Y');
 
 		$period = new DatePeriod(
@@ -558,14 +558,14 @@ class Dashboard extends Cms_Controller
 	{
 		$this->auth->restrict('Tlhp.Dashboard.Obrik');
 		if ($this->input->post('cari')) {
-			$tahun_awal     = '2005';
+			$tahun_awal     = '2003';
 			$tahun_akhir    = date('Y');
 			$inspektorat_id = 'ALL';
 			$eselon_id      = 'ALL';
 			$satker_id      = $this->input->post('satker_id');
 		} else {
 			if ($this->auth->role_id() == 1) {
-				$tahun_awal     = '2005';
+				$tahun_awal     = '2003';
 				$tahun_akhir    = date('Y');
 				$inspektorat_id = 'ALL';
 				$eselon_id      = 'ALL';
@@ -578,7 +578,7 @@ class Dashboard extends Cms_Controller
 				$users = $this->db->get()->row();
 				Template::set('users', $users);
 
-				$tahun_awal     = '2005';
+				$tahun_awal     = '2003';
 				$tahun_akhir    = date('Y');
 				$inspektorat_id = 'ALL';
 				$eselon_id      = 'ALL';
@@ -761,13 +761,13 @@ class Dashboard extends Cms_Controller
 			}
 		} else {
 			if ($this->auth->role_id() == 1) {
-				$tahun_awal     = '2005';
+				$tahun_awal     = '2003';
 				$tahun_akhir    = date('Y');
 				$inspektorat_id = 'ALL';
 				$eselon_id      = 'ALL';
 				$satker_id      = 'ALL';
 			} else {
-				$tahun_awal     = '2005';
+				$tahun_awal     = '2003';
 				$tahun_akhir    = date('Y');
 				$inspektorat_id = $users->inspektorat_id;
 				$eselon_id      = 'ALL';
@@ -1191,31 +1191,13 @@ class Dashboard extends Cms_Controller
 		$this->auth->restrict('Tlhp.Dashboard.Rekam_jejak');
 		Template::redirect($this->module_path . $this->controller_path . '/rekam_jejak_manage');
 
-		$list_tahun = array(
-			'ALL' => 'Pilih Semua',
-			date('Y',strtotime('-20 years')) => date('Y',strtotime('-20 years')),
-			date('Y',strtotime('-19 years')) => date('Y',strtotime('-19 years')),
-			date('Y',strtotime('-18 years')) => date('Y',strtotime('-18 years')),
-			date('Y',strtotime('-17 years')) => date('Y',strtotime('-17 years')),
-			date('Y',strtotime('-16 years')) => date('Y',strtotime('-16 years')),
-			date('Y',strtotime('-15 years')) => date('Y',strtotime('-15 years')),
-			date('Y',strtotime('-14 years')) => date('Y',strtotime('-14 years')),
-			date('Y',strtotime('-13 years')) => date('Y',strtotime('-13 years')),
-			date('Y',strtotime('-12 years')) => date('Y',strtotime('-12 years')),
-			date('Y',strtotime('-11 years')) => date('Y',strtotime('-11 years')),
-			date('Y',strtotime('-10 years')) => date('Y',strtotime('-10 years')),
-			date('Y',strtotime('-9 years')) => date('Y',strtotime('-9 years')),
-			date('Y',strtotime('-8 years')) => date('Y',strtotime('-8 years')),
-			date('Y',strtotime('-7 years')) => date('Y',strtotime('-7 years')),
-			date('Y',strtotime('-6 years')) => date('Y',strtotime('-6 years')),
-			date('Y',strtotime('-5 years')) => date('Y',strtotime('-5 years')),
-			date('Y',strtotime('-4 years')) => date('Y',strtotime('-4 years')),
-			date('Y',strtotime('-3 years')) => date('Y',strtotime('-3 years')),
-			date('Y',strtotime('-2 years')) => date('Y',strtotime('-2 years')),
-			date('Y',strtotime('-1 years')) => date('Y',strtotime('-1 years')),
-			date('Y') => date('Y'),
-			date('Y',strtotime('+1 years')) => date('Y',strtotime('+1 years'))
-		);
+		$list_tahun = array('ALL' => 'Pilih Semua');
+		$tahun_sekarang = date('Y');
+
+		// Looping otomatis dari tahun 2003 sampai tahun depan (+1)
+		for ($t = 2003; $t <= ($tahun_sekarang + 1); $t++) {
+			$list_tahun[$t] = $t;
+		}
 		Template::set('list_tahun', $list_tahun);
 
 		$list_eselon['ALL'] = 'Pilih Semua';
@@ -1400,7 +1382,8 @@ class Dashboard extends Cms_Controller
 		Template::set('detail', $detail);
 
 		$list_pejabat[''] = 'Pilih Pejabat';
-		$query_pejabat = $this->db->query("SELECT nip, nama, jabatan FROM z_manajemen_auditor WHERE deleted = 0 AND nip IN('196611241987031001','196612131991031002','197808052008031001','197901052008031001','198104122008031002','197505101995021001') ORDER BY nama")->result();
+		// Mengambil semua data pegawai yang aktif (tanpa dikunci NIP tertentu)
+		$query_pejabat = $this->db->query("SELECT nip, nama, jabatan FROM z_manajemen_auditor WHERE deleted = 0 AND active = 1 ORDER BY nama")->result();
 		foreach ($query_pejabat as $row) { $list_pejabat[$row->nip.':'.$row->nama.':'.$row->jabatan] = $row->jabatan.' - '.$row->nama; }
 		Template::set('list_pejabat', $list_pejabat);
 

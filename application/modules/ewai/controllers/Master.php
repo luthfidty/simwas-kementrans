@@ -895,144 +895,154 @@ class Master extends Cms_Controller {
 	}
 
 	public function pegawai_save()
-    {
-        $this->auth->restrict('Ewai.Master.Pegawai');
-        $id                    = $this->input->post('id');
-        $auditee_id            = $this->input->post('auditee_id');
-        $nip                   = $this->input->post('nip');
-        $gelar_belakang        = $this->input->post('gelar_belakang');
-        $gelar_depan           = $this->input->post('gelar_depan');
-        $nama                  = $this->input->post('nama');
-        $tempat_lahir          = $this->input->post('tempat_lahir');
-        $tgl_lahir             = $this->input->post('tgl_lahir');
-        $alamat                = $this->input->post('alamat');
-        $tmt_cpns              = $this->input->post('tmt_cpns');
-        $inspektorat_id        = $this->input->post('inspektorat_id');
-        $inspektorat_bidang_id = $this->input->post('inspektorat_bidang_id');
-        $golongan              = $this->input->post('golongan');
-        $pangkat               = $this->input->post('pangkat');
-        $jabatan               = $this->input->post('jabatan');
-        $jabatan_simpatik      = $this->input->post('jabatan_simpatik');
-        $jabatan_auditor_id    = $this->input->post('jabatan_auditor_id');
-        $status_pegawai        = $this->input->post('status_pegawai');
-        $ttd_st                = $this->input->post('ttd_st');
-        $golongan_biaya        = $this->input->post('golongan_biaya');
-        $mobile                = $this->input->post('mobile');
-        $telp                  = $this->input->post('telp');
-        $whatsapp              = $this->input->post('whatsapp');
-        $whatsapp_send         = $this->input->post('whatsapp_send');
-        $email                 = $this->input->post('email');
-        $users_id              = $this->input->post('users_id');
-        $tmt_pangkat           = $this->input->post('tmt_pangkat');
-        $tmt_jabatan           = $this->input->post('tmt_jabatan');
-        $tmt_pensiun           = $this->input->post('tmt_pensiun');
-        $kelas                 = $this->input->post('kelas');
-        $keterangan            = $this->input->post('keterangan');
-        $jenis_kelamin         = $this->input->post('jenis_kelamin');
-        $pendidikan            = $this->input->post('pendidikan');
-        $kelas_jabatan         = $this->input->post('kelas_jabatan');
-        $tugas                 = $this->input->post('tugas');
-        $bup                   = $this->input->post('bup');
-        $universitas           = $this->input->post('universitas');
-        $tahun_lulus           = $this->input->post('tahun_lulus');
-        $jurusan               = $this->input->post('jurusan');
+	{
+		$this->auth->restrict('Ewai.Master.Pegawai');
+		$id                    = $this->input->post('id');
+		$auditee_id            = $this->input->post('auditee_id');
+		$nip                   = $this->input->post('nip');
+		$gelar_belakang        = $this->input->post('gelar_belakang');
+		$gelar_depan           = $this->input->post('gelar_depan');
+		$nama                  = $this->input->post('nama');
+		$tempat_lahir          = $this->input->post('tempat_lahir');
+		$tgl_lahir             = $this->input->post('tgl_lahir');
+		$alamat                = $this->input->post('alamat');
+		$tmt_cpns              = $this->input->post('tmt_cpns');
+		$inspektorat_id        = $this->input->post('inspektorat_id');
+		$inspektorat_bidang_id = $this->input->post('inspektorat_bidang_id');
+		$golongan              = $this->input->post('golongan');
+		$pangkat               = $this->input->post('pangkat');
+		$jabatan               = $this->input->post('jabatan');
+		$jabatan_simpatik      = $this->input->post('jabatan_simpatik');
+		$jabatan_auditor_id    = $this->input->post('jabatan_auditor_id');
+		$status_pegawai        = $this->input->post('status_pegawai');
+		$ttd_st                = $this->input->post('ttd_st');
+		$golongan_biaya        = $this->input->post('golongan_biaya');
+		$mobile                = $this->input->post('mobile');
+		$telp                  = $this->input->post('telp');
+		$whatsapp              = $this->input->post('whatsapp');
+		$whatsapp_send         = $this->input->post('whatsapp_send');
+		$email                 = $this->input->post('email');
+		$users_id              = $this->input->post('users_id');
+		$tmt_pangkat           = $this->input->post('tmt_pangkat');
+		$tmt_jabatan           = $this->input->post('tmt_jabatan');
+		$tmt_pensiun           = $this->input->post('tmt_pensiun');
+		$kelas                 = $this->input->post('kelas');
+		$keterangan            = $this->input->post('keterangan');
+		$jenis_kelamin         = $this->input->post('jenis_kelamin');
+		$pendidikan            = $this->input->post('pendidikan');
+		$kelas_jabatan         = $this->input->post('kelas_jabatan');
+		$tugas                 = $this->input->post('tugas');
+		$bup                   = $this->input->post('bup');
+		$universitas           = $this->input->post('universitas');
+		$tahun_lulus           = $this->input->post('tahun_lulus');
+		$jurusan               = $this->input->post('jurusan');
 
-        // --- TANGKAP NILAI CEKLIS (1 Jika dicentang, 0 jika dilepas) ---
-        $verifikasi_status = ($this->input->post('verifikasi_admin') == 1) ? 1 : 0;
+		// --- TANGKAP NILAI CEKLIS (1 Jika dicentang, 0 jika dilepas) ---
+		$verifikasi_status = ($this->input->post('verifikasi_admin') == 1) ? 1 : 0;
 
-        if ($users_id != '') {
-            $users_id = $this->input->post('users_id');
-        } else {
-            $users_id = 0;
-        }
+		// ==============================================================
+		// VALIDASI BACKEND: Mencegah error / loading lama jika form kosong
+		// ==============================================================
+		if (empty($nip) || empty($nama) || empty($tgl_lahir) || empty($auditee_id)) {
+			$result['status'] = 'error';
+			$result['msg']    = 'Peringatan: Terdapat form wajib (tanda *) yang belum diisi. Silakan lengkapi NIP, Nama, Satker, dan lainnya!';
+			die(json_encode($result)); // Langsung tembak error tanpa lanjut ke database
+		}
+		// ==============================================================
 
-        if ($whatsapp == '') { $whatsapp = 0; }
-        if ($whatsapp_send == '') { $whatsapp_send = 0; }
+		if ($users_id != '') {
+			$users_id = $this->input->post('users_id');
+		} else {
+			$users_id = 0;
+		}
 
-        $data = array(
-            "users_id"              => $users_id,
-            "auditee_id"            => $auditee_id,
-            "nip"                   => $nip,
-            "nama"                  => $nama,
-            "gelar_depan"           => $gelar_depan,
-            "gelar_belakang"        => $gelar_belakang,
-            "inspektorat_id"        => $inspektorat_id,
-            "inspektorat_bidang_id" => $inspektorat_bidang_id,
-            "golongan"              => $golongan,
-            "pangkat"               => $pangkat,
-            "jabatan"               => $jabatan,
-            "jabatan_simpatik"      => $jabatan_simpatik,
-            "jabatan_auditor_id"    => $jabatan_auditor_id,
-            "status_pegawai"        => $status_pegawai,
-            "ttd_st"                => $ttd_st,
-            "golongan_biaya"        => $golongan_biaya,
-            "tempat_lahir"          => $tempat_lahir,
-            "tgl_lahir"             => $tgl_lahir,
-            "alamat"                => $alamat,
-            "tmt_cpns"              => $tmt_cpns === ""? null : $tmt_cpns,
-            "mobile"                => $mobile,
-            "telp"                  => $telp,
-            "whatsapp"              => $whatsapp,
-            "whatsapp_send"         => $whatsapp_send,
-            "email"                 => $email,
-            "tmt_pangkat"           => $tmt_pangkat === ""? null : $tmt_pangkat,
-            "tmt_jabatan"           => $tmt_jabatan === ""? null : $tmt_jabatan,
-            "tmt_pensiun"           => $tmt_pensiun === ""? null : $tmt_pensiun,
-            "kelas"                 => $kelas === ""? null : $kelas,
-            "keterangan"            => $keterangan,
-            "jenis_kelamin"         => $jenis_kelamin,
-            "pendidikan"            => $pendidikan,
-            "kelas_jabatan"         => $kelas_jabatan,
-            "tugas"                 => $tugas,
-            "bup"                   => $bup === ""? null : $bup,
-            "universitas"           => $universitas,
-            "tahun_lulus"           => $tahun_lulus,
-            "jurusan"               => $jurusan
-        );
+		if ($whatsapp == '') { $whatsapp = 0; }
+		if ($whatsapp_send == '') { $whatsapp_send = 0; }
 
-        if ($id != '') { // PROSES UBAH DATA PEGAWAI
-            $data['modified_by']       = $this->auth->user_id();
-            $data['modified_username'] = $this->auth->user_name();
-            $data['modified_on']       = date('Y-m-d H:i:s', time());
-            $this->db->where("id", $id);
-            $hasil = $this->db->update("z_manajemen_auditor", $data);
-            
-            // --- UPDATE STATUS VERIFIKASI ---
-            if (!empty($users_id) && $users_id != 0) {
-                $this->db->where("id", $users_id);
-                $this->db->update("users", array("verifikasi" => $verifikasi_status));
-            }
-            
-            if ($hasil) {
-                $result['status'] = 'success';
-                $result['msg']    = 'Pegawai berhasil diubah';
-            } else {
-                $result['status'] = 'error';
-                $result['msg']    = 'Pegawai gagal diubah';
-            }
-        } else { // PROSES TAMBAH DATA PEGAWAI BARU
-            $data['created_by']       = $this->auth->user_id();
-            $data['created_username'] = $this->auth->user_name();
-            $data['created_on']       = date('Y-m-d H:i:s', time());
-            $hasil = $this->manajemen_auditor_model->insert($data);
-            
-            // --- UPDATE STATUS VERIFIKASI ---
-            if ($hasil && !empty($users_id) && $users_id != 0) {
-                $this->db->where("id", $users_id);
-                $this->db->update("users", array("verifikasi" => $verifikasi_status));
-            }
+		$data = array(
+			"users_id"              => $users_id,
+			"auditee_id"            => $auditee_id,
+			"nip"                   => $nip,
+			"nama"                  => $nama,
+			"gelar_depan"           => $gelar_depan,
+			"gelar_belakang"        => $gelar_belakang,
+			"inspektorat_id"        => $inspektorat_id,
+			"inspektorat_bidang_id" => $inspektorat_bidang_id,
+			"golongan"              => $golongan,
+			"pangkat"               => $pangkat,
+			"jabatan"               => $jabatan,
+			"jabatan_simpatik"      => $jabatan_simpatik,
+			"jabatan_auditor_id"    => $jabatan_auditor_id,
+			"status_pegawai"        => $status_pegawai,
+			"ttd_st"                => $ttd_st,
+			"golongan_biaya"        => $golongan_biaya,
+			"tempat_lahir"          => $tempat_lahir,
+			"tgl_lahir"             => $tgl_lahir,
+			"alamat"                => $alamat,
+			"tmt_cpns"              => $tmt_cpns === ""? null : $tmt_cpns,
+			"mobile"                => $mobile,
+			"telp"                  => $telp,
+			"whatsapp"              => $whatsapp,
+			"whatsapp_send"         => $whatsapp_send,
+			"email"                 => $email,
+			"tmt_pangkat"           => $tmt_pangkat === ""? null : $tmt_pangkat,
+			"tmt_jabatan"           => $tmt_jabatan === ""? null : $tmt_jabatan,
+			"tmt_pensiun"           => $tmt_pensiun === ""? null : $tmt_pensiun,
+			"kelas"                 => $kelas === ""? null : $kelas,
+			"keterangan"            => $keterangan,
+			"jenis_kelamin"         => $jenis_kelamin,
+			"pendidikan"            => $pendidikan,
+			"kelas_jabatan"         => $kelas_jabatan,
+			"tugas"                 => $tugas,
+			"bup"                   => $bup === ""? null : $bup,
+			"universitas"           => $universitas,
+			"tahun_lulus"           => $tahun_lulus,
+			"jurusan"               => $jurusan
+		);
 
-            if ($hasil) {
-                $result['status'] = 'success';
-                $result['msg']    = 'Pegawai berhasil ditambahkan';
-            } else {
-                $result['status'] = 'error';
-                $result['msg']    = 'Pegawai gagal ditambahkan';
-            }
-        }
+		if ($id != '') { // PROSES UBAH DATA PEGAWAI
+			$data['modified_by']       = $this->auth->user_id();
+			$data['modified_username'] = $this->auth->user_name();
+			$data['modified_on']       = date('Y-m-d H:i:s', time());
+			$this->db->where("id", $id);
+			$hasil = $this->db->update("z_manajemen_auditor", $data);
+			
+			// --- UPDATE STATUS VERIFIKASI ---
+			if (!empty($users_id) && $users_id != 0) {
+				$this->db->where("id", $users_id);
+				$this->db->update("users", array("verifikasi" => $verifikasi_status));
+			}
+			
+			if ($hasil) {
+				$result['status'] = 'success';
+				$result['msg']    = 'Pegawai berhasil diubah';
+			} else {
+				$result['status'] = 'error';
+				$result['msg']    = 'Pegawai gagal diubah';
+			}
+		} else { // PROSES TAMBAH DATA PEGAWAI BARU
+			$data['created_by']       = $this->auth->user_id();
+			$data['created_username'] = $this->auth->user_name();
+			$data['created_on']       = date('Y-m-d H:i:s', time());
+			$hasil = $this->manajemen_auditor_model->insert($data);
+			
+			// --- UPDATE STATUS VERIFIKASI ---
+			if ($hasil && !empty($users_id) && $users_id != 0) {
+				$this->db->where("id", $users_id);
+				$this->db->update("users", array("verifikasi" => $verifikasi_status));
+			}
 
-        die(json_encode($result));
-    }
+			if ($hasil) {
+				$result['status'] = 'success';
+				$result['msg']    = 'Pegawai berhasil ditambahkan';
+			} else {
+				$result['status'] = 'error';
+				$result['msg']    = 'Pegawai gagal ditambahkan';
+			}
+		}
+
+		die(json_encode($result));
+	}
 
 	public function user_add()
 	{

@@ -535,4 +535,19 @@
 		});
 	}
 	
+	$(document).ready(function() {
+    // Ambal parameter 'tab' dari URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const activeTab = urlParams.get('tab');
+
+    // Jika parameternya adalah 'ditolak'
+    if (activeTab === 'ditolak') {
+        // Otomatis simulasikan klik pada tombol/menu tab Ditolak
+        // (Sesuaikan selector href atau class-nya dengan komponen Bootstrap kamu)
+        $('a[href="#ditolak"]').tab('show'); 
+        
+        // Atau jika sistemmu menggunakan navigasi berbasis class active:
+        // $('.nav-tabs a[href="#ditolak"]').click();
+    }
+});
 </script>

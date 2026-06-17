@@ -178,13 +178,17 @@ $list_penerbit = array(
 						<!-- Input Unit Kerja, Provinsi, Kabupaten -->
 						<hr style="border-top: 1px dashed #c1c1c1">
 
+						<?php 
+						// Menangkap data lama dari database saat mode Edit
+						$val_unit = isset($detail->unit_kerja) ? strtolower($detail->unit_kerja) : ''; 
+						?>
 						<div class="form-group row">
 							<label class="col-sm-3 col-form-label">Unit Kerja</label>
 							<div class="col-sm-4">
-								<select id="jenis_unit" name="jenis_unit" class="form-control select2" style="width:100%">
+								<select id="jenis_unit" name="unit_kerja" class="form-control select2" style="width:100%">
 									<option value="">Pilih Unit</option>
-									<option value="pusat">Pusat</option>
-									<option value="daerah">Daerah</option>
+									<option value="pusat" <?= ($val_unit == 'pusat') ? 'selected' : '' ?>>Pusat</option>
+									<option value="daerah" <?= ($val_unit == 'daerah') ? 'selected' : '' ?>>Daerah</option>
 								</select>
 							</div>
 						</div>
@@ -450,7 +454,12 @@ $list_penerbit = array(
 			}
 		});
 
-		// Load Provinsi saat halaman siap
+		// SESUDAH
+		// 1. Simpan "ingatan" data lama dari database ke dalam variabel JavaScript
+		var edit_provinsi_id = "<?= isset($detail->provinsi_id) ? $detail->provinsi_id : '' ?>";
+		var edit_kabupaten_id = "<?= isset($detail->kabupaten_id) ? $detail->kabupaten_id : '' ?>";
+		var isInitialLoad = true; // Penanda agar trigger otomatis hanya jalan sekali saat loading
+
 		function loadProvinsi() {
 			$.ajax({
 				url: "<?= site_url('tlhp/eksternal/get_provinsi') ?>",
@@ -459,9 +468,14 @@ $list_penerbit = array(
 				success: function(res) {
 					let html = '<option value="">Pilih Provinsi</option>';
 					$.each(res, function(i, v) {
-						html += `<option value="${v.id}">${v.nama}</option>`;
+						// 2. Cek apakah ID dari server cocok dengan ID yang diedit
+						let isSelected = (v.id == edit_provinsi_id) ? 'selected' : '';
+						// 3. Pasang 'selected' secara dinamis
+						html += `<option value="${v.id}" ${isSelected}>${v.nama}</option>`;
 					});
-					$('#provinsi').html(html);
+					
+					// 4. Setelah Provinsi terpilih, paksa trigger change agar Kabupaten ikut me-load
+					$('#provinsi').html(html).trigger('change');
 				}
 			});
 		}

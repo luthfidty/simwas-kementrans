@@ -216,11 +216,17 @@ class Qontak extends Front_Controller
 	{
 		$nomor_wa = $this->hp($whatsapp);
 		$otpCode  = rand(100000, 999999); // Membuat kode OTP 6 digit
-		$body[] = array(
-			'key' => '1', 
-			'value_text' => "$otpCode", 
-			'value' => "$otpCode"
-		);
+		$body = [
+			"to_number" => $nomor_wa,
+			"to_name" => $name,
+			"message_template_id" => "ISI_DENGAN_ID_TEMPLATE_OTP_ANDA", // <- Wajib Diisi
+			"channel_integration_id" => "ISI_DENGAN_ID_CHANNEL_WA_ANDA", // <- Wajib Diisi
+			"language" => ["code" => "id"],
+			"parameters" => [
+				"body"    => $body,
+				"buttons" => $buttons,
+			]
+		];
 
 		$buttons[] = array(
 			'index' => '0', 
@@ -241,7 +247,7 @@ class Qontak extends Front_Controller
 		];
 
 		$headers = [
-			"Authorization: Bearer xxx",
+			"Authorization: Bearer ISI_DENGAN_TOKEN_API_QONTAK_ANDA", // <- Ganti 'xxx' dengan token asli
 			"Content-Type: application/json"
 		];
 
