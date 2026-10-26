@@ -414,6 +414,34 @@
 			}
 		});
 
+		$('body').on('click', '.action-ajukan-ulang', function() {
+            var kode = $(this).attr("id");
+            var confirmAction = confirm("Barang ini sebelumnya ditolak. Apakah fisik barang sudah disiapkan dan Anda yakin ingin mengajukan ulang?");
+            
+            if (confirmAction) {
+                $.ajax({
+                    // Arahkan ke endpoint Controller baru yang akan kita buat
+                    url: '<?php echo site_url(); ?>ebmn/manajemen/ajukan_ulang_pengembalian/'+btoa(kode),
+                    dataType: 'json',
+                    success: function (data) {
+                        if (data.status == 'success') {
+                            Toast.fire({
+                                icon: data.status,
+                                title: data.msg
+                            });
+                            // Reload tabel Proses Pengembalian agar statusnya langsung berubah
+                            loadContentPengembalian(); 
+                        } else {
+                            Toast.fire({
+                                icon: 'error',
+                                title: data.msg
+                            });
+                        }
+                    }
+                });
+            }
+        });
+
 		$('body').on('click', '.action-print', function() {
 			var exId = $(this).attr("id").split(":");
 			var url = '<?=site_url()?>ebmn/ebmn/surat_pengajuan_pdf/'+btoa(exId[0])+'/'+btoa(exId[1])+'/'+btoa(exId[2]);

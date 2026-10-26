@@ -88,14 +88,42 @@ $menu_content     = $this->uri->segment(4);
         border-radius: 4px;
     }
 
-    /* 3. Efek menu yang sedang aktif (diklik) */
-    .nav-sidebar .nav-item .nav-link.active,
-    .ebmn-nav-link.active {
-        background-color: rgba(0, 0, 0, 0.25) !important; 
+    /* ========================================================= */
+    /* 3. PERBAIKAN KONSISTENSI SIDEBAR MENU AKTIF               */
+    /* ========================================================= */
+
+    /* A. KEMBALIKAN PARENT MENU AGAR TETAP GELAP
+        Jika menu punya anak (.has-treeview), jangan jadikan putih 
+        meskipun sedang aktif/terbuka. */
+    .nav-sidebar .nav-item.has-treeview > .nav-link.active {
+        background-color: rgba(255, 255, 255, 0.1) !important; /* Efek highlight transparan tipis */
         color: #ffffff !important;
+        border-left: none !important;
+    }
+    .nav-sidebar .nav-item.has-treeview > .nav-link.active p,
+    .nav-sidebar .nav-item.has-treeview > .nav-link.active i {
+        color: #ffffff !important;
+    }
+
+    /* B. TERAPKAN PUTIH & ORANYE KHUSUS SUB-MENU ATAU MENU TUNGGAL */
+    .nav-treeview > .nav-item > .nav-link.active,
+    .nav-sidebar > .nav-item:not(.has-treeview) > .nav-link.active,
+    .ebmn-nav-link.active {
+        background-color: #ffffff !important;
+        color: #001f3f !important;
         font-weight: bold;
-        border-left: 3px solid #f96d01 !important; /* Garis oranye penanda aktif */
+        border-left: 3px solid #f96d01 !important;
         border-radius: 4px;
+    }
+
+    /* C. PASTIKAN TEKS SUB-MENU AKTIF TETAP GELAP AGAR TERBACA */
+    .nav-treeview > .nav-item > .nav-link.active p,
+    .nav-treeview > .nav-item > .nav-link.active i,
+    .nav-sidebar > .nav-item:not(.has-treeview) > .nav-link.active p,
+    .nav-sidebar > .nav-item:not(.has-treeview) > .nav-link.active i,
+    .ebmn-nav-link.active p,
+    .ebmn-nav-link.active i {
+        color: #001f3f !important;
     }
 
     /* 4. Transisi mulus agar saat Navbar & Konten bergeser tidak patah-patah */
@@ -293,9 +321,9 @@ else
 }
 ?>
 <!-- Main Sidebar Container -->
-<aside class="main-sidebar elevation-4 sidebar-light-dark" style="background-image: url('<?=$this->settings_lib->item('sidebar.backgroundImage')?>') !important;">
+<aside class="main-sidebar elevation-4 sidebar-dark-primary" style="background-color: #242b45 !important; background-image: url('<?php echo base_url(); ?><?=$this->settings_lib->item('sidebar.backgroundImage')?>') !important;">
     <!-- Brand Logo -->
-    <a href="<?= site_url() . $menu_module ?>" class="brand-link" style="background: white;line-height: 1.9;height: calc(3.5rem + 9px);">
+    <a href="<?= site_url() . $menu_module ?>" class="brand-link" style="line-height: 1.9; height: calc(3.5rem + 9px);">
         <img src="<?php echo base_url(); ?><?=$this->settings_lib->item('sidebar.logo')?>" class="brand-image" style="margin-top: 0px;">
         <span class="brand-text font-weight-light" style="color: <?=$this->settings_lib->item('sidebar.logoFontColor')?>;font-weight: 800 !important;font-family: system-ui;">SIMWAS <?php if ($this->uri->segment(1) == 'pepka') { echo strtoupper('renval'); } else { echo strtoupper($this->uri->segment(1)); } ?></span>
     </a>

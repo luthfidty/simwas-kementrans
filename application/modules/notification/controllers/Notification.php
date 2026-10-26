@@ -213,4 +213,27 @@ class Notification extends Cms_Controller {
 		Template::set('notification_result', $notification_result);
 		Template::render();
 	}
+
+	public function read_all_notification()
+    {
+        // Fungsi untuk menganggap SEMUA notifikasi user ini sudah dibaca
+        $data = array(
+            'read'              => '1',
+            'modified_by'       => $this->auth->user_id(),
+            'modified_username' => $this->auth->user_name(),
+            'modified_on'       => date('Y-m-d H:i:s', time()),
+        );
+        
+        // Cari semua notifikasi milik user ini yang belum dibaca
+        $this->db->where("received_id", $this->auth->user_id());
+        $this->db->where("read", 0);
+        $hasil = $this->db->update("z_notifications", $data);
+        
+        if ($hasil) {
+            $result['status'] = 'success';
+        } else {
+            $result['status'] = 'error';
+        }
+        die(json_encode($result));
+    }
 }

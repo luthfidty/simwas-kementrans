@@ -130,51 +130,38 @@ class Audit_eksternal_model extends BF_Model
 
 	public function get_jumlah_rekomendasi($unit, $tahun_awal, $tahun_akhir, $status, $inspektorat_id, $eselon_id, $satker_id)
 	{
-		$this->db->distinct();
-		$this->db->select("COUNT(*) as jumlah_rekomendasi");
+		// Hitung ID unik dari tabel induk rekomendasi (b.id)
+		$this->db->select("COUNT(DISTINCT b.id) as jumlah_rekomendasi", false);
 		$this->db->from("z_audit_eksternal_satker_rekomendasi a");
-		$this->db->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id AND b.deleted = 0");
-		$this->db->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id AND c.deleted = 0");
-		$this->db->join("z_audit_eksternal d","a.eksternal_id = d.id AND d.deleted = 0");
-		$this->db->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT");
-		$this->db->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT");
+		$this->db->join("z_audit_eksternal_rekomendasi b", "a.rekomendasi_id = b.id AND b.deleted = 0");
+		$this->db->join("z_audit_eksternal_temuan c", "a.eksternal_temuan_id = c.id AND c.deleted = 0");
+		$this->db->join("z_audit_eksternal d", "a.eksternal_id = d.id AND d.deleted = 0");
+		$this->db->join("z_manajemen_auditee e", "a.satker_id = e.id", "LEFT");
+		$this->db->join("z_manajemen_auditee f", "e.esselon_id = f.id", "LEFT");
 		$this->db->where("a.deleted", 0);
-		if ($tahun_awal != '' AND $tahun_akhir != '')
-		{
+
+		if ($tahun_awal != '' && $tahun_akhir != '') {
 			$this->db->where("d.tahun_audit >= '$tahun_awal' AND d.tahun_audit <= '$tahun_akhir'");
 		}
-		if ($status != 'ALL')
-		{
-			if ($status == 1)
-			{
-				$this->db->where("a.status IN ('0','1')");
-			}
-			else
-			{
-				$this->db->where("a.status", $status);
+		if ($status != 'ALL') {
+			if ($status == 1) {
+				$this->db->where("b.status IN ('0','1')"); // Menggunakan b.status (tabel induk)
+			} else {
+				$this->db->where("b.status", $status);     // Menggunakan b.status (tabel induk)
 			}
 		}
-		if ($inspektorat_id != 'ALL')
-		{
+		if ($inspektorat_id != 'ALL') {
 			$this->db->where("e.inspektorat_id", $inspektorat_id);
 		}
-		if ($eselon_id != 'ALL')
-		{
+		if ($eselon_id != 'ALL') {
 			$this->db->where("e.esselon_id", $eselon_id);
 		}
-		if ($satker_id != 'ALL')
-		{
+		if ($satker_id != 'ALL') {
 			$this->db->where("a.satker_id", $satker_id);
 		}
+
 		$result = $this->db->get()->row();
-		if ($result)
-		{
-			return $result->jumlah_rekomendasi;
-		}
-		else
-		{
-			return 0;
-		}
+		return $result ? $result->jumlah_rekomendasi : 0;
 	}
 
 	public function get_nilai_rekomendasi($unit, $tahun_awal, $tahun_akhir, $status, $inspektorat_id, $eselon_id, $satker_id)

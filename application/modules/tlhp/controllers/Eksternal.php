@@ -1292,26 +1292,26 @@ class Eksternal extends Cms_Controller
 			$this->db->where("a.status", $status);
 		}
 		if ($eselon != 'ALL') {
-			$this->db->where("h.esselon_id", $eselon);
-		} else {
-			if ($this->session->userdata('role_id') != 1) {
-				if ($this->session->userdata('role_id') != 11) {
-					if ($this->session->userdata('role_id') != 12) {
-						if ($this->session->userdata('role_id') != 31) {
-							if ($this->session->userdata('role_id') != 19) {
-								if ($this->session->userdata('role_id') != 35) {
-									if ($this->session->userdata('role_id') != 22) {
-										if ($this->session->userdata('role_id') != 25) {
-											$this->db->where("h.esselon_id IN ($impeselon)");
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
+            $this->db->where("b.satker_id", $eselon);
+        } else {
+            if ($this->session->userdata('role_id') != 1) {
+                if ($this->session->userdata('role_id') != 11) {
+                    if ($this->session->userdata('role_id') != 12) {
+                        if ($this->session->userdata('role_id') != 31) {
+                            if ($this->session->userdata('role_id') != 19) {
+                                if ($this->session->userdata('role_id') != 35) {
+                                    if ($this->session->userdata('role_id') != 22) {
+                                        if ($this->session->userdata('role_id') != 25) {
+                                            $this->db->where("b.satker_id IN ($impeselon)");
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 		$this->db->order_by("a.nomor", "ASC");
 		$this->db->group_by("a.id");
 		$result = $this->db->get()->result();
@@ -1690,6 +1690,7 @@ class Eksternal extends Cms_Controller
         $kriteria                = $this->input->post('kriteria');
         $sebab                   = $this->input->post('sebab');
         $akibat                  = $this->input->post('akibat');
+		$tipe 					 = $this->input->post('tipe');
         $nilai                   = (float)str_replace('.', '', $this->input->post('nilai'));
         // $status_tgr           = $this->input->post('status_tgr');
         $nilai_tgr               = (float)str_replace('.', '', $this->input->post('nilai_tgr'));
@@ -1734,6 +1735,7 @@ class Eksternal extends Cms_Controller
             // "status_tgr"           => $status_tgr,
             "nilai_tgr"               => $nilai_tgr,
             "nilai_nontgr"            => $nilai_nontgr,
+            "tipe"                    => $tipe,
 
             // --- 2. MASUKKAN KE DATA ARRAY UNTUK DISIMPAN ---
             "jenis_unit"              => $jenis_unit,
@@ -3037,7 +3039,7 @@ class Eksternal extends Cms_Controller
 			}
 		}
 
-		$this->db->select("a.*, c.tahun_audit, c.nomor as nomor_lhp, c.judul as judul_lhp, b.judul as judul_temuan, b.nilai as nilai_temuan, a.deskripsi as judul_rekomendasi, a.nilai as nilai_rekomendasi", false);
+		$this->db->select("a.*, c.tahun_audit, c.nomor as nomor_lhp, c.judul as judul_lhp, b.judul as judul_temuan, b.nilai as nilai_temuan, b.kondisi, b.kriteria, b.sebab, b.akibat, a.deskripsi as judul_rekomendasi, a.nilai as nilai_rekomendasi", false);
 		$this->db->from("z_audit_eksternal_rekomendasi a");
 		$this->db->join("z_audit_eksternal_temuan b", "a.eksternal_temuan_id = b.id", "LEFT");
 		$this->db->join("z_audit_eksternal c", "b.eksternal_id = c.id", "LEFT");
@@ -3364,7 +3366,7 @@ class Eksternal extends Cms_Controller
 		$esselon_id     = base64_decode($this->uri->segment(7));
 		$id             = base64_decode($this->uri->segment(8));
 
-		$this->db->select("a.*, c.tahun_audit, c.nomor as nomor_lhp, c.judul as judul_lhp, b.judul as judul_temuan, b.nilai as nilai_temuan, a.deskripsi as judul_rekomendasi, a.nilai as nilai_rekomendasi", false);
+		$this->db->select("a.*, c.tahun_audit, c.nomor as nomor_lhp, c.judul as judul_lhp, b.judul as judul_temuan, b.nilai as nilai_temuan, b.kondisi, b.kriteria, b.sebab, b.akibat, a.deskripsi as judul_rekomendasi, a.nilai as nilai_rekomendasi", false);
 		$this->db->from("z_audit_eksternal_rekomendasi a");
 		$this->db->join("z_audit_eksternal_temuan b", "a.eksternal_temuan_id = b.id", "LEFT");
 		$this->db->join("z_audit_eksternal c", "b.eksternal_id = c.id", "LEFT");
@@ -4945,6 +4947,8 @@ class Eksternal extends Cms_Controller
 		$this->db->join('z_manajemen_auditee b', 'a.esselon_id = b.id', 'LEFT');
 		$this->db->where('a.eksternal_temuan_id', $temuan_id);
 		$this->db->where('a.deleted', 0);
+		$this->db->where('a.rekomendasi_deskripsi IS NOT NULL', null, false);
+        $this->db->where("a.rekomendasi_deskripsi !=", "");
 		if ($this->session->userdata('role_id') != 1) {
 			if ($this->session->userdata('role_id') != 31) {
 				if ($this->session->userdata('role_id') != 19) {
@@ -5208,28 +5212,28 @@ class Eksternal extends Cms_Controller
 	public function save_tindaklanjut_verifikasi()
 	{
 		$this->auth->restrict('Tlhp.Eksternal.Lhp');
-		$id        			   = $this->input->post('id');
-		$deskripsi 			   = $this->input->post('deskripsi');
-		$rencana_aksi_id 	   = $this->input->post('rencana_aksi_id');
-		$currency  			   = $this->input->post('currency');
-		$nilai      		   = (float)str_replace('.', '', $this->input->post('nilai'));
-		$tanggal   			   = $this->input->post('tanggal');
+		$id                    = $this->input->post('id'); // Ini adalah $tindaklanjut_id
+		$deskripsi             = $this->input->post('deskripsi');
+		$rencana_aksi_id       = $this->input->post('rencana_aksi_id');
+		$currency              = $this->input->post('currency');
+		$nilai                 = (float)str_replace('.', '', $this->input->post('nilai'));
+		$tanggal               = $this->input->post('tanggal');
 		$rekomendasi_satker_id = $this->input->post('rekomendasi_satker_id');
 		$keterangan_lampiran   = $this->input->post('keterangan_lampiran');
-		$pengajuan   		   = $this->input->post('pengajuan');
-		$catatan  		       = $this->input->post('catatan');
+		$pengajuan             = $this->input->post('pengajuan');
+		$catatan               = $this->input->post('catatan');
 
 		$this->db->select("*", false);
 		$this->db->from("z_audit_eksternal_rencana_aksi");
 		$this->db->where("id", $rencana_aksi_id);
 		$cek_rencana_aksi = $this->db->get()->row();
 		if ($cek_rencana_aksi) {
-			$rencana_aksi 		  = $cek_rencana_aksi->uraian;
-			$rencana_aksi_id 	  = $cek_rencana_aksi->id;
+			$rencana_aksi         = $cek_rencana_aksi->uraian;
+			$rencana_aksi_id      = $cek_rencana_aksi->id;
 			$rencana_aksi_tanggal = $cek_rencana_aksi->tanggal;
 		} else {
-			$rencana_aksi 		  = null;
-			$rencana_aksi_id 	  = 0;
+			$rencana_aksi         = null;
+			$rencana_aksi_id      = 0;
 			$rencana_aksi_tanggal = null;
 		}
 
@@ -5237,6 +5241,7 @@ class Eksternal extends Cms_Controller
 		$this->db->from("z_audit_eksternal_satker_rekomendasi");
 		$this->db->where("id", $rekomendasi_satker_id);
 		$cek_rekomendasi = $this->db->get()->row();
+		
 		if ($cek_rekomendasi) {
 			if ($tanggal == '') {
 				$tanggal = null;
@@ -5244,10 +5249,10 @@ class Eksternal extends Cms_Controller
 				$tanggal = $tanggal;
 			}
 			$data = array(
-				"eksternal_id"	        => $cek_rekomendasi->eksternal_id,
-				"eksternal_temuan_id"	=> $cek_rekomendasi->eksternal_temuan_id,
-				"rekomendasi_id"	    => $cek_rekomendasi->rekomendasi_id,
-				"rekomendasi_satker_id"	=> $rekomendasi_satker_id,
+				"eksternal_id"          => $cek_rekomendasi->eksternal_id,
+				"eksternal_temuan_id"   => $cek_rekomendasi->eksternal_temuan_id,
+				"rekomendasi_id"        => $cek_rekomendasi->rekomendasi_id,
+				"rekomendasi_satker_id" => $rekomendasi_satker_id,
 			);
 
 			if (trim($deskripsi) != '') {
@@ -5267,11 +5272,7 @@ class Eksternal extends Cms_Controller
 			}
 			if (trim($nilai) != '') {
 				$data['nilai'] = $nilai;
-			}
-			if (trim($nilai) != '') {
 				$data['belum_tl_itjen'] = $nilai;
-			}
-			if (trim($nilai) != '') {
 				$data['belum_tl_bpk'] = $nilai;
 			}
 			if (trim($tanggal) != '') {
@@ -5285,66 +5286,57 @@ class Eksternal extends Cms_Controller
 				$this->db->where("id", $id);
 				$this->db->update("z_audit_eksternal_tindak_lanjut", $data);
 
-				// Lampiran Pendukung
-				$uploaddir 	= './uploads/lampiran/tlhp/';
-				$fileStatus = false;
-
+				// ==============================================================
+				// MULTIPLE UPLOAD LAMPIRAN APIP
+				// ==============================================================
+				$uploaddir  = './uploads/lampiran/tlhp/';
 				$config = array(
 					'upload_path'   => $uploaddir,
 					'allowed_types' => 'doc|docx|xls|xlsx|ppt|pptx|jpeg|jpg|png|pdf',
 					'remove_spaces' => FALSE,
 					'overwrite'     => TRUE,
 				);
-				$this->load->library('upload', $config);
-				$files_apip = array();
-				foreach ($_FILES['files_apip']['error'] as $key => $error) {
-					if ($error == UPLOAD_ERR_OK) {
-						$_FILES['files_apip[]']['name']       = $_FILES['files_apip']['name'][$key];
-						$_FILES['files_apip[]']['type']       = $_FILES['files_apip']['type'][$key];
-						$_FILES['files_apip[]']['tmp_name']   = $_FILES['files_apip']['tmp_name'][$key];
-						$_FILES['files_apip[]']['error']      = $_FILES['files_apip']['error'][$key];
-						$_FILES['files_apip[]']['size']       = $_FILES['files_apip']['size'][$key];
-						$nama_file     = time() . '_' . $_FILES['files_apip']["name"][$key];
-						$size_file     = $_FILES['files_apip']['size'][$key];
-						$ext_file  	= pathinfo($nama_file, PATHINFO_EXTENSION);
-						$files_apip[] = $nama_file;
-						$config['file_name']  = $nama_file;
+				$this->load->library('upload');
+
+				// Cek apakah ada file yang dipilih dalam array files_apip[]
+				if (isset($_FILES['files_apip']['name']) && !empty($_FILES['files_apip']['name'][0])) {
+					$files_count = count($_FILES['files_apip']['name']);
+					for ($i = 0; $i < $files_count; $i++) {
+						$_FILES['file']['name']     = $_FILES['files_apip']['name'][$i];
+						$_FILES['file']['type']     = $_FILES['files_apip']['type'][$i];
+						$_FILES['file']['tmp_name'] = $_FILES['files_apip']['tmp_name'][$i];
+						$_FILES['file']['error']    = $_FILES['files_apip']['error'][$i];
+						$_FILES['file']['size']     = $_FILES['files_apip']['size'][$i];
+
+						$nama_file = time() . '_' . $_FILES['file']["name"];
+						$size_file = $_FILES['file']['size'];
+						$ext_file  = pathinfo($nama_file, PATHINFO_EXTENSION);
+						
+						$config['file_name'] = $nama_file;
 						$this->upload->initialize($config);
 
-						if ($this->upload->do_upload('files_apip[]')) {
-							$upload = $this->upload->data();
-							// Validasi MIME type dan isi file
-							$file_path = $upload['full_path'];
-							$result_file = check_file_content($file_path);
-							if ($result_file['status']) {
-								$fileStatus = true;
-							} else {
-								$fileStatus = false;
-								$error = array('error' => $result_file['error']);
-								unlink($file_path); // Hapus file yang tidak valid
-							}
-							if ($fileStatus) {
-								$data_lampiran = array(
-									"kode"       => $id,
-									"kategori"   => 'VERIFIKASI_TL',
-									"keterangan" => $catatan,
-								);
-								$data_lampiran['file_pendukung']   = $upload['file_name'];
-								$data_lampiran['file_ukuran']      = $size_file;
-								$data_lampiran['file_tipe']        = strtolower($ext_file);
-								$data_lampiran['created_by']       = $this->auth->user_id();
-								$data_lampiran['created_username'] = $this->auth->user_name();
-								$data_lampiran['created_on']       = date('Y-m-d H:i:s', time());
-								$this->audit_eksternal_lampiran_model->insert($data_lampiran);
-							}
+						if ($this->upload->do_upload('file')) {
+							$uploadData = $this->upload->data();
+							
+							// Insert ke tabel lampiran
+							$data_lampiran = array(
+								"kode"             => $id, // ID Tindak Lanjut
+								"kategori"         => 'VERIFIKASI_TL',
+								"keterangan"       => $catatan,
+								"file_pendukung"   => $uploadData['file_name'],
+								"file_ukuran"      => $size_file,
+								"file_tipe"        => strtolower($ext_file),
+								"created_by"       => $this->auth->user_id(),
+								"created_username" => $this->auth->user_name(),
+								"created_on"       => date('Y-m-d H:i:s', time())
+							);
+							$this->audit_eksternal_lampiran_model->insert($data_lampiran);
 						}
 					}
 				}
-
-				$return = true;
-			} else {
-				$return = false;
+				// ==============================================================
 			}
+			$return = true;
 		} else {
 			$return = false;
 		}

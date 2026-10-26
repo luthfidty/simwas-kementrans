@@ -182,6 +182,18 @@ $list_status_tgr = array(
 							</div>
 						</div>
 
+						<hr style="border-top: 1px dashed #c1c1c1">
+							<div class="form-group row">
+								<label class="col-sm-3 col-form-label">Kategori</label>
+								<div class="col-sm-4">
+									<select id="tipe" name="tipe" class="form-control select2" style="width:100%">
+										<option value="">Pilih Kategori</option>
+										<option value="Barang" <?= isset($detail->tipe) && $detail->tipe == 'Barang' ? 'selected' : '' ?>>Barang</option>
+										<option value="Aset" <?= isset($detail->tipe) && $detail->tipe == 'Aset' ? 'selected' : '' ?>>Aset</option>
+									</select>
+								</div>
+							</div>
+
 
 
 						<hr style="border-top: 1px dashed #c1c1c1">

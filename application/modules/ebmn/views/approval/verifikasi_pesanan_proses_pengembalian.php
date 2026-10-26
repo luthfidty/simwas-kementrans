@@ -85,6 +85,8 @@
 													</td>
 													<input type="hidden" name="id[]" value="<?=$row->id?>">
 													<input type="hidden" name="peminjaman_id[]" value="<?=$row->peminjaman_id?>">
+													<input type="hidden" name="aset_id[]" value="<?=$row->aset_id?>">
+													<input type="hidden" name="aset_kategori[]" value="<?=$row->aset_kategori?>">
 												</tr>
 												<?php
 											}
@@ -140,7 +142,9 @@
 												</div>
 											</div>
 											<div class="col-sm-12">
-												<button onclick="return confirm('Apakah anda yakin data sudah benar-benar sesuai?');" class="btn btn-secondary btn-sm float-right mb-2 fw800" type="submit" value="submit" name="submit" style="border-color: #f96d01;background: #f96d01;color: white;width: 20%;">Submit</button>
+												<button onclick="return confirm('Apakah anda yakin data pengembalian sudah benar dan diterima?');" class="btn btn-success btn-sm float-right mb-2 fw800 ml-2" type="submit" value="submit" name="submit" style="width: 25%;">Terima Pengembalian</button>
+												
+												<button onclick="return confirm('Yakin ingin MENOLAK pengembalian ini? Barang akan dikembalikan ke User.');" class="btn btn-danger btn-sm float-right mb-2 fw800" type="submit" value="tolak" name="tolak" style="width: 25%;"><i class="fa fa-times"></i> Tolak</button>
 											</div>
 										</div>
 									</div>

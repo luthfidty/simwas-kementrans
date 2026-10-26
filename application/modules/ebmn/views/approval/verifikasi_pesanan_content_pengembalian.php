@@ -103,17 +103,10 @@ if ($result)
 							?>
 						</table>
 						<div class="form-group row mb-0">
-							<div class="col-sm-12">
-								<?php
-								if ($row->verifikasi == 0) 
-								{
-									?>
-									<a class="btn btn-secondary btn-sm float-right my-2 fw800 proses-verifikasi-pengembalian" type="button" value="verifikasi" name="verifikasi" id="<?=$row->kode?>" style="border-color: #f96d01;background: #f96d01;color: white;">Proses Verifikasi</a>
-									<?php
-								}
-								?>
-							</div>
-						</div>
+                            <div class="col-sm-12">
+                                <a class="btn btn-secondary btn-sm float-right my-2 fw800 proses-verifikasi-pengembalian" type="button" value="verifikasi" name="verifikasi" id="<?=$row->kode?>" style="border-color: #f96d01;background: #f96d01;color: white;">Proses Verifikasi</a>
+                            </div>
+                        </div>
 					</div>
 				</div>
 			</div>

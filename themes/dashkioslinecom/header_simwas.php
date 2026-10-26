@@ -517,11 +517,19 @@ if ($cek_user_verifikasi)
 				}
 				?>
 				<li class="nav-item dropdown">
-					<a class="nav-link open-notification-sidebar" style="cursor: pointer;">
-						<i class="bell fa fa-bell-o"></i>
-						<span class="badge badge-danger navbar-badge bg-red fs12 fw800" style="margin-top: -8px;"><?=$notification->jumlah_notification?></span>
-					</a>
-				</li>
+                    <a class="nav-link open-notification-sidebar" style="cursor: pointer;">
+                        <?php if ($notification->jumlah_notification > 0): ?>
+                            <!-- Lonceng bergoyang & angka merah muncul jika ada notif baru -->
+                            <i class="bell fa fa-bell-o"></i>
+                            <span class="badge badge-danger navbar-badge bg-red fs12 fw800" style="margin-top: -8px;">
+                                <?=$notification->jumlah_notification?>
+                            </span>
+                        <?php else: ?>
+                            <!-- Lonceng diam & angka merah hilang jika kosong -->
+                            <i class="fa fa-bell-o" style="display:block; font-size: large;"></i>
+                        <?php endif; ?>
+                    </a>
+                </li>
 				<li class="dropdown d-none d-sm-inline-block user user-menu">
 					<a class="nav-link" data-toggle="dropdown" href="#">
 						<img src="<?=$foto_user?>" class="img-circle" alt="User Image" style="width: 35px;height: 35px;margin-top: -7px;object-fit: cover;">
@@ -602,3 +610,28 @@ if ($cek_user_verifikasi)
 				e.preventDefault();
 			});
 		</script>
+
+		<script type="text/javascript">
+            $(document).ready(function() {
+                // Ketika lonceng notifikasi diklik
+                $('.open-notification-sidebar').bind('click', function(e) {
+                    
+                    // 1. Secara visual, langsung hilangkan angka merah & hentikan lonceng bergoyang
+                    var bell_icon = $(this).find('i.fa-bell-o');
+                    var badge_red = $(this).find('.navbar-badge');
+                    
+                    bell_icon.removeClass('bell'); // Hentikan goyangan
+                    badge_red.fadeOut(200);        // Hilangkan angka merah secara halus
+
+                    // 2. Kirim perintah rahasia ke server untuk menandai semua notif jadi 'read = 1'
+                    $.ajax({
+                        type: "POST",
+                        url : "<?php echo site_url('/notification/notification/read_all_notification')?>",
+                        dataType: "json",
+                        success: function(json) {    
+                            console.log('Semua notifikasi telah ditandai sudah dibaca.');
+                        }
+                    });
+                });
+            });
+        </script>

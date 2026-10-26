@@ -181,22 +181,22 @@ $list_status_tgr = array(
 										<div class="tab-content" id="textAreaContent">
 											<div class="tab-pane fade show active" id="kondisi" role="tabpanel" aria-labelledby="kondisi-tab">
 												<textarea type="text" class="form-control textarea" name="kondisi" placeholder="Kondisi">
-													<?=$detail->kondisi?>
+													<?= isset($detail->kondisi) ? $detail->kondisi : $header->kondisi ?>
 												</textarea>
 											</div>
 											<div class="tab-pane fade" id="kriteria" role="tabpanel" aria-labelledby="kriteria-tab">
 												<textarea type="text" class="form-control textarea" name="kriteria" placeholder="Kriteria">
-													<?=$detail->kriteria?>
+													<?= isset($detail->kriteria) ? $detail->kriteria : $header->kriteria ?>
 												</textarea>
 											</div>
 											<div class="tab-pane fade" id="sebab" role="tabpanel" aria-labelledby="sebab-tab">
 												<textarea type="text" class="form-control textarea" name="sebab" placeholder="Sebab">
-													<?=$detail->sebab?>
+													<?= isset($detail->sebab) ? $detail->sebab : $header->sebab ?>
 												</textarea>
 											</div>
 											<div class="tab-pane fade" id="akibat" role="tabpanel" aria-labelledby="akibat-tab">
 												<textarea type="text" class="form-control textarea" name="akibat" placeholder="Akibat">
-													<?=$detail->akibat?>
+													<?= isset($detail->akibat) ? $detail->akibat : $header->akibat ?>
 												</textarea>
 											</div>
 										</div>

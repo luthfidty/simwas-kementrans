@@ -1356,36 +1356,41 @@ class Transaksi extends Cms_Controller {
         Template::set('metode',$metode);
 
         // =========================================================================
-        // BLOK SUBMIT YANG BARU (Hanya Update Data Lama, Tidak Bikin Pengembalian)
-        // =========================================================================
-        if ($this->input->post('submit')) 
-        {
-            $peminjaman_id        = $this->input->post('peminjaman_id');
-            $tanggal_pengembalian = $this->input->post('tanggal_pengembalian');
-            $keterangan           = $this->input->post('keterangan');
+		// BLOK SUBMIT YANG BARU (Hanya Update Data Lama, Tidak Bikin Pengembalian)
+		// =========================================================================
+		if ($this->input->post('submit')) 
+		{
+			$peminjaman_id        = $this->input->post('peminjaman_id');
+			$tanggal_pengembalian = $this->input->post('tanggal_pengembalian');
+			$keterangan           = $this->input->post('keterangan');
 
-            // UPDATE pesanan yang sudah ada: kembalikan ke Proses (1) agar diverifikasi ulang
-            $data_perpanjang = array(
-                'tanggal_pengembalian' => $tanggal_pengembalian,
-                'keterangan'           => $keterangan,
-                'pengajuan_status'     => 1, // 1 = Kembali ke tab Proses
-                'verifikasi'           => 0, // Reset status persetujuan ke 0
-                'verifikasi_by'        => null,
-                'verifikasi_on'        => null,
-                'validasi'             => 0,
-                'validasi_by'          => null,
-                'validasi_on'          => null,
-                'approval'             => 0,
-                'approval_by'          => null,
-                'approval_on'          => null,
-                'perpanjangan'         => 1, // Penanda bahwa ini adalah perpanjangan
-                'modified_by'          => $this->auth->user_id(),
-                'modified_username'    => $this->auth->user_name(),
-                'modified_on'          => date('Y-m-d H:i:s')
-            );
-            
-            $this->db->where("id", $peminjaman_id);
-            $hasil = $this->db->update("z_bmn_peminjaman", $data_perpanjang);
+			// 1. AMBIL TANGGAL LAMA LANGSUNG DARI DATABASE SAAT ITU JUGA!
+			$cek_old = $this->db->get_where('z_bmn_peminjaman', ['id' => $peminjaman_id])->row();
+			$old_date = $cek_old ? $cek_old->tanggal_pengembalian : NULL;
+
+			// UPDATE pesanan yang sudah ada: kembalikan ke Proses (1) agar diverifikasi ulang
+			$data_perpanjang = array(
+				'tanggal_pengembalian' => $tanggal_pengembalian,
+				'keterangan'           => $keterangan,
+				'keterangan_tambahan3' => $old_date, // <--- BRANKAS RAHASIA KINI PASTI TERISI!
+				'pengajuan_status'     => 1, // 1 = Kembali ke tab Proses
+				'verifikasi'           => 0, // Reset status persetujuan ke 0
+				'verifikasi_by'        => null,
+				'verifikasi_on'        => null,
+				'validasi'             => 0,
+				'validasi_by'          => null,
+				'validasi_on'          => null,
+				'approval'             => 0,
+				'approval_by'          => null,
+				'approval_on'          => null,
+				'perpanjangan'         => 1, // Penanda bahwa ini adalah perpanjangan
+				'modified_by'          => $this->auth->user_id(),
+				'modified_username'    => $this->auth->user_name(),
+				'modified_on'          => date('Y-m-d H:i:s')
+			);
+			
+			$this->db->where("id", $peminjaman_id);
+			$hasil = $this->db->update("z_bmn_peminjaman", $data_perpanjang);
             
             if ($hasil) 
             {

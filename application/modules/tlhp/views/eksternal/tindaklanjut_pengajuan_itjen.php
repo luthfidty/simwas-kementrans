@@ -218,7 +218,22 @@ function custom_echo($x, $length)
 											<tr>
 												<th width="20%">Rencana Aksi</th>
 												<td width="1%">:</td>
-												<td><?=$detail->rencana_aksi?></td>
+												<td>
+													<?php
+													$renaksi_list = $this->db->query("SELECT uraian FROM z_audit_eksternal_rencana_aksi WHERE rekomendasi_satker_id = '$detail->rekomendasi_satker_id' AND deleted = 0 ORDER BY id ASC")->result();
+													
+													if ($renaksi_list) {
+														$no_ra = 1;
+														foreach ($renaksi_list as $ra) {
+															// Memunculkan format "1. Uraian rencana aksi..."
+															echo $no_ra . '. ' . $ra->uraian . '<br>';
+															$no_ra++;
+														}
+													} else {
+														echo "-";
+													}
+													?>
+												</td>
 											</tr>
 											<tr>
 												<th width="20%">Nilai Tindak Lanjut</th>

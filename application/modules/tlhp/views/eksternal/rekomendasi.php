@@ -141,7 +141,7 @@ $list_status = array(
 									<tr style="background:#f2f2f2;">
 										<td colspan="2"><i class="fa fa-angle-double-right"></i> Kondisi</td>
 										<td width="10%" align="center">
-											<?php
+											<!-- <?php
 											if ($this->session->userdata('role_id') == 1) {
 												?>
 												<?php
@@ -154,34 +154,30 @@ $list_status = array(
 												<button type="button" class="btn btn-xs btn-info action-kksa" id="KONDISI:<?=$eksternal_id?>:<?=$eksternal_temuan_id?>"><i class="fa fa-pencil"></i> Manage</button>
 												<?php
 											}
-											?>
+											?> -->
 										</td>
 									</tr>
 									<?php
-									if ($kondisi) {
-										$no = 1;
-										foreach ($kondisi as $row) {
-											?>
-											<tr>
-												<td align="center" width="1%"><?=$no++?>.</td>
-												<td colspan="2"><?=$row->deskripsi?></td>
-											</tr>
-											<?php
-										}
-									} else {
+										if (!empty($detail->kondisi)) { 
 										?>
-										<tr>
-											<td colspan="3" align="center">
-												<i class="fa fa-info-circle"></i> Kondisi belum tersedia
-											</td>
-										</tr>
-										<?php
-									}
+											<tr>
+												<td colspan="3"><?=$detail->kondisi?></td>
+											</tr>
+										<?php 
+										} else { 
+										?>
+											<tr>
+												<td colspan="3" align="center">
+													<i class="fa fa-info-circle"></i> Kondisi belum tersedia
+												</td>
+											</tr>
+										<?php 
+										} 
 									?>
 									<tr style="background:#f2f2f2;">
 										<td colspan="2"><i class="fa fa-angle-double-right"></i> Kriteria</td>
 										<td width="10%" align="center">
-											<?php
+											<!-- <?php
 											if ($this->session->userdata('role_id') == 1) {
 												?>
 												<?php
@@ -194,34 +190,30 @@ $list_status = array(
 												<button type="button" class="btn btn-xs btn-info action-kksa" id="KRITERIA:<?=$eksternal_id?>:<?=$eksternal_temuan_id?>"><i class="fa fa-pencil"></i> Manage</button>
 												<?php
 											}
-											?>
+											?> -->
 										</td>
 									</tr>
 									<?php
-									if ($kriteria) {
-										$no = 1;
-										foreach ($kriteria as $row) {
-											?>
-											<tr>
-												<td align="center" width="1%"><?=$no++?>.</td>
-												<td colspan="2"><?=$row->deskripsi?></td>
-											</tr>
-											<?php
-										}
-									} else {
+										if (!empty($detail->kriteria)) {
 										?>
-										<tr>
-											<td colspan="3" align="center">
-												<i class="fa fa-info-circle"></i> Kriteria belum tersedia
-											</td>
-										</tr>
+											<tr>
+												<td colspan="3"><?=$detail->kriteria?></td>
+											</tr>
 										<?php
-									}
+										} else {
+										?>
+											<tr>
+												<td colspan="3" align="center">
+													<i class="fa fa-info-circle"></i> Kriteria belum tersedia
+												</td>
+											</tr>
+										<?php
+										}
 									?>
 									<tr style="background:#f2f2f2;">
 										<td colspan="2"><i class="fa fa-angle-double-right"></i> Sebab</td>
 										<td width="10%" align="center">
-											<?php
+											<!-- <?php
 											if ($this->session->userdata('role_id') == 1) {
 												?>
 												<?php
@@ -234,34 +226,30 @@ $list_status = array(
 												<button type="button" class="btn btn-xs btn-info action-kksa" id="SEBAB:<?=$eksternal_id?>:<?=$eksternal_temuan_id?>"><i class="fa fa-pencil"></i> Manage</button>
 												<?php
 											}
-											?>
+											?> -->
 										</td>
 									</tr>
 									<?php
-									if ($sebab) {
-										$no = 1;
-										foreach ($sebab as $row) {
-											?>
-											<tr>
-												<td align="center" width="1%"><?=$no++?>.</td>
-												<td colspan="2"><?=$row->deskripsi?></td>
-											</tr>
-											<?php
-										}
-									} else {
+										if (!empty($detail->sebab)) {
 										?>
-										<tr>
-											<td colspan="3" align="center">
-												<i class="fa fa-info-circle"></i> Sebab belum tersedia
-											</td>
-										</tr>
+											<tr>
+												<td colspan="3"><?=$detail->sebab?></td>
+											</tr>
 										<?php
-									}
+										} else {
+										?>
+											<tr>
+												<td colspan="3" align="center">
+													<i class="fa fa-info-circle"></i> Sebab belum tersedia
+												</td>
+											</tr>
+										<?php
+										}
 									?>
 									<tr style="background:#f2f2f2;">
 										<td colspan="2"><i class="fa fa-angle-double-right"></i> Akibat</td>
 										<td width="10%" align="center">
-											<?php
+											<!-- <?php
 											if ($this->session->userdata('role_id') == 1) {
 												?>
 												<?php
@@ -274,29 +262,25 @@ $list_status = array(
 												<button type="button" class="btn btn-xs btn-info action-kksa" id="AKIBAT:<?=$eksternal_id?>:<?=$eksternal_temuan_id?>"><i class="fa fa-pencil"></i> Manage</button>
 												<?php
 											}
-											?>
+											?> -->
 										</td>
 									</tr>
 									<?php
-									if ($akibat) {
-										$no = 1;
-										foreach ($akibat as $row) {
-											?>
-											<tr>
-												<td align="center" width="1%"><?=$no++?>.</td>
-												<td colspan="2"><?=$row->deskripsi?></td>
-											</tr>
-											<?php
-										}
-									} else {
+										if (!empty($detail->akibat)) {
 										?>
-										<tr>
-											<td colspan="3" align="center">
-												<i class="fa fa-info-circle"></i> Akibat belum tersedia
-											</td>
-										</tr>
+											<tr>
+												<td colspan="3"><?=$detail->akibat?></td>
+											</tr>
 										<?php
-									}
+										} else {
+										?>
+											<tr>
+												<td colspan="3" align="center">
+													<i class="fa fa-info-circle"></i> Akibat belum tersedia
+												</td>
+											</tr>
+										<?php
+										}
 									?>
 								</table>
 							</div>
@@ -742,45 +726,45 @@ $list_status = array(
 			});
 		});
 
-		$('.action-kksa').on('click', function() {
-			var ex 					= $(this).attr('id').split(':');
-			var kategori            = ex[0];
-			var eksternal_id        = ex[1];
-			var eksternal_temuan_id = ex[2];
-			$.ajax({
-				url: '<?php echo site_url(); ?>tlhp/eksternal/temuan_kksa_manage/'+btoa(kategori)+'/'+btoa(eksternal_id)+'/'+btoa(eksternal_temuan_id),
-				dataType: 'html',
-				beforeSend: function() {
-					$.blockUI({
-						css: {
-							border: 'none',
-							backgroundColor: '#000',
-							'-webkit-border-radius': '10px',
-							'-moz-border-radius': '10px',
-							opacity: .5,
-							color: '#fff'
-						}
-					});
-				},
-				success: function(data) {
-					setTimeout(function() {
-						$.unblockUI();
-						$('#activator').html(data);
-					}, 500);
-				}
-			});
-		});
+		// $('.action-kksa').on('click', function() {
+		// 	var ex 					= $(this).attr('id').split(':');
+		// 	var kategori            = ex[0];
+		// 	var eksternal_id        = ex[1];
+		// 	var eksternal_temuan_id = ex[2];
+		// 	$.ajax({
+		// 		url: '<?php echo site_url(); ?>tlhp/eksternal/temuan_kksa_manage/'+btoa(kategori)+'/'+btoa(eksternal_id)+'/'+btoa(eksternal_temuan_id),
+		// 		dataType: 'html',
+		// 		beforeSend: function() {
+		// 			$.blockUI({
+		// 				css: {
+		// 					border: 'none',
+		// 					backgroundColor: '#000',
+		// 					'-webkit-border-radius': '10px',
+		// 					'-moz-border-radius': '10px',
+		// 					opacity: .5,
+		// 					color: '#fff'
+		// 				}
+		// 			});
+		// 		},
+		// 		success: function(data) {
+		// 			setTimeout(function() {
+		// 				$.unblockUI();
+		// 				$('#activator').html(data);
+		// 			}, 500);
+		// 		}
+		// 	});
+		// });
 
-		$('.delete-kksa').on('click', function() {
-			var ex 					= $(this).attr('id').split(':');
-			var kategori            = ex[0];
-			var eksternal_id        = ex[1];
-			var eksternal_temuan_id = ex[2];
-			var setuju = confirm('Apakah anda yakin akan menghapus '+kategori+' ini?');
-			if (setuju == true) {
-				window.location.replace("<?php echo site_url(); ?>tlhp/eksternal/temuan_kksa_delete/"+btoa(kategori)+"/"+btoa(eksternal_id)+"/"+btoa(eksternal_temuan_id));
-			}
-		});
+		// $('.delete-kksa').on('click', function() {
+		// 	var ex 					= $(this).attr('id').split(':');
+		// 	var kategori            = ex[0];
+		// 	var eksternal_id        = ex[1];
+		// 	var eksternal_temuan_id = ex[2];
+		// 	var setuju = confirm('Apakah anda yakin akan menghapus '+kategori+' ini?');
+		// 	if (setuju == true) {
+		// 		window.location.replace("<?php echo site_url(); ?>tlhp/eksternal/temuan_kksa_delete/"+btoa(kategori)+"/"+btoa(eksternal_id)+"/"+btoa(eksternal_temuan_id));
+		// 	}
+		// });
 
 		$('#back').bind('click', function(e) {
 			e.preventDefault();

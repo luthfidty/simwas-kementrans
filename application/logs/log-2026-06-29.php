@@ -1,0 +1,4 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+
+ERROR - 2026-06-29 10:47:24 --> Query error: Incorrect date value: '' for column `db_simwas_kementrans`.`z_bmn_peminjaman`.`tanggal_pengembalian` at row 1 - Invalid query: UPDATE `z_bmn_peminjaman` SET `nomor` = '66666', `internal_id` = '0', `tanggal_peminjaman` = '2026-06-29', `tanggal_pengambilan` = '2026-06-29', `keterangan` = 'Pelaksanaan tugas pokok dan fungsi', `keterangan_tambahan` = '', `memvalidasi_pegawai_id` = 31, `menyetujui_pegawai_id` = '7', `mengetahui_pegawai_id` = '5', `mengetahui_pegawai_jabatan` = NULL, `status_master` = 1, `pengajuan_status` = 7, `perpanjangan` = 2, `tanggal_pengembalian` = '', `verifikasi` = 1, `verifikasi_by` = 1, `verifikasi_on` = '2026-06-29 10:47:24', `modified_by` = 1, `modified_username` = 'admin', `modified_on` = '2026-06-29 10:47:24'
+WHERE `id` = '45'

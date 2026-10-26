@@ -699,11 +699,11 @@ p {
 																		placeholder="Masukkan Jabatan peminjam">
 																</div>
 
-																<label class="col-sm-12 col-form-label pt-0 fw800 px-0">Unit Kerja (Instansi) :</label>
+																<label class="col-sm-12 col-form-label pt-0 fw800 px-0">Unit Kerja :</label>
 																<div class="col-sm-12 px-0">
 																	<input type="text" id="manual_unit_kerja" name="manual_unit_kerja" class="form-control form-control-sm" 
 																		value="<?= isset($data_peminjaman) ? ($data_peminjaman->manual_unit_kerja ?: '') : '' ?>" 
-																		placeholder="Contoh: Kementerian Transmigrasi">
+																		placeholder="">
 																</div>
                                                             </div>
                                                             <label class="col-sm-12 col-form-label pt-0 fw800 px-0">Referensi Surat Tugas :</label>

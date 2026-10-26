@@ -747,46 +747,97 @@ function custom_echo($x, $length)
 												if ($result_years)
 												{
 													$no = 1;
-													for ($i=0; $i < COUNT($result_years); $i++)
+													for ($i = 0; $i < count($result_years); $i++)
 													{
 														$tahun = $result_years[$i];
 
-														$lhp_rekomendasi_bpk_eselon1_chart = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi, f.kode as eselon1")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->group_by("f.id")->get()->result();
+														$lhp_rekomendasi_bpk = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi")
+															->from("z_audit_eksternal_satker_rekomendasi a")
+															->join("z_audit_eksternal_rekomendasi b", "a.rekomendasi_id = b.id", "LEFT")
+															->join("z_audit_eksternal_temuan c", "a.eksternal_temuan_id = c.id", "LEFT")
+															->join("z_audit_eksternal d", "a.eksternal_id = d.id", "LEFT")
+															->where("a.deleted", 0)
+															->where("b.deleted", 0)
+															->where("c.deleted", 0)
+															->where("d.deleted", 0)
+															->where("d.tahun_audit", $tahun)
+															->group_by("d.tahun_audit")
+															->get()->row();
 
-														$lhp_rekomendasi_bpk = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->group_by("d.tahun_audit")->get()->row();
+														$lhp_rekomendasi_bpk_result = $this->db->select("a.eksternal_id, COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi, d.judul")
+															->from("z_audit_eksternal_satker_rekomendasi a")
+															->join("z_audit_eksternal_rekomendasi b", "a.rekomendasi_id = b.id", "LEFT")
+															->join("z_audit_eksternal_temuan c", "a.eksternal_temuan_id = c.id", "LEFT")
+															->join("z_audit_eksternal d", "a.eksternal_id = d.id", "LEFT")
+															->where("a.deleted", 0)
+															->where("b.deleted", 0)
+															->where("c.deleted", 0)
+															->where("d.deleted", 0)
+															->where("d.tahun_audit", $tahun)
+															->group_by("d.id")
+															->get()->result();
 
-														$lhp_rekomendasi_bpk_result = $this->db->select("a.eksternal_id, COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi, d.judul")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->group_by("d.id")->get()->result();
+														// Set nilai 0 jika tahun tersebut tidak memiliki data
+														$jml_rekomendasi   = !empty($lhp_rekomendasi_bpk->jumlah_rekomendasi) ? $lhp_rekomendasi_bpk->jumlah_rekomendasi : 0;
+														$nilai_rekomendasi = !empty($lhp_rekomendasi_bpk->nilai_rekomendasi) ? $lhp_rekomendasi_bpk->nilai_rekomendasi : 0;
 														?>
 														<div class="col-lg-4 mb-4">
-															<div class="h-100 d-flex flex-column justify-content-center align-items-center"
+															<div class="h-100 d-flex flex-column justify-content-start align-items-center"
 																style="background: #fff;
-																		border: 1px solid #e2e8f0;
-																		border-radius: 12px;
-																		padding: 15px;
-																		min-height: 120px;
-																		box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+																	border: 1px solid #e2e8f0;
+																	border-radius: 12px;
+																	padding: 15px;
+																	min-height: 120px;
+																	box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
 																
-																<div style="border-bottom: 1px dashed #e2e8f0; padding-bottom: 15px; margin-bottom: 15px;">
-																	<div id="chart_eksternal1_<?=$tahun?>" style="height: 220px; width: 100%;"></div>
-																	<h6 class="text-center" style="font-weight: 800;color: #ff6384;margin-top: 10px; font-size: 13px;">
-																		Terdiri dari <?=$lhp_rekomendasi_bpk->jumlah_rekomendasi?> Rekomendasi<br>Rp. <?=rupiah($lhp_rekomendasi_bpk->nilai_rekomendasi)?>
+																<div class="w-100" style="border-bottom: 1px dashed #e2e8f0; padding-bottom: 15px; margin-bottom: 15px;">
+																	<?php if ($jml_rekomendasi > 0) { ?>
+																		<!-- Jika ADA data: tampilkan chart saja -->
+																		<div id="chart_eksternal1_<?=$tahun?>" style="height: 240px; width: 100%;"></div>
+																	<?php } else { ?>
+																		<!-- Jika TIDAK ADA data: tampilkan angka tahun di tengah -->
+																		<div class="d-flex justify-content-center align-items-center" style="height: 240px; width: 100%;">
+																			<span style="color: #ff6384; font-size: 36px; font-family: Arial, sans-serif; font-weight: 700;">
+																				<?=$tahun?>
+																			</span>
+																		</div>
+																	<?php } ?>
+
+																	<h6 class="text-center" style="font-weight: 800; color: #ff6384; margin-top: 10px; font-size: 13px;">
+																		Terdiri dari <?=$jml_rekomendasi?> Rekomendasi<br>Rp. <?=rupiah($nilai_rekomendasi)?>
 																	</h6>
 																</div>
 																
-																<div>
-																	<h5 class="text-center" style="font-weight: 800;color: #215182; font-size: 16px; margin-bottom: 15px;">LHP Tahun <?=$tahun?></h5>
+																<div class="w-100">
+																	<h5 class="text-center" style="font-weight: 800; color: #215182; font-size: 16px; margin-bottom: 15px;">LHP Tahun <?=$tahun?></h5>
 																	<?php
 																	foreach ($lhp_rekomendasi_bpk_result as $row)
 																	{
-																		$lhp_rekomendasi_bpk_eselon1 = $this->db->select("f.kode as eselon1")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.id",$row->eksternal_id)->where("d.tahun_audit",$tahun)->group_by("f.id")->order_by("f.kode")->get()->result();
+																		$lhp_rekomendasi_bpk_eselon1 = $this->db->select("f.kode as eselon1")
+																			->from("z_audit_eksternal_satker_rekomendasi a")
+																			->join("z_audit_eksternal_rekomendasi b", "a.rekomendasi_id = b.id", "LEFT")
+																			->join("z_audit_eksternal_temuan c", "a.eksternal_temuan_id = c.id", "LEFT")
+																			->join("z_audit_eksternal d", "a.eksternal_id = d.id", "LEFT")
+																			->join("z_manajemen_auditee e", "a.satker_id = e.id", "LEFT")
+																			->join("z_manajemen_auditee f", "e.esselon_id = f.id", "LEFT")
+																			->where("a.deleted", 0)
+																			->where("b.deleted", 0)
+																			->where("c.deleted", 0)
+																			->where("d.deleted", 0)
+																			->where("d.id", $row->eksternal_id)
+																			->where("d.tahun_audit", $tahun)
+																			->group_by("f.id")
+																			->order_by("f.kode")
+																			->get()->result();
 																		?>
-																		<ul style="padding-left: 15px;margin-bottom: 0px;">
+																		<ul style="padding-left: 15px; margin-bottom: 8px;">
 																			<li>
-																				<b style="font-weight: 800;color: #215182;">
+																				<b style="font-weight: 800; color: #215182;">
 																					<?=$row->judul?>
 																					<?php
 																					if ($lhp_rekomendasi_bpk_eselon1)
 																					{
+																						$data_eselon[$tahun.'-'.$row->eksternal_id] = [];
 																						foreach ($lhp_rekomendasi_bpk_eselon1 as $row_eselon)
 																						{
 																							$data_eselon[$tahun.'-'.$row->eksternal_id][] = $row_eselon->eselon1;
@@ -799,7 +850,9 @@ function custom_echo($x, $length)
 																					?>
 																				</b>
 																				<br>
-																				<span style="color: #215182;">(<?=$row->jumlah_rekomendasi?> Rekomendasi<?php if(($row->nilai_rekomendasi * 1) > 0) { echo " Rp. ".rupiah($row->nilai_rekomendasi); } ?>)</span>
+																				<span style="color: #215182;">
+																					(<?=$row->jumlah_rekomendasi?> Rekomendasi<?php if (($row->nilai_rekomendasi * 1) > 0) { echo " Rp. ".rupiah($row->nilai_rekomendasi); } ?>)
+																				</span>
 																			</li>
 																		</ul>
 																		<?php
@@ -893,7 +946,7 @@ function custom_echo($x, $length)
 													</div>
 												</div>
 											</div>
-											<div class="col-lg-5">
+											<div class="col-lg-8 mx-auto mt-3">
 												<div id="chart_eksternal2" style="height: 400px; width: 100%;"></div>
 											</div>
 										</div>
@@ -1365,7 +1418,12 @@ $lhp_rekomendasi_bpk_eselon1_chart2 = $this->db->select("COUNT(a.id) as jumlah_r
 				text: "Total Tindak Lanjut LHP <?=$tahun_awal?> - <?=$tahun_akhir?> Kementrans",
 				fontFamily: "arial black",
 				fontColor: "#695A42",
-				fontSize: 12
+				fontSize: 14
+			},
+			axisY: {
+				minimum: 0,
+				gridColor: "#e2e8f0",
+				tickColor: "#e2e8f0"
 			},
 			toolTip: {
 				shared: true,
@@ -1444,11 +1502,23 @@ $lhp_rekomendasi_bpk_eselon1_chart2 = $this->db->select("COUNT(a.id) as jumlah_r
 			}]
 		});
 
-		for(var i = 0; i < chart_eksternal2.options.data[0].dataPoints.length; i++) {
+		var maxTotal = 0;
+		for (var i = 0; i < chart_eksternal2.options.data[0].dataPoints.length; i++) {
+			var totalY = chart_eksternal2.options.data[0].dataPoints[i].y + chart_eksternal2.options.data[1].dataPoints[i].y;
+			if (totalY > maxTotal) {
+				maxTotal = totalY;
+			}
 			chart_eksternal2.options.data[2].dataPoints.push({
 				label: chart_eksternal2.options.data[0].dataPoints[i].label,
-				y: chart_eksternal2.options.data[0].dataPoints[i].y + chart_eksternal2.options.data[1].dataPoints[i].y
+				y: totalY
 			});
+		}
+
+		if (maxTotal <= 10) {
+			chart_eksternal2.options.axisY.interval = 1;
+			chart_eksternal2.options.axisY.maximum = maxTotal + 1;
+		} else {
+			chart_eksternal2.options.axisY.maximum = Math.ceil(maxTotal * 1.15);
 		}
 
 		chart_eksternal2.render();
@@ -1471,66 +1541,89 @@ $lhp_rekomendasi_bpk_eselon1_chart2 = $this->db->select("COUNT(a.id) as jumlah_r
 <?php
 if ($result_years)
 {
-	$no = 1;
-	for ($i=0; $i < COUNT($result_years); $i++)
-	{
-		$tahun = $result_years[$i];
+    $no = 1;
+    for ($i = 0; $i < count($result_years); $i++)
+    {
+        $tahun = $result_years[$i];
 
-		$lhp_rekomendasi_bpk_eselon1_chart = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi, f.kode as eselon1")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->join("z_manajemen_auditee e","a.satker_id = e.id","LEFT")->join("z_manajemen_auditee f","e.esselon_id = f.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->group_by("f.id")->get()->result();
+        $lhp_rekomendasi_bpk_eselon1_chart = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi, f.kode as eselon1")
+            ->from("z_audit_eksternal_satker_rekomendasi a")
+            ->join("z_audit_eksternal_rekomendasi b", "a.rekomendasi_id = b.id", "LEFT")
+            ->join("z_audit_eksternal_temuan c", "a.eksternal_temuan_id = c.id", "LEFT")
+            ->join("z_audit_eksternal d", "a.eksternal_id = d.id", "LEFT")
+            ->join("z_manajemen_auditee e", "a.satker_id = e.id", "LEFT")
+            ->join("z_manajemen_auditee f", "e.esselon_id = f.id", "LEFT")
+            ->where("a.deleted", 0)
+            ->where("b.deleted", 0)
+            ->where("c.deleted", 0)
+            ->where("d.deleted", 0)
+            ->where("d.tahun_audit", $tahun)
+            ->group_by("f.id")
+            ->get()->result();
 
-		$lhp_rekomendasi_bpk = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->group_by("d.tahun_audit")->get()->row();
+        $lhp_rekomendasi_bpk = $this->db->select("COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi")
+            ->from("z_audit_eksternal_satker_rekomendasi a")
+            ->join("z_audit_eksternal_rekomendasi b", "a.rekomendasi_id = b.id", "LEFT")
+            ->join("z_audit_eksternal_temuan c", "a.eksternal_temuan_id = c.id", "LEFT")
+            ->join("z_audit_eksternal d", "a.eksternal_id = d.id", "LEFT")
+            ->where("a.deleted", 0)
+            ->where("b.deleted", 0)
+            ->where("c.deleted", 0)
+            ->where("d.deleted", 0)
+            ->where("d.tahun_audit", $tahun)
+            ->group_by("d.tahun_audit")
+            ->get()->row();
 
-		$lhp_rekomendasi_bpk_result = $this->db->select("a.eksternal_id, COUNT(a.id) as jumlah_rekomendasi, SUM(a.nilai) as nilai_rekomendasi, d.judul")->from("z_audit_eksternal_satker_rekomendasi a")->join("z_audit_eksternal_rekomendasi b","a.rekomendasi_id = b.id","LEFT")->join("z_audit_eksternal_temuan c","a.eksternal_temuan_id = c.id","LEFT")->join("z_audit_eksternal d","a.eksternal_id = d.id","LEFT")->where("a.deleted",0)->where("b.deleted",0)->where("c.deleted",0)->where("d.deleted",0)->where("d.tahun_audit",$tahun)->group_by("d.id")->get()->result();
-		?>
-		<script type="text/javascript">
-			$(document).ready(function () {
-				var chart_eksternal1_<?=$tahun?> = new CanvasJS.Chart("chart_eksternal1_<?=$tahun?>", {
-					animationEnabled: true,
-					title:{
-						text: "<?=$tahun?>",
-						verticalAlign: "center",
-						dockInsidePlotArea: true,
-						fontColor: "#ff6384",
-						fontSize: 36,
-						fontFamily: "arial"
-					},
-					legend:{
-						cursor: "pointer",
-						itemclick: explodePie
-					},
-					data: [{
-						type: "doughnut",
-						showInLegend: true,
-						toolTipContent: "{name}: <strong>{y}%</strong>",
-						indexLabel: "{name} - {y}%",
-						dataPoints: [
-						<?php
-						foreach ($lhp_rekomendasi_bpk_eselon1_chart as $row)
-						{
-							$total_persentase = round(($row->jumlah_rekomendasi / $lhp_rekomendasi_bpk->jumlah_rekomendasi) * 100, 2);
-							?>
-							{ y: <?=$total_persentase?>, name: "<?=$row->eselon1?>", exploded: true },
-							<?php
-						}
-						?>
-						]
-					}]
-				});
-				chart_eksternal1_<?=$tahun?>.render();
+        // Render script chart HANYA jika tahun tersebut memiliki data rekomendasi
+        if (!empty($lhp_rekomendasi_bpk_eselon1_chart) && !empty($lhp_rekomendasi_bpk->jumlah_rekomendasi))
+        {
+            ?>
+            <script type="text/javascript">
+                $(document).ready(function () {
+                    var chart_eksternal1_<?=$tahun?> = new CanvasJS.Chart("chart_eksternal1_<?=$tahun?>", {
+                        animationEnabled: true,
+                        legend: {
+                            cursor: "pointer",
+                            itemclick: explodePie,
+                            fontSize: 11
+                        },
+                        data: [{
+                            type: "doughnut",
+                            radius: "75%",
+                            innerRadius: "55%",
+                            showInLegend: true,
+                            indexLabelFontSize: 11,
+                            toolTipContent: "{name}: <strong>{y}%</strong>",
+                            indexLabel: "{name} - {y}%",
+                            dataPoints: [
+                            <?php
+                            foreach ($lhp_rekomendasi_bpk_eselon1_chart as $row)
+                            {
+                                $total_persentase = round(($row->jumlah_rekomendasi / $lhp_rekomendasi_bpk->jumlah_rekomendasi) * 100, 2);
+                                ?>
+                                { y: <?=$total_persentase?>, name: "<?=$row->eselon1?>", exploded: false },
+                                <?php
+                            }
+                            ?>
+                            ]
+                        }]
+                    });
+                    chart_eksternal1_<?=$tahun?>.render();
 
-				function explodePie (e) {
-					if(typeof (e.dataSeries.dataPoints[e.dataPointIndex].exploded) === "undefined" || !e.dataSeries.dataPoints[e.dataPointIndex].exploded) {
-						e.dataSeries.dataPoints[e.dataPointIndex].exploded = true;
-					} else {
-						e.dataSeries.dataPoints[e.dataPointIndex].exploded = false;
-					}
-					e.chart_eksternal1_<?=$tahun?>.render();
-				}
-			});
-		</script>
-		<?php
-		$no++;
-	}
+                    function explodePie (e) {
+                        if (typeof (e.dataSeries.dataPoints[e.dataPointIndex].exploded) === "undefined" || !e.dataSeries.dataPoints[e.dataPointIndex].exploded) {
+                            e.dataSeries.dataPoints[e.dataPointIndex].exploded = true;
+                        } else {
+                            e.dataSeries.dataPoints[e.dataPointIndex].exploded = false;
+                        }
+                        e.chart.render();
+                    }
+                });
+            </script>
+            <?php
+        }
+        $no++;
+    }
 }
 ?>
 <div class="modal fade" id="modal-filter">

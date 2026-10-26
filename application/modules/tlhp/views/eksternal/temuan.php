@@ -164,6 +164,7 @@ $list_status = array(
 									<td align="center" width="1%">ID</td>
 									<td>No Temuan LHP</td>
 									<td align="center" class="tvalign" colspan="3">Kode</td>
+									<td>Kategori</td>
 									<td>Judul Temuan</td>
 									<td>Nilai Temuan</td>
 									<td>Satuan Kerja Eselon I</td>
@@ -280,6 +281,9 @@ $list_status = array(
 										<td align="center" width="1%" title="<?=$row->kelompok_jenis_nama?>">
 											<?php if ($row->kode_kelompok_sub_jenis != 0) { echo $row->kode_kelompok_sub_jenis; } else { echo "-"; } ?>
 										</td>
+										<td align="center">
+											<?= !empty($row->tipe) ? $row->tipe : '-' ?>
+										</td>
 										<td width="50%">
 											<?=$row->judul?>
 											<?php
@@ -345,6 +349,7 @@ $list_status = array(
 									<td colspan="3">&nbsp;</td>
 									<td align="center"><?=rupiah($t_jumlah_rekomendasi)?></td>
 									<td align="right"><?=rupiah($t_nilai_rekomendasi)?></td>
+									<td>&nbsp;</td>
 								</tr>
 							</tfoot>
 						</table>

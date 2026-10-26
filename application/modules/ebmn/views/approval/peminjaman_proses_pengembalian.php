@@ -152,16 +152,20 @@
 														</td>
 													</tr>
 													<tr>
-														<td colspan="3" align="center">
-															<?=$result[0]->nama_memvalidasi?>
-														</td>
-														<td colspan="3" align="center">
-															<?=$result[0]->nama_menyetujui?>
-														</td>
-														<td colspan="3" align="center">
-															<?=$result[0]->pegawai_nama?>,
-														</td>
-													</tr>
+                                                        <td colspan="3" align="center">
+                                                            <?=$result[0]->nama_memvalidasi?>
+                                                        </td>
+                                                        <td colspan="3" align="center">
+                                                            <?php 
+                                                            // Tembak statis ke ID 7 (Dimas Hardiansyah) di tabel z_manajemen_auditor
+                                                            $pejabat = $this->db->get_where('z_manajemen_auditor', ['id' => 7])->row();
+                                                            echo $pejabat ? $pejabat->nama : '-';
+                                                            ?>
+                                                        </td>
+                                                        <td colspan="3" align="center">
+                                                            <?=$result[0]->pegawai_nama?>,
+                                                        </td>
+                                                    </tr>
 												</table>
 											</div>
 											<div class="col-sm-5">

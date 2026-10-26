@@ -184,6 +184,35 @@ class Manajemen extends Cms_Controller {
 		die(json_encode($result));
 	}
 
+	public function ajukan_ulang_pengembalian() 
+    {
+        $this->auth->restrict('Ebmn.Manajemen.Pesanan');
+        $kode = base64_decode($this->uri->segment(4));
+
+        // --- BAGIAN YANG DIUBAH ---
+        // Kita ubah nilainya menjadi deleted = 1 agar riwayat penolakan lama ini dihapus (Soft Delete)[cite: 1]
+        // Sehingga barang akan kembali masuk ke halaman "Form Pengembalian"
+        $data['deleted']  = 1; 
+        // --------------------------
+        
+        $data['modified_by']       = $this->auth->user_id();
+        $data['modified_username'] = $this->auth->user_name();
+        $data['modified_on']       = date('Y-m-d H:i:s', time());
+        
+        $this->db->where("kode", $kode);
+        $this->db->where("deleted", 0);
+        $hasil = $this->db->update("z_bmn_pengembalian", $data);
+        
+        if ($hasil) {
+            $result['status']    = 'success';
+            $result['msg']       = 'Riwayat ditolak berhasil direset! Silakan ajukan ulang melalui menu Form Pengembalian.';
+        } else {
+            $result['status']    = 'error';
+            $result['msg']       = 'Gagal mereset pengajuan. Silakan coba lagi.';
+        }
+
+        die(json_encode($result));
+    }
 	public function upload_scan_surat()
     {
         $this->auth->restrict('Ebmn.Manajemen.Pesanan');
@@ -284,4 +313,142 @@ class Manajemen extends Cms_Controller {
         Template::set('toolbar_title', 'Arsip Dokumen PDF');
         Template::render('wide_simwas'); 
     }
+
+	public function upload_scan_peminjaman_selesai()
+    {
+        $this->auth->restrict('Ebmn.Manajemen.Pesanan');
+        $peminjaman_id = $this->input->post('peminjaman_id');
+
+        $config['upload_path']   = FCPATH . 'uploads/lampiran/ebmn/scan/'; 
+        $config['allowed_types'] = 'pdf';
+        $config['max_size']      = 5120; // 5MB
+        $config['encrypt_name']  = TRUE; 
+
+        $this->load->library('upload', $config);
+        // Reset inisialisasi upload
+        $this->upload->initialize($config);
+
+        if (!is_dir($config['upload_path'])) {
+            mkdir($config['upload_path'], 0777, TRUE);
+        }
+
+        if (!$this->upload->do_upload('file_scan')) 
+        {
+            $error = $this->upload->display_errors('','');
+            Template::set_message('Gagal mengupload dokumen peminjaman: ' . $error, 'error');
+        } 
+        else 
+        {
+            $uploadData = $this->upload->data();
+            $fileName   = $uploadData['file_name'];
+
+            // Simpan nama file ke kolom file_scan_surat di tabel z_bmn_peminjaman
+            $this->db->where('id', $peminjaman_id);
+            $this->db->update('z_bmn_peminjaman', array('file_scan_surat' => $fileName));
+
+            Template::set_message('Dokumen TTD Basah Peminjaman berhasil diupload!', 'success');
+        }
+
+        // Arahkan kembali ke tab Selesai
+        Template::redirect('/ebmn/manajemen/pesanan/?tabs=selesai');
+    }
+
+	// FUNGSI JALAN TOL VERIFIKASI CEPAT
+    public function proses_verifikasi_cepat_tol()
+    {
+        // Cek apakah ada ID yang dikirim dari form modal
+        if ($this->input->post('id')) 
+        {
+            $id                     = $this->input->post('id');
+            $peminjaman_id          = $this->input->post('peminjaman_id');
+            $aset_id                = $this->input->post('aset_id');
+            $aset_kategori          = $this->input->post('aset_kategori');
+            
+            // 1. TANGKAP KETIGA INPUT PEGAWAI DARI MODAL
+            $menerima_pegawai_id    = $this->input->post('menerima_pegawai_id');
+            $memvalidasi_pegawai_id = $this->input->post('memvalidasi_pegawai_id');
+            $menyetujui_pegawai_id  = $this->input->post('menyetujui_pegawai_id');
+            
+            // 2. Data yang akan diupdate ke tabel z_bmn_pengembalian
+            $data = array(
+                'menerima_pegawai_id'    => $menerima_pegawai_id, 
+                'memvalidasi_pegawai_id' => $memvalidasi_pegawai_id, // Diperbarui: Menangkap Pejabat Validasi
+                'menyetujui_pegawai_id'  => $menyetujui_pegawai_id,  // Diperbarui: Menangkap Pejabat Approval
+                
+                'pengajuan_status'       => 7, // 🚨 INI YANG BIKIN PINDAH KE TAB SELESAI (Status 7)
+                
+                // Auto-Set Verifikasi
+                'verifikasi'             => 1, 
+                'verifikasi_by'          => $this->auth->user_id(), 
+                'verifikasi_on'          => date('Y-m-d H:i:s', time()), 
+                
+                // Diperbarui: Auto-Set Validasi (Agar datanya lengkap di DB seperti status Selesai normal)
+                'validasi'               => 1, 
+                'validasi_by'            => $this->auth->user_id(), 
+                'validasi_on'            => date('Y-m-d H:i:s', time()), 
+                
+                // Diperbarui: Auto-Set Approval
+                'approval'               => 1, 
+                'approval_by'            => $this->auth->user_id(), 
+                'approval_on'            => date('Y-m-d H:i:s', time()), 
+                
+                'modified_by'            => $this->auth->user_id(), 
+                'modified_username'      => $this->auth->user_name(), 
+                'modified_on'            => date('Y-m-d H:i:s', time()), 
+            );
+            
+            $this->db->where("id", $id);
+            $hasil = $this->db->update("z_bmn_pengembalian", $data);
+            
+            if ($hasil) {
+                // 1. Ubah status peminjaman jadi selesai
+                $this->db->where("id", $peminjaman_id);
+                $this->db->update("z_bmn_peminjaman", ['status_master' => 2]);
+
+                // 2. Buka gembok aset fisik agar tersedia lagi di gudang (status 0)
+                $tabel_aset = '';
+                if ($aset_kategori == 1) $tabel_aset = 'z_bmn_aset_tik';
+                else if ($aset_kategori == 2) $tabel_aset = 'z_bmn_aset_non_tik';
+                else if ($aset_kategori == 3) $tabel_aset = 'z_bmn_aset_alat_angkutan';
+
+                if ($tabel_aset != '') {
+                    $this->db->where('id', $aset_id);
+                    $this->db->update($tabel_aset, ['status' => 0]); 
+                }
+
+                Template::set_message('Barang berhasil diterima! Data dipindahkan ke tab Selesai.', 'success');
+            } else {
+                Template::set_message('Gagal memperbarui data pengembalian.', 'error');
+            }
+            // Redirect kembali ke tab pengembalian
+            redirect('ebmn/manajemen/pesanan/?tabs=pengembalian');
+        } else {
+            // Jika form kosong (error JS)
+            Template::set_message('Akses ditolak atau Data ID tidak terbaca.', 'error');
+            redirect('ebmn/manajemen/pesanan/?tabs=pengembalian');
+        }
+    }
+	
+	// FUNGSI UPDATE DATA SURAT DI TAB SELESAI (PINDAH KE MANAJEMEN)
+	public function update_surat_pengembalian()
+	{
+		if ($this->input->post('id')) 
+		{
+			$id = $this->input->post('id');
+			$data = array(
+				'nomor'                      => $this->input->post('nomor'),
+				'mengetahui_pegawai_id'      => $this->input->post('mengetahui_pegawai_id'),
+				'mengetahui_pegawai_jabatan' => $this->input->post('mengetahui_pegawai_jabatan'),
+				'modified_by'                => $this->auth->user_id(), 
+				'modified_username'          => $this->auth->user_name(), 
+				'modified_on'                => date('Y-m-d H:i:s', time()),
+			);
+			
+			$this->db->where("id", $id);
+			$this->db->update("z_bmn_pengembalian", $data);
+			
+			Template::set_message('Data Surat Pengembalian berhasil diperbarui.', 'success');
+			redirect('ebmn/manajemen/pesanan/?tabs=selesai'); 
+		}
+	}
 }

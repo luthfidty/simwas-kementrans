@@ -1034,13 +1034,13 @@ if ($detail->status_rekomendasi_satker_bpk == 0 || $detail->status_rekomendasi_s
 																							<a class="dropdown-item action-reviu-apip-<?= $row->id ?>" title="Verifikasi Data TL" style="font-size: 14px;border-bottom: 1px dashed #c1c1c1;"><i class="fa fa-recycle" style="color: green;"></i> &nbsp;&nbsp;Verifikasi Data TL</a>
 																							<?php
 																						} else if ($row->status == 7) {
-																							if ($this->auth->user_id() == 157 || $this->auth->user_id() == 131 || $this->auth->user_id() == 582 || $this->session->userdata('role_id') == 4 || $this->session->userdata('role_id') == 8 || $this->session->userdata('role_id') == 22 || $this->session->userdata('role_id') == 25) {
+																							if ($this->auth->user_id() == 157 || $this->auth->user_id() == 131 || $this->auth->user_id() == 582 || $this->session->userdata('role_id') == 4 || $this->session->userdata('role_id') == 8 || $this->session->userdata('role_id') == 22 || $this->session->userdata('role_id') == 25 || $this->session->userdata('role_id') == 1) {
 																								?>
 																								<a class="dropdown-item action-tetapkan-status-apip-<?= $row->id ?>" title="Tetapkan Status APIP" style="font-size: 14px;border-bottom: 1px dashed #c1c1c1;"><i class="fa fa-check-circle" style="color: green;"></i> &nbsp;&nbsp;Tetapkan Status APIP</a>
 																								<?php
 																							}
 																						} else if ($row->status == 8) {
-																							if ($this->auth->user_id() == 157 || $this->auth->user_id() == 131 || $this->auth->user_id() == 582 || $this->session->userdata('role_id') == 4 || $this->session->userdata('role_id') == 8 || $this->session->userdata('role_id') == 22 || $this->session->userdata('role_id') == 25) {
+																							if ($this->auth->user_id() == 157 || $this->auth->user_id() == 131 || $this->auth->user_id() == 582 || $this->session->userdata('role_id') == 4 || $this->session->userdata('role_id') == 8 || $this->session->userdata('role_id') == 22 || $this->session->userdata('role_id') == 25 || $this->session->userdata('role_id') == 1) {
 																								?>
 																								<a class="dropdown-item action-reviu-apip-<?= $row->id ?>" title="Ajukan Validasi BPK" style="font-size: 14px;border-bottom: 1px dashed #c1c1c1;"><i class="fa fa-tasks" style="color: green;"></i> &nbsp;&nbsp;Ajukan Validasi BPK</a>
 																								<?php
@@ -1184,7 +1184,7 @@ if ($detail->status_rekomendasi_satker_bpk == 0 || $detail->status_rekomendasi_s
 																			<span style="border-radius: 20px;font-size: 9pt;min-width: 50px;" class="px-2 py-1 badge badge-<?=$row->class_label?>"><?=$row->status_label?></span>
 																			<br>
 																			<br>
-																			<?php
+																			<!-- <?php
 																			if ($row->status == 7 || $row->status == 8 || $row->status == 9 || $row->status == 10 || $row->status == 11 || $row->status == 12) {
 																				?>
 																				<div class="p-3 mb-3 rounded" style="border: 1px dashed #b1b1b1;">
@@ -1212,7 +1212,7 @@ if ($detail->status_rekomendasi_satker_bpk == 0 || $detail->status_rekomendasi_s
 																				</div>
 																				<?php
 																			}
-																			?>
+																			?> -->
 																			<?php
 																			if (trim($row->catatan_itjen) == '' || trim($row->catatan_itjen) == '0') {
 																			} else {
