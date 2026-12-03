@@ -134,23 +134,38 @@
         margin-bottom: 10px;
         -webkit-transform: scaleX(-1) !important;
     }
-    .main-sidebar {
-        display: none;
-    }
-    .main-footer {
-        display: none;
-    }
-    .content-wrapper {
-        margin-left: 0rem!important;
-        background: white;
-    }
-    .main-header {
-        background: white !important;
-        border-bottom: 1px solid white;
-    }
-    .sidebar-mini.sidebar-collapse .content-wrapper, .sidebar-mini.sidebar-collapse .main-footer, .sidebar-mini.sidebar-collapse .main-header {
-        margin-left: 0rem!important;
-    }
+    /* Sembunyikan paksa Sidebar & Tombol Hamburger khusus di halaman Dashboard */
+	.main-sidebar,
+	aside.main-sidebar,
+	.nav-link[data-widget="pushmenu"],
+	[data-widget="pushmenu"] {
+		display: none !important;
+		width: 0 !important;
+	}
+
+	.main-footer {
+		display: none !important;
+	}
+
+	/* Buat Header dan Konten Dashboard melebar penuh (Full Width) ke kiri */
+	body .wrapper .content-wrapper,
+	body .wrapper .main-header,
+	body .wrapper .main-footer,
+	body.sidebar-mini .wrapper .content-wrapper,
+	body.sidebar-mini .wrapper .main-header,
+	body.sidebar-mini .wrapper .main-footer,
+	.content-wrapper,
+	.main-header {
+		margin-left: 0 !important;
+		left: 0 !important;
+		width: 100% !important;
+		background: white;
+	}
+
+	.main-header {
+		background: white !important;
+		border-bottom: 1px solid white;
+	}
     .card {
         box-shadow:0 0.125rem 0.625rem 0 rgba(76,78,100,.22);
     }
@@ -606,6 +621,228 @@
 		text-overflow: ellipsis;
 		white-space: normal; /* Pastikan teks bisa membungkus */
 	}
+
+	/* ========================================================= */
+/* CONTAINER RINGKASAN MONEVA & TLRHP (SERAGAM PROFIL)       */
+/* ========================================================= */
+.home-dash-card .card-header {
+    background: #ffffff;
+    border-bottom: 1px solid #eef0f3;
+    padding: 12px 18px;
+}
+.home-dash-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #102a4a;
+    margin: 0;
+}
+.home-dash-sub {
+    font-size: 12px;
+    color: #6c757d;
+    margin-top: 2px;
+}
+.home-link-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #323d90 !important;
+    background: #eef2ff;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.home-link-more:hover {
+    background: #323d90;
+    color: #ffffff !important;
+}
+
+/* Filter MONEVA */
+.moneva-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.moneva-filter-group select {
+    height: 31px;
+    padding: 2px 24px 2px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1f2d3d;
+    border: 1px solid #d8dee6;
+    border-radius: 6px;
+    background-color: #ffffff;
+    width: auto;
+}
+
+/* 4 Kartu KPI MONEVA */
+.moneva-kpi-box {
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+    height: 100%;
+    border: 1px solid #e2e8f0;
+    border-top-width: 3px;
+}
+.moneva-kpi-box.is-pagu      { background: #f5f8ff; border-top-color: #2563eb; }
+.moneva-kpi-box.is-rencana   { background: #f8feee; border-top-color: #84cc16; }
+.moneva-kpi-box.is-realisasi { background: #effdf6; border-top-color: #10b981; }
+.moneva-kpi-box.is-deviasi   { background: #fff5f5; border-top-color: #ef4444; }
+
+.moneva-kpi-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.moneva-kpi-box.is-pagu .moneva-kpi-label      { color: #1d4ed8; }
+.moneva-kpi-box.is-rencana .moneva-kpi-label   { color: #4d7c0f; }
+.moneva-kpi-box.is-realisasi .moneva-kpi-label { color: #047857; }
+.moneva-kpi-box.is-deviasi .moneva-kpi-label   { color: #dc2626; }
+
+.moneva-kpi-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+}
+.moneva-kpi-box.is-deviasi .moneva-kpi-val { color: #dc2626; }
+
+.moneva-kpi-pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.moneva-kpi-box.is-rencana .moneva-kpi-pill   { background: #ecfccb; color: #3f6212; border: 1px solid #bef264; }
+.moneva-kpi-box.is-realisasi .moneva-kpi-pill { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+
+/* Blok Komparasi Eselon I */
+.moneva-compare-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 14px;
+}
+.moneva-compare-head {
+    background: #102a4a;
+    color: #ffffff;
+    padding: 9px 15px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+.moneva-uke-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: #102a4a;
+    text-align: center;
+    margin-bottom: 4px;
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.moneva-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    padding: 8px 12px 12px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+}
+.moneva-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+}
+
+/* Tab Switcher TLRHP */
+.tlrhp-tab-group {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 7px;
+    gap: 2px;
+}
+.tlrhp-tab-btn {
+    border: none;
+    background: transparent;
+    padding: 4px 11px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.tlrhp-tab-btn.active {
+    background: #ffffff;
+    color: #102a4a;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Panel TLRHP (Menyesuaikan Screenshot Sekretariat) */
+.tlrhp-sub-panel {
+    background: #ffffff;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    padding: 16px;
+    height: 100%;
+}
+.tlrhp-pct-number {
+    font-size: 38px;
+    font-weight: 800;
+    color: #102a4a;
+    line-height: 1.1;
+    margin: 6px 0;
+}
+.tlrhp-stat-card {
+    background: #ffffff;
+    border: 1px solid #e5e9f0;
+    border-left-width: 3px;
+    border-radius: 10px;
+    padding: 12px 14px;
+    height: 100%;
+}
+.tlrhp-stat-card.is-sesuai       { border-left-color: #16a34a; }
+.tlrhp-stat-card.is-belum-sesuai { border-left-color: #f59e0b; }
+.tlrhp-stat-card.is-belum-tl     { border-left-color: #ef4444; }
+.tlrhp-stat-card.is-tptd         { border-left-color: #475569; }
+.tlrhp-stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+}
+.tlrhp-stat-rp {
+    font-size: 11.5px;
+    color: #475569;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
+    font-weight: 600;
+}
+.tlrhp-total-box { background: #f4f7fb; border: 1px solid #dce5f2; border-radius: 10px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+@media (min-width: 768px) {
+    .home-profile-sticky {
+        position: sticky;
+        top: 78px;
+    }
+}
 </style>
 <?php
 if ($users->foto == '0' || $users->foto == '') {
@@ -615,51 +852,110 @@ if ($users->foto == '0' || $users->foto == '') {
 }
 ?>
 
-<div id="floatmenu" class="label label-inverse dnone">
+<!-- <div id="floatmenu" class="label label-inverse dnone">
 	<button type="button" class="btn btn-block btn-default mb-1 mt-0" id="section-calendar" title="Kalender Kegiatan" ><i class="fa fa-calendar"></i></button>
 	<button type="button" class="btn btn-block btn-default mb-1 mt-0" id="section-reminder" title="Reminder"><i class="far fa-bell"></i></button>
 	<button type="button" class="btn btn-block btn-default mb-1 mt-0" id="section-wallet" title="Wallet Perjadin"><i class="fas fa-wallet"></i></button>
 	<button type="button" class="btn btn-block btn-default mb-1 mt-0" id="section-announcement" title="Pengumuman"><i class="fa fa-bullhorn"></i></button>
 	<button type="button" class="btn btn-block btn-default mb-0 mt-0" id="section-log-change" title="Log Perubahan"><i class="fas fa-wrench"></i></button>
-</div>
+</div> -->
 <section class="content">
 	<div class="container-fluid">
 		<div class="row">
-            <div class="col-sm-3">
+            <div class="col-md-3 d-flex flex-column">
                 <!-- <div class="rounded-xl d-flex pr-3 text-white mb-3" style="background:#666cff">
                     <img class="char-image" src="<?php echo base_url(); ?>uploads/image/character1.png">
                     <h6 class="align-self-center text-center mb-0"><b class="ffRoboto fw400">Hallo <b class="ffSystemUi"><?=$users->nama?></b>, selamat datang di aplikasi SIMWAS. Yuk pantau aktivitasmu disini.</b></h6>
                 </div> -->
 
-                <div class="card rounded-xl shadow-none border bt-primary2">
-					<div class="card-body p-3">
-						<div class="row">
-							<div class="col-sm-12">
-                                <div class="d-flex">
-                                    <img class="profile-user-img" src="<?=$foto_user?>" alt="User profile picture">
-                                    <div>
-                                        <h5 class="text-right ffSystemUi fw600"><?=$users->nama?></h5>
-                                        <ul class="list-group list-group-unbordered ffRoboto fs14 mb-0">
-                                            <li class="list-group-item py-1 border-0">
-                                                <a class="float-right"><?=$users->satuan_kerja?></a>
-                                            </li>
-                                            <li class="list-group-item py-1 border-0">
-                                                <a class="float-right"><?=$users->tim_kerja?></a>
-                                            </li>
-                                            <li class="list-group-item py-1 border-0">
-                                               <a class="float-right"><?=$users->pangkat?> - <?=$users->golongan?></a>
-                                            </li>
-                                            <li class="list-group-item py-1 border-0">
-                                                <a class="float-right"><span class="badge badge-primary bg-primary2 fs14" style="max-width:200px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"><?=$users->jabatan?></span></a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
+                <div class="card rounded-xl shadow-none border bt-primary2 mb-3 home-profile-sticky" style="min-height: 560px;">
+					<div class="card-body p-4 d-flex flex-column">
+						
+						<!-- Bagian Atas: Foto Profil, Nama & Badge Jabatan -->
+						<div class="text-center pb-3 border-bottom">
+							<div class="mb-3">
+								<img class="img-circle elevation-1"
+									src="<?= $foto_user ?>"
+									alt="User profile picture"
+									style="width: 110px; height: 110px; object-fit: cover; border: 3px solid #e9ecef; padding: 3px; background: #fff;">
 							</div>
-							<div class="col-sm-12">
-								
+							<h5 class="ffSystemUi fw600 mb-1" style="font-size: 18px; color: #1f2d3d;">
+								<?= !empty($users->nama) ? $users->nama : '-' ?>
+							</h5>
+							<?php if (!empty($users->nip)): ?>
+								<div class="text-muted ffRoboto mb-2" style="font-size: 13px; letter-spacing: 0.5px;">
+									NIP. <?= $users->nip ?>
+								</div>
+							<?php endif; ?>
+							<div class="mt-2">
+								<span class="badge badge-primary bg-primary2 px-3 py-2 ffSystemUi"
+									style="font-size: 12.5px; font-weight: 500; white-space: normal; line-height: 1.4; border-radius: 20px;">
+									<?= !empty($users->jabatan) ? $users->jabatan : '-' ?>
+								</span>
 							</div>
 						</div>
+
+						<!-- Bagian Tengah: Daftar Detail Kepegawaian Vertikal -->
+						<div class="py-3 flex-grow-1">
+							<ul class="list-group list-group-unbordered ffRoboto fs14 mb-0">
+								<li class="list-group-item px-0 py-2 border-0 border-bottom" style="border-bottom: 1px dashed #e9ecef !important;">
+									<small class="text-muted d-block mb-1">
+										<i class="fas fa-building mr-1 text-primary"></i> Satuan Kerja
+									</small>
+									<span class="fw600 text-dark" style="font-size: 13.5px;">
+										<?= !empty($users->satuan_kerja) ? $users->satuan_kerja : '-' ?>
+									</span>
+								</li>
+
+								<li class="list-group-item px-0 py-2 border-0 border-bottom" style="border-bottom: 1px dashed #e9ecef !important;">
+									<small class="text-muted d-block mb-1">
+										<i class="fas fa-users mr-1 text-primary"></i> Tim Kerja
+									</small>
+									<span class="fw600 text-dark" style="font-size: 13.5px;">
+										<?= !empty($users->tim_kerja) ? $users->tim_kerja : '-' ?>
+									</span>
+								</li>
+
+								<li class="list-group-item px-0 py-2 border-0 border-bottom" style="border-bottom: 1px dashed #e9ecef !important;">
+									<small class="text-muted d-block mb-1">
+										<i class="fas fa-award mr-1 text-primary"></i> Pangkat / Golongan
+									</small>
+									<span class="fw600 text-dark" style="font-size: 13.5px;">
+										<?= !empty($users->pangkat) ? $users->pangkat : '-' ?>
+										<?= !empty($users->golongan) ? ' - ' . $users->golongan : '' ?>
+									</span>
+								</li>
+
+								<?php if (!empty($users->email)): ?>
+								<li class="list-group-item px-0 py-2 border-0 border-bottom" style="border-bottom: 1px dashed #e9ecef !important;">
+									<small class="text-muted d-block mb-1">
+										<i class="fas fa-envelope mr-1 text-primary"></i> Email
+									</small>
+									<span class="fw600 text-dark" style="font-size: 13px; word-break: break-all;">
+										<?= $users->email ?>
+									</span>
+								</li>
+								<?php endif; ?>
+
+								<li class="list-group-item px-0 py-2 border-0">
+									<small class="text-muted d-block mb-1">
+										<i class="fas fa-check-circle mr-1 text-success"></i> Status Akun
+									</small>
+									<span class="badge badge-success px-2 py-1" style="font-size: 12px;">Aktif</span>
+								</li>
+							</ul>
+						</div>
+
+						<!-- Bagian Bawah: Tombol Aksi Cepat -->
+						<div class="mt-auto pt-3 border-top">
+							<a href="<?= site_url('profil') ?>" class="btn btn-primary bg-primary2 btn-sm btn-block rounded-pill py-2 ffSystemUi fw600 mb-2">
+								<i class="fas fa-user-edit mr-1"></i> Kelola Profil Saya
+							</a>
+							<div class="text-center text-muted mt-2" style="font-size: 12px;">
+								<i class="far fa-calendar-alt mr-1"></i> <?= date('d F Y') ?>
+							</div>
+						</div>
+
 					</div>
 				</div>
 
@@ -687,20 +983,20 @@ if ($users->foto == '0' || $users->foto == '') {
 					</div>
 				</div> -->
 
-				<div class="card rounded-xl shadow-none border ffRoboto">
+				<!-- <div class="card rounded-xl shadow-none border ffRoboto">
                     <div class="card-header">
                         <h5 class="fs16 mb-0 mt-1 ffSystemUi fw600 card-title"><i class="fa fa-clock-o mr-2"></i>Informasi Jam Pelajaran</h5>
 						<div class="card-tools">
 							<?=form_dropdown('tahun',$list_tahun,set_value('tahun',isset($tahun) ? $tahun : date('Y')),'', "id='tahun-diklat' class='form-control form-control-sm'")?>
-							<!-- <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i></button> -->
+							<button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i></button> 
 						</div>
                     </div>
 					<div class="card-body">
                         <div id="content-diklat"></div>
 					</div>
-				</div>
+				</div> -->
 
-                <div class="card rounded-xl shadow-none border bt-reminder ffRoboto">
+                <!-- <div class="card rounded-xl shadow-none border bt-reminder ffRoboto">
                     <div class="card-header">
                         <h5 class="fs16 mb-0 ffSystemUi d-flex text-danger card-title fw600"><span class="mr-2 box-alert alert-danger"></span>Reminder</h5>
 						<div class="card-tools">
@@ -710,9 +1006,9 @@ if ($users->foto == '0' || $users->foto == '') {
 					<div class="card-body p-3" style="max-height: 500px;overflow: auto;">
                         <div id="content-reminder"></div>
                     </div>
-                </div>
+                </div> -->
 
-				<div class="card rounded-xl shadow-none border ffRoboto">
+				<!-- <div class="card rounded-xl shadow-none border ffRoboto">
                     <div class="card-header">
                         <h5 class="fs16 mb-0 ffSystemUi card-title fw600"><i class="fa fa-dropbox mr-2"></i>Aset Yang Dipinjam</h5>
 						<div class="card-tools">
@@ -722,12 +1018,13 @@ if ($users->foto == '0' || $users->foto == '') {
 					<div class="card-body p-0">
                         <div id="content-bmn"></div>
 					</div>
-				</div>
+				</div> -->
 
 			</div>
-		    <div class="col-sm-6">
+			<?php if (false): ?>
+		    <!-- <div class="col-sm-6">
 				<div id="section-center">
-					<div class="card rounded-xl shadow-none border ffRoboto">
+					 <div class="card rounded-xl shadow-none border ffRoboto">
 						<div class="card-header">
 							<h5 class="fs16 mb-0 ffSystemUi fw600 card-title"><i class="fa fa-th-large mr-2"></i>Shortcut Menu</h5>
 							<div class="card-tools">
@@ -737,11 +1034,11 @@ if ($users->foto == '0' || $users->foto == '') {
 						<div class="card-body px-3 pt-3 pb-0">
                         	<div id="content-shortcut"></div>
 						</div>
-					</div>
+					</div> -->
 
-					<div class="card rounded-xl shadow-none border ffRoboto">
+					<!-- <div class="card rounded-xl shadow-none border ffRoboto">
 						<div class="card-header">
-							<h5 class="fs16 mb-0 ffSystemUi fw600 card-title"><i class="fa fa-calendar-alt mr-2"></i>Calendar Aktivitas</h5>
+							<h5 class="fs16 mb-0 ffSystemUi fw600 card-title"><i class="fa fa-calendar-alt mr-2"></i>Kalender Aktivitas</h5>
 							<div class="card-tools">
 								<button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i></button>
 							</div>
@@ -749,13 +1046,13 @@ if ($users->foto == '0' || $users->foto == '') {
 						<div class="card-body p-3">
 							<div class="row">
 								<div class="col-lg-3">
-									<!-- <h5 class="fs14"><i class="fa fa-calendar-o mr-2"></i>Periode</h5> -->
-									<!-- <hr class="hr-dash mt-0"> -->
+									 <h5 class="fs14"><i class="fa fa-calendar-o mr-2"></i>Periode</h5> 
+									 <hr class="hr-dash mt-0">
 									<?=form_dropdown('bulan',$list_bulan,set_value('bulan',isset($bulan) ? $bulan : date('m')),'', "id='bulan-calendar' class='form-control form-control-sm mb-2'")?>
 									<?=form_dropdown('tahun',$list_tahun,set_value('tahun',isset($tahun) ? $tahun : date('Y')),'', "id='tahun-calendar' class='form-control form-control-sm'")?>
 									<input type="hidden" value="3" id="kategori-calendar" />
 									<br>
-									<h5 class="fs14"><i class="fa fa-angle-double-right mr-2"></i>Tipe Pengawasan</h5>
+									 <h5 class="fs14"><i class="fa fa-angle-double-right mr-2"></i>Tipe Pengawasan</h5>
 									<hr class="hr-dash mt-0">
 									<?php
 									foreach ($list_tipe_pengawasan as $row_tipe) {
@@ -785,7 +1082,7 @@ if ($users->foto == '0' || $users->foto == '') {
 										<span class="badge badge-default fs14 d-block text-left mb-2" style="background:<?=$bg_tipe?>;color:<?=$ft_color?>;border:1px <?=$bg_tipe?>;"><i class="fa fa-dot-circle-o mr-2"></i><?=$row_tipe->nama?></span>
 										<?php
 									}
-									?>
+									?> 
 									<div class="mt-4"> 
 										<h5 class="fs14"><i class="fa fa-info-circle mr-2"></i>Keterangan Hari</h5>
 										<hr class="hr-dash mt-0">
@@ -807,7 +1104,7 @@ if ($users->foto == '0' || $users->foto == '') {
 								<div class="col-sm-12">
 									<div class="row">
 										<div class="col-sm-12 mb-3">
-											<div class="d-flex">
+											 <div class="d-flex">
 												<button type="button" class="btn btn-sm btn-action btn-block w-25 mt-3 ffRoboto change-penugasan-today">Hari Ini <b class="count-penugasan-1 ffSystemUi fw600">(<?=$penugasan1?>)</b></button>
 												<button type="button" class="btn btn-sm btn-action btn-block w-25 ml-2 mt-3 ffRoboto change-penugasan-tomorow">Yang Akan Datang <b class="count-penugasan-2 ffSystemUi fw600">(<?=$penugasan2?>)</b></button>
 												<button type="button" class="btn btn-sm btn-action btn-block w-25 ml-2 mt-3 ffRoboto format-st-selected change-penugasan-month">Bulan Dipilih <b class="count-penugasan-3 ffSystemUi fw600">(<?=$penugasan3?>)</b></button>
@@ -818,7 +1115,7 @@ if ($users->foto == '0' || $users->foto == '') {
 													<?php
 												}
 												?>
-											</div>
+											</div> 
 										</div>
 										<div class="col-sm-12" style="max-height:350px;overflow:auto;">
 											<div id="content-penugasan"></div>
@@ -834,7 +1131,7 @@ if ($users->foto == '0' || $users->foto == '') {
 				<div id="section-bottom">
 					<div class="row">
 						<div class="col-sm-6">
-							<div class="card rounded-xl shadow-none border ffRoboto">
+							 <div class="card rounded-xl shadow-none border ffRoboto">
 								<div class="card-header">
 									<h5 class="fs16 mb-0 ffSystemUi card-title fw600"><i class="fas fa-bullhorn mr-2"></i>Pengumuman</h5>
 									<div class="card-tools">
@@ -844,10 +1141,10 @@ if ($users->foto == '0' || $users->foto == '') {
 								<div class="card-body" style="overflow: auto;max-height: 500px;">
 									<div id="content-announcement"></div>
 								</div>
-							</div>
+							</div> 
 						</div>
 						<div class="col-sm-6">
-							<div class="card rounded-xl shadow-none border ffRoboto">
+							 <div class="card rounded-xl shadow-none border ffRoboto">
 								<div class="card-header">
 									<h5 class="fs16 mb-0 ffSystemUi card-title fw600"><i class="fas fa-wrench mr-2"></i>Log Perubahan</h5>
 									<div class="card-tools">
@@ -862,7 +1159,7 @@ if ($users->foto == '0' || $users->foto == '') {
 					</div>
 				</div>
 
-				<div class="card rounded-xl shadow-none border ffRoboto content-news-header">
+				 <div class="card rounded-xl shadow-none border ffRoboto content-news-header">
 					<div class="card-header">
 						<h5 class="fs16 mb-0 ffSystemUi fw600 card-title"><i class="fa fa-newspaper-o mr-2"></i>Artikel / Berita (Website Itjen)</h5>
 						<div class="card-tools">
@@ -875,12 +1172,12 @@ if ($users->foto == '0' || $users->foto == '') {
 							<button id="load-more" class="btn btn-sm btn-default">Load More</button>
 						</div>
 					</div>
-				</div>
-            </div>
+				</div> -->
+            <!-- </div>
 
-            <div class="col-sm-3">
+            <div class="col-md-3 d-flex flex-column"> -->
 
-                <div class="card rounded-xl shadow-none border ffRoboto text-white" style="background-image: url('https://img.freepik.com/free-vector/gradient-dynamic-wavy-background_23-2149110439.jpg');">
+                <!-- <div class="card rounded-xl shadow-none border ffRoboto text-white" style="background-image: url('https://img.freepik.com/free-vector/gradient-dynamic-wavy-background_23-2149110439.jpg');">
                     <div class="card-header border-white">
                         <h5 class="card-title fs16 mb-0 mt-1 ffSystemUi fw800"><i class="fas fa-wallet fa-lg mr-2"></i>Wallet Perjadin</h5>
                         <div class="card-tools">
@@ -900,7 +1197,7 @@ if ($users->foto == '0' || $users->foto == '') {
                                 <div class="row">
                                     <div class="col-sm-12">
                                         <div class="content-wallet" id="content-wallet">
-                                            <!-- Isi Konten Wallet -->
+                                            <!-- Isi Konten Wallet
                                         </div>
                                         <input type="hidden" id="show-money-val" value="0"/>
 							        </div>
@@ -908,11 +1205,11 @@ if ($users->foto == '0' || $users->foto == '') {
                             </div>
 						</div>
 					</div>
-				</div>
+				</div> -->
 
-				<div class="card rounded-xl shadow-none border ffRoboto">
-                    <div class="card-header p-2">
-                        <h5 class="fs16 mb-0 ffSystemUi pb-3 pt-2 px-3 fw600">
+				<!--<div class="card rounded-xl shadow-none border ffRoboto flex-grow-1">
+					<div class="card-header p-2">
+						<h5 class="fs16 mb-0 ffSystemUi pb-3 pt-2 px-3 fw600">
 							<i id="icon-note-back" class="fa fa-arrow-left cpointer mr-2 dnone" title="Kembali"></i><i id="icon-note-default" class="fa fa-sticky-note-o mr-2"></i><span id="title-note">Sticky Notes</span>
 							<span class="float-right">
 								<i class="fa fa-file-text-o cpointer history-sticky-note" title="Sticky Notes Closed"></i>
@@ -929,28 +1226,261 @@ if ($users->foto == '0' || $users->foto == '') {
 								</div>
 							</div>
 						</div>
-                    </div>
-					<div class="card-body pb-0 pt-2 px-2 ffSystemUi" style="overflow: auto;max-height: 500px;">
+					</div>
+
+					<div class="card-body pb-0 pt-2 px-2 ffSystemUi" style="overflow: auto; max-height: 250px;">
 						<div class="content-sticky-note" id="content-sticky-note"></div>
 					</div>
 				</div>
 
-				<div class="text-center">
-					<img src="<?=base_url()?>assets/simwas-assets/dist/img/illustration-pasti-2.png" style="width: 80%;">
-					<h4 class="mt-2 fw800 ffSystemUi">Online Support</h4>
-					<h6 class="fs14 mt-2 fw200 ffSystemUi">Butuh bantuan? silahkan hubungi kami disini</h6>
-					<a href="https://wa.me/62xxx" target="_blank" class="btn btn-sm btn-default ffSystemUi fw600 rounded-pill"><i class="fa fa-lg fa-whatsapp mr-1 text-success"></i> WhatsApp</a>
-					<br>
-					<br>
-					<br>
-				</div>
+
+				<div class="text-center mt-auto pt-2 mb-3">
+					<img src="<?=base_url()?>assets/simwas-assets/dist/img/illustration-pasti-2.png"
+						style="max-height: 175px; width: auto; max-width: 75%; object-fit: contain;">
+					<h5 class="mt-2 mb-1 fw800 ffSystemUi">Online Support</h5>
+					<h6 class="fs14 mt-0 mb-2 fw200 ffSystemUi" style="font-size: 13px;">Butuh bantuan? silahkan hubungi kami disini</h6>
+					<div>
+						<a href="javascript:void(0);" onclick="alert('Fitur Bantuan WhatsApp sedang dalam tahap persiapan.'); return false;" class="btn btn-sm btn-default ffSystemUi fw600 rounded-pill mx-1 mb-1">
+							<i class="fa fa-lg fa-whatsapp mr-1 text-success"></i> WhatsApp
+						</a>
+						<a href="mailto:sekretariatinspektoratjenderal@gmail.com" class="btn btn-sm btn-default ffSystemUi fw600 rounded-pill mx-1 mb-1" title="sekretariatinspektoratjenderal@gmail.com">
+							<i class="fa fa-envelope mr-1 text-danger"></i> Email
+						</a>
+					</div>
+					<div class="mt-1">
+						<small class="text-muted ffSystemUi" style="font-size: 11px; word-break: break-all;">sekretariatinspektoratjenderal@gmail.com</small>
+					</div>
+				</div>-->
+
+			</div>
+<?php endif; ?>
+
+<div class="col-md-9 d-flex flex-column">
+
+    <!-- ======================================================= -->
+    <!-- CONTAINER 1: RINGKASAN DASHBOARD MONEVA                 -->
+    <!-- ======================================================= -->
+    <div class="card rounded-xl shadow-none border ffRoboto mb-3 home-dash-card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap: 10px;">
+            <div>
+                <h5 class="home-dash-title ffSystemUi">
+                    <i class="fas fa-chart-bar mr-2 text-primary"></i>Dashboard MONEVA
+                </h5>
+                <div class="home-dash-sub">Ringkasan pagu, rencana penyerapan, realisasi anggaran, dan komparasi Eselon I</div>
             </div>
-            <div class="col-sm-3">
-                
+
+            <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                <div class="moneva-filter-group">
+                    <select id="home-moneva-bulan" class="form-control form-control-sm" title="Filter Bulan"></select>
+                    <select id="home-moneva-minggu" class="form-control form-control-sm" title="Filter Tanggal / Periode"></select>
+                    <select id="home-moneva-tahun" class="form-control form-control-sm" title="Filter Tahun"></select>
+                </div>
+                <a href="<?= site_url('moneva_sso') ?>" class="home-link-more">
+                    Lebih Lanjut <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body p-3">
+            <div id="home-moneva-loading" class="text-center py-4 text-muted" style="font-size: 13px;">
+                <i class="fas fa-spinner fa-spin mr-1"></i> Memuat data MONEVA...
+            </div>
+
+            <div id="home-moneva-error" class="alert alert-light border text-muted mb-0 d-none" style="font-size: 13px;"></div>
+
+            <div id="home-moneva-content" class="d-none">
+                <!-- 4 KARTU KPI MONEVA -->
+                <div class="row">
+                    <div class="col-sm-6 col-xl-3 mb-2">
+                        <div class="moneva-kpi-box is-pagu">
+                            <div class="moneva-kpi-label">Total Pagu Anggaran</div>
+                            <div class="moneva-kpi-val" id="mv-total-pagu">Rp 0</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3 mb-2">
+                        <div class="moneva-kpi-box is-rencana">
+                            <div class="moneva-kpi-label">Rencana Penyerapan</div>
+                            <div class="moneva-kpi-val" id="mv-total-rencana">Rp 0</div>
+                            <span class="moneva-kpi-pill" id="mv-rencana-persen">0%</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3 mb-2">
+                        <div class="moneva-kpi-box is-realisasi">
+                            <div class="moneva-kpi-label">Realisasi Anggaran</div>
+                            <div class="moneva-kpi-val" id="mv-total-realisasi">Rp 0</div>
+                            <span class="moneva-kpi-pill" id="mv-realisasi-persen">0%</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3 mb-2">
+                        <div class="moneva-kpi-box is-deviasi">
+                            <div class="moneva-kpi-label">Rata-Rata Deviasi</div>
+                            <div class="moneva-kpi-val" id="mv-total-deviasi">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOMPARASI ANTAR UNIT ESELON I -->
+                <div class="moneva-compare-box">
+                    <div class="moneva-compare-head">
+                        <i class="fas fa-chart-column mr-2"></i>Komparasi Antar Unit Eselon I
+                    </div>
+                    <div class="p-3">
+                        <div class="row" id="home-moneva-ukes"></div>
+                    </div>
+                    <div class="moneva-legend">
+                        <span><i class="moneva-legend-dot" style="background:#00acc1;"></i>PAGU ANGGARAN (100%)</span>
+                        <span><i class="moneva-legend-dot" style="background:#84cc16;"></i>RENCANA PENYERAPAN</span>
+                        <span><i class="moneva-legend-dot" style="background:#10b981;"></i>REALISASI ANGGARAN</span>
+                        <span><i class="moneva-legend-dot" style="background:#ef4444;"></i>DEVIASI (MINUS)</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</div>  
+
+    <!-- ======================================================= -->
+    <!-- CONTAINER 2: RINGKASAN DASHBOARD TLRHP                  -->
+    <!-- ======================================================= -->
+    <div class="card rounded-xl shadow-none border ffRoboto mb-3 home-dash-card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap: 10px;">
+            <div>
+                <h5 class="home-dash-title ffSystemUi">
+                    <i class="fas fa-balance-scale mr-2 text-primary"></i>Dashboard TLRHP
+                </h5>
+                <div class="home-dash-sub" id="home-tlrhp-subtitle">Rekap data penyelesaian tindak lanjut rekomendasi hasil pengawasan</div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                <div class="tlrhp-tab-group" id="home-tlrhp-tabs">
+                    <button type="button" class="tlrhp-tab-btn active" data-kategori="eksternal_bpk">Eksternal (BPK)</button>
+                    <button type="button" class="tlrhp-tab-btn" data-kategori="internal">Internal</button>
+                    <button type="button" class="tlrhp-tab-btn" data-kategori="eksternal_bpkp">BPKP</button>
+                </div>
+                <a href="<?= site_url('tlhp') ?>" class="home-link-more">
+                    Lebih Lanjut <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body p-3">
+            <div id="home-tlrhp-loading" class="text-center py-4 text-muted" style="font-size: 13px;">
+                <i class="fas fa-spinner fa-spin mr-1"></i> Memuat data TLRHP...
+            </div>
+
+            <div id="home-tlrhp-empty" class="text-center py-4 d-none">
+                <p class="text-muted mb-3" id="home-tlrhp-empty-msg" style="font-size: 13.5px;"></p>
+                <a href="<?= site_url('tlhp') ?>" class="btn btn-sm btn-outline-primary">Buka Portal TLRHP</a>
+            </div>
+
+            <div id="home-tlrhp-content" class="d-none">
+                <div class="row mb-3">
+                    <!-- GRAFIK DONUT HIGHCHARTS -->
+                    <div class="col-lg-7 mb-3 mb-lg-0">
+                        <div class="tlrhp-sub-panel">
+                            <div class="font-weight-bold mb-2" style="font-size: 13.5px; color: #102a4a;">
+                                <i class="fas fa-chart-pie mr-1 text-primary"></i> Statistik Penyelesaian Rekomendasi
+                            </div>
+                            <div id="home-tlrhp-chart" style="height: 230px; width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL PERSENTASE -->
+                    <div class="col-lg-5">
+                        <div class="tlrhp-sub-panel d-flex flex-column justify-content-center">
+                            <div class="text-uppercase font-weight-bold text-muted" style="font-size: 11px; letter-spacing: 0.5px;">
+                                <i class="fas fa-chart-line mr-1"></i> Persentase Penyelesaian
+                            </div>
+                            <div class="tlrhp-pct-number" id="tl-persentase">0%</div>
+                            <div class="text-muted mb-3" style="font-size: 12.5px;">
+                                Capaian penyelesaian rekomendasi (Sesuai &amp; TPTD)
+                            </div>
+                            <div class="pt-3 border-top">
+                                <div class="text-muted" style="font-size: 11.5px;">Total rekomendasi telah selesai</div>
+                                <div class="font-weight-bold text-success" style="font-size: 16px;" id="tl-selesai-text">0 Rekomendasi</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 KARTU STATUS -->
+                <div class="row">
+                    <div class="col-sm-6 col-xl-3 mb-2">
+                        <div class="tlrhp-stat-card is-sesuai">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted font-weight-bold" style="font-size: 12px;">Sesuai</div>
+                                    <div class="tlrhp-stat-num" id="tl-sesuai-jml">0</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">Rekomendasi</div>
+                                </div>
+                                <i class="fas fa-check-circle text-success" style="font-size: 18px;"></i>
+                            </div>
+                            <div class="tlrhp-stat-rp" id="tl-sesuai-rp">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3 mb-2">
+                        <div class="tlrhp-stat-card is-belum-sesuai">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted font-weight-bold" style="font-size: 12px;">Belum Sesuai</div>
+                                    <div class="tlrhp-stat-num" id="tl-bs-jml">0</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">Rekomendasi</div>
+                                </div>
+                                <i class="fas fa-exclamation-circle text-warning" style="font-size: 18px;"></i>
+                            </div>
+                            <div class="tlrhp-stat-rp" id="tl-bs-rp">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3 mb-2">
+                        <div class="tlrhp-stat-card is-belum-tl">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted font-weight-bold" style="font-size: 12px;">Belum Ditindaklanjuti</div>
+                                    <div class="tlrhp-stat-num" id="tl-btl-jml">0</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">Rekomendasi</div>
+                                </div>
+                                <i class="far fa-clock text-danger" style="font-size: 18px;"></i>
+                            </div>
+                            <div class="tlrhp-stat-rp" id="tl-btl-rp">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3 mb-2">
+                        <div class="tlrhp-stat-card is-tptd">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted font-weight-bold" style="font-size: 12px;">Tidak Dapat Ditindaklanjuti</div>
+                                    <div class="tlrhp-stat-num" id="tl-tptd-jml">0</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">Rekomendasi</div>
+                                </div>
+                                <i class="fas fa-ban text-secondary" style="font-size: 18px;"></i>
+                            </div>
+                            <div class="tlrhp-stat-rp" id="tl-tptd-rp">Rp 0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TOTAL & TOMBOL RINCIAN -->
+                <div class="tlrhp-total-box">
+                    <div>
+                        <div class="text-uppercase font-weight-bold text-muted" style="font-size: 11px;">Total Seluruh Rekomendasi</div>
+                        <div class="d-flex flex-wrap align-items-baseline" style="gap: 10px;">
+                            <span style="font-size: 20px; font-weight: 800; color: #102a4a;" id="tl-total-jml">0 Rekomendasi</span>
+                            <span style="font-size: 13px; font-weight: 700; color: #475569;" id="tl-total-rp">Rp 0</span>
+                        </div>
+                    </div>
+                    <a href="<?= site_url('tlhp/tlhp/bpk') ?>" id="tl-detail-btn" class="btn btn-sm font-weight-bold px-3" style="background: #102a4a; color: #ffffff; border-radius: 7px;">
+                        <i class="fas fa-search mr-1"></i> Lihat Seluruh Rincian
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+</section>
 <button class="scroll-to-top pb-1" id="scrollToTopBtn" onclick="scrollToTop()">↑</button>
 <?php
 if ($post_modal) {
@@ -1889,7 +2419,253 @@ if ($post_modal) {
 		$('.'+kelas).addClass("format-st-selected");
 	}
 
+	function formatRupiah(angka, withDecimals) {
+    var num = parseFloat(angka) || 0;
+    return 'Rp ' + num.toLocaleString('id-ID', {
+        minimumFractionDigits: withDecimals ? 2 : 0,
+        maximumFractionDigits: withDecimals ? 2 : 0
+    });
+}
+
+function loadHomeMoneva(params) {
+    params = params || {};
+    $('#home-moneva-loading').removeClass('d-none');
+    $('#home-moneva-error').addClass('d-none');
+    $('#home-moneva-content').addClass('d-none');
+
+    $.ajax({
+        type: 'GET',
+        url: '<?= site_url("profil/dashboard/moneva_summary") ?>',
+        data: params,
+        dataType: 'json',
+        success: function(res) {
+            $('#home-moneva-loading').addClass('d-none');
+            if (!res || res.status !== 'ok') {
+                $('#home-moneva-error')
+                    .text((res && res.message) ? res.message : 'Data MONEVA belum dapat dimuat.')
+                    .removeClass('d-none');
+                return;
+            }
+
+            // Populate dropdown filter Bulan, Tanggal/Minggu, Tahun
+            var f = res.filter;
+            var $bulan  = $('#home-moneva-bulan').empty();
+            var $minggu = $('#home-moneva-minggu').empty();
+            var $tahun  = $('#home-moneva-tahun').empty();
+
+            (f.list_bulan || []).forEach(function(item) {
+                $bulan.append($('<option>', { value: item.value, text: item.label, selected: String(item.value) === String(f.bulan) }));
+            });
+            (f.list_minggu || []).forEach(function(item) {
+                $minggu.append($('<option>', { value: item.value, text: item.label, selected: String(item.value) === String(f.minggu) }));
+            });
+            (f.list_tahun || []).forEach(function(yr) {
+                $tahun.append($('<option>', { value: yr, text: yr, selected: String(yr) === String(f.tahun) }));
+            });
+
+            // Isi 4 kartu KPI
+            var s = res.summary;
+            $('#mv-total-pagu').text(formatRupiah(s.total_pagu, false));
+            $('#mv-total-rencana').text(formatRupiah(s.total_rencana, false));
+            $('#mv-rencana-persen').text((s.total_rencana_persen || 0).toFixed(2) + '%');
+            $('#mv-total-realisasi').text(formatRupiah(s.total_realisasi, false));
+            $('#mv-realisasi-persen').text((s.total_realisasi_persen || 0).toFixed(2) + '%');
+            $('#mv-total-deviasi').text((s.total_deviasi_persen || 0).toFixed(2) + '%');
+
+            // Render 4 Grafik Cincin Eselon I via Highcharts
+            var $ukesWrap = $('#home-moneva-ukes').empty();
+            $('#home-moneva-content').removeClass('d-none');
+
+            (res.ukes || []).forEach(function(u, idx) {
+                var chartId = 'home-mv-uke-' + idx;
+                $ukesWrap.append(
+                    '<div class="col-6 col-md-3 mb-2">' +
+                        '<div class="moneva-uke-title">' + u.nama + '</div>' +
+                        '<div id="' + chartId + '" style="height: 155px; width: 100%;"></div>' +
+                    '</div>'
+                );
+
+                var ren = Math.max(0, Math.min(100, parseFloat(u.rencana_persen) || 0));
+                var rea = Math.max(0, Math.min(100, parseFloat(u.realisasi_persen) || 0));
+                var devMinus = ren > rea ? (ren - rea) : 0;
+
+                Highcharts.chart(chartId, {
+                    chart: { type: 'pie', backgroundColor: 'transparent', margin: [4, 4, 4, 4] },
+                    title: { text: null },
+                    credits: { enabled: false },
+                    exporting: { enabled: false },
+                    tooltip: {
+                        pointFormatter: function() {
+                            if (this.name === 'Sisa') return false;
+                            return '<b>' + this.name + '</b>: ' + this.y.toFixed(2) + '%';
+                        }
+                    },
+                    plotOptions: {
+                        pie: {
+                            dataLabels: { enabled: false },
+                            borderWidth: 1.5,
+                            borderColor: '#ffffff',
+                            startAngle: 0
+                        }
+                    },
+                    series: [
+                        {
+                            name: 'Pagu',
+                            size: '100%',
+                            innerSize: '82%',
+                            data: [{ name: 'Pagu Anggaran', y: 100, color: '#00acc1' }]
+                        },
+                        {
+                            name: 'Rencana',
+                            size: '78%',
+                            innerSize: '60%',
+                            data: [
+                                { name: 'Rencana Penyerapan', y: ren, color: '#84cc16' },
+                                { name: 'Sisa', y: Math.max(0, 100 - ren), color: '#f1f5f9' }
+                            ]
+                        },
+                        {
+                            name: 'Realisasi',
+                            size: '56%',
+                            innerSize: '36%',
+                            data: [
+                                { name: 'Realisasi Anggaran', y: rea, color: '#10b981' },
+                                { name: 'Deviasi (Minus)', y: devMinus, color: '#ef4444' },
+                                { name: 'Sisa', y: Math.max(0, 100 - rea - devMinus), color: '#f1f5f9' }
+                            ]
+                        }
+                    ]
+                });
+            });
+        },
+        error: function() {
+            $('#home-moneva-loading').addClass('d-none');
+            $('#home-moneva-error').text('Tidak dapat terhubung ke layanan MONEVA.').removeClass('d-none');
+        }
+    });
+}
+
+function loadHomeTlrhp(kategori) {
+    $('#home-tlrhp-loading').removeClass('d-none');
+    $('#home-tlrhp-empty').addClass('d-none');
+    $('#home-tlrhp-content').addClass('d-none');
+
+    $.ajax({
+        type: 'GET',
+        url: '<?= site_url("profil/dashboard/tlrhp_summary") ?>',
+        data: { kategori: kategori },
+        dataType: 'json',
+        success: function(res) {
+            $('#home-tlrhp-loading').addClass('d-none');
+            if (!res || res.status !== 'ok') {
+                $('#home-tlrhp-empty-msg').text('Data TLRHP tidak dapat dimuat.');
+                $('#home-tlrhp-empty').removeClass('d-none');
+                return;
+            }
+
+            $('#home-tlrhp-subtitle').text('Rekap Data Penyelesaian TL — ' + res.label);
+
+            if (!res.has_data) {
+                $('#home-tlrhp-empty-msg').text(res.empty_msg || 'Belum ada data untuk kategori ini.');
+                $('#home-tlrhp-empty').removeClass('d-none');
+                return;
+            }
+
+            $('#tl-persentase').text((res.persentase || 0) + '%');
+            $('#tl-selesai-text').text(
+                (res.selesai || 0).toLocaleString('id-ID') +
+                ' Rekomendasi (' + (res.sesuai.jumlah || 0).toLocaleString('id-ID') + ' Sesuai, ' +
+                (res.tptd.jumlah || 0).toLocaleString('id-ID') + ' TPTD)'
+            );
+
+            $('#tl-sesuai-jml').text((res.sesuai.jumlah || 0).toLocaleString('id-ID'));
+            $('#tl-sesuai-rp').text(formatRupiah(res.sesuai.nilai, true));
+
+            $('#tl-bs-jml').text((res.belum_sesuai.jumlah || 0).toLocaleString('id-ID'));
+            $('#tl-bs-rp').text(formatRupiah(res.belum_sesuai.nilai, true));
+
+            $('#tl-btl-jml').text((res.belum_tl.jumlah || 0).toLocaleString('id-ID'));
+            $('#tl-btl-rp').text(formatRupiah(res.belum_tl.nilai, true));
+
+            $('#tl-tptd-jml').text((res.tptd.jumlah || 0).toLocaleString('id-ID'));
+            $('#tl-tptd-rp').text(formatRupiah(res.tptd.nilai, true));
+
+            $('#tl-total-jml').text((res.total_jumlah || 0).toLocaleString('id-ID') + ' Rekomendasi');
+            $('#tl-total-rp').text(formatRupiah(res.total_nilai, true));
+            $('#tl-detail-btn').attr('href', res.detail_url);
+
+            $('#home-tlrhp-content').removeClass('d-none');
+
+            Highcharts.chart('home-tlrhp-chart', {
+                chart: { type: 'pie', backgroundColor: 'transparent', margin: [6, 6, 6, 6] },
+                title: { text: null },
+                credits: { enabled: false },
+                exporting: { enabled: false },
+                tooltip: {
+                    pointFormat: '<b>{point.y}</b> Rekomendasi ({point.percentage:.2f}%)'
+                },
+                legend: {
+                    align: 'right',
+                    verticalAlign: 'middle',
+                    layout: 'vertical',
+                    itemStyle: { fontSize: '12px', fontWeight: '600', color: '#334155' }
+                },
+                plotOptions: {
+                    pie: {
+                        innerSize: '60%',
+                        showInLegend: true,
+                        dataLabels: { enabled: false }
+                    }
+                },
+                series: [{
+                    name: 'Rekomendasi',
+                    data: [
+                        { name: 'Sesuai', y: res.sesuai.jumlah, color: '#6b7db3' },
+                        { name: 'Belum Sesuai', y: res.belum_sesuai.jumlah, color: '#4bc08a' },
+                        { name: 'Belum Di TL', y: res.belum_tl.jumlah, color: '#e06c75' },
+                        { name: 'Tidak Dapat Di TL', y: res.tptd.jumlah, color: '#4ea3a1' }
+                    ]
+                }]
+            });
+        },
+        error: function() {
+            $('#home-tlrhp-loading').addClass('d-none');
+            $('#home-tlrhp-empty-msg').text('Terjadi kesalahan saat mengambil data TLRHP.');
+            $('#home-tlrhp-empty').removeClass('d-none');
+        }
+    });
+}
+
 	$(document).ready(function () {
+
+		// Event filter Bulan / Tahun -> reset minggu ke ALL agar cari tanggal terakhir bulan baru
+    $('body').on('change', '#home-moneva-bulan, #home-moneva-tahun', function () {
+        loadHomeMoneva({
+            bulan:  $('#home-moneva-bulan').val(),
+            minggu: 'ALL',
+            tahun:  $('#home-moneva-tahun').val()
+        });
+    });
+
+    // Event filter Tanggal / Minggu
+    $('body').on('change', '#home-moneva-minggu', function () {
+        loadHomeMoneva({
+            bulan:  $('#home-moneva-bulan').val(),
+            minggu: $('#home-moneva-minggu').val(),
+            tahun:  $('#home-moneva-tahun').val()
+        });
+    });
+
+    // Event tab Eksternal (BPK) / Internal / BPKP pada container TLRHP
+    $('body').on('click', '.tlrhp-tab-btn', function () {
+        $('.tlrhp-tab-btn').removeClass('active');
+        $(this).addClass('active');
+        loadHomeTlrhp($(this).data('kategori'));
+    });
+
+		$('.main-sidebar, [data-widget="pushmenu"]').remove();
+    	$('.content-wrapper, .main-header, .main-footer').attr('style', 'margin-left: 0px !important; left: 0px !important; width: 100% !important; background: #fff !important;');
+
         const Toast = Swal.mixin({
 			toast: true,
 			position: 'bottom-end',
@@ -1905,19 +2681,22 @@ if ($post_modal) {
 		}
 		?>
 
-        loadContentCalendar();
-		loadContentPenugasan();
-        loadContentNews();
-        loadContentReminder();
-        loadContentWallet();
-        // loadContentAnggaran();
-        loadContentDiklat();
-        loadContentPresensi();
-		loadContentStickyNote();
-		loadContentBmn();
-		loadContentShortcut();
-		loadContentLogPerubahan();
-		loadContentPengumuman();
+        // Widget lama sementara di-nonaktifkan
+    // loadContentCalendar();
+    // loadContentPenugasan();
+    // loadContentNews();
+    // loadContentReminder();
+    // loadContentWallet();
+    // loadContentDiklat();
+    // loadContentPresensi();
+    // loadContentStickyNote();
+    // loadContentBmn();
+    // loadContentShortcut();
+    // loadContentLogPerubahan();
+    // loadContentPengumuman();
+
+    loadHomeMoneva();
+    loadHomeTlrhp('eksternal_bpk');
 
 		// Diklat
 		$('body').on('change', '#tahun-diklat', function () {
@@ -2023,11 +2802,13 @@ if ($post_modal) {
 		});
 
 		const searchNote = document.getElementById('search-content');
-		searchNote.addEventListener('keydown', function(event) {
-			if (event.key === 'Enter') {
-				loadContentStickyNote();
-			}
-		});
+		if (searchNote) {
+			searchNote.addEventListener('keydown', function(event) {
+				if (event.key === 'Enter') {
+					loadContentStickyNote();
+				}
+			});
+		}
 		
 		$('body').on('click', '.delete-sticky-note', function () {
 			var id = $(this).attr('id');

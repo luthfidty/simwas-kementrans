@@ -14,30 +14,40 @@ class Tlhp extends Cms_Controller {
 		$this->load->model('audit_eksternal_model', null, true);
 	}
 
-	public function index() 
+	public function index()
 	{
-		if ($this->auth->role_id() == 11 || $this->auth->role_id() == 14 || $this->auth->role_id() == 27 || $this->auth->role_id() == 36) 
+		Template::set('toolbar_title', 'Portal TLRHP');
+		Template::set('bpk_url', site_url('tlhp/tlhp/bpk'));
+		Template::set('bpkp_url', site_url('tlhp/tlhp/bpkp'));
+		Template::set('internal_url', site_url('tlhp/tlhp/internal'));
+		Template::set_view('tlhp/portal');
+		Template::render('wide_simwas');
+	}
+
+	public function bpk()
+	{
+		if ($this->auth->role_id() == 11 || $this->auth->role_id() == 14 || $this->auth->role_id() == 27 || $this->auth->role_id() == 36)
 		{
 			Template::redirect($this->module_path.'/dashboard/eselon1');
 		}
-		else if ($this->auth->role_id() == 12) 
+		else if ($this->auth->role_id() == 12)
 		{
 			Template::redirect($this->module_path.'/dashboard/obrik');
 		}
-		else if ($this->auth->role_id() == 4 || $this->auth->role_id() == 6 || $this->auth->role_id() == 8) 
+		else if ($this->auth->role_id() == 4 || $this->auth->role_id() == 6 || $this->auth->role_id() == 8)
 		{
 			Template::redirect($this->module_path.'/dashboard/inspektorat');
 		}
-		else if ($this->auth->role_id() == 31) 
+		else if ($this->auth->role_id() == 31)
 		{
 			Template::redirect($this->module_path.'/dashboard/bpk');
 		}
-		else if ($this->auth->role_id() == 33) 
+		else if ($this->auth->role_id() == 33)
 		{
 			//dumas
 			Template::redirect($this->module_path.'/report_dumas/dashboard');
 		}
-		else if ($this->auth->role_id() == 19) 
+		else if ($this->auth->role_id() == 19)
 		{
 			//PIC TLHP
 			Template::redirect($this->module_path.'/laporan/lhp_pemantauan_eksternal');
@@ -46,6 +56,34 @@ class Tlhp extends Cms_Controller {
 		{
 			Template::redirect($this->module_path.'/dashboard/sekretariat');
 		}
+	}
+
+	public function internal()
+	{
+		$this->_render_maintenance(
+			'TLRHP Internal',
+			'Inspektorat I & Inspektorat II',
+			'Modul Tindak Lanjut Rekomendasi Hasil Pengawasan Internal (Inspektorat I dan Inspektorat II) sedang dalam tahap pengembangan dan penyiapan basis data.'
+		);
+	}
+
+	public function bpkp()
+	{
+		$this->_render_maintenance(
+			'TLRHP Eksternal — BPKP',
+			'Badan Pengawasan Keuangan dan Pembangunan',
+			'Modul Tindak Lanjut Rekomendasi Hasil Pengawasan Eksternal BPKP sedang dalam tahap pengembangan. Saat ini layanan TLRHP Eksternal yang aktif digunakan adalah BPK.'
+		);
+	}
+
+	private function _render_maintenance($judul, $subjudul, $pesan)
+	{
+		Template::set('toolbar_title', $judul . ' - Under Maintenance');
+		Template::set('mt_judul', $judul);
+		Template::set('mt_subjudul', $subjudul);
+		Template::set('mt_pesan', $pesan);
+		Template::set_view('tlhp/maintenance');
+		Template::render();
 	}
 
 	public function view() 

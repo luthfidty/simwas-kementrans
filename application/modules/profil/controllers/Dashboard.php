@@ -107,9 +107,10 @@ class Dashboard extends Cms_Controller {
         // --- TAMBAHAN FITUR KALENDER ULANG TAHUN PEGAWAI ---
         // =========================================================
         // PERBAIKAN: Ganti 'tanggal_lahir' menjadi 'tgl_lahir'
-        $this->db->select('gelar_depan, nama, gelar_belakang, tgl_lahir'); 
-        $this->db->from('z_manajemen_auditor');
-        $this->db->where('deleted', 0);
+        $this->db->select('gelar_depan, nama, gelar_belakang, tgl_lahir');
+		$this->db->from('z_manajemen_auditor');
+		$this->db->where('deleted', 0);
+		$this->db->where('active', 1);
         $pegawai_ultah = $this->db->get()->result();
 
         $event_ultah = array();
@@ -1216,5 +1217,179 @@ class Dashboard extends Cms_Controller {
             echo "<h2><b style='color:red;'>GAGAL</b></h2>";
             echo "Gagal terhubung ke API. Pastikan internet lancar atau coba tahun yang lain.";
         }
+    }
+
+	public function moneva_summary()
+    {
+        $this->output->set_content_type('application/json');
+
+        $tahun  = $this->input->get('tahun', true);
+        $bulan  = $this->input->get('bulan', true);
+        $minggu = $this->input->get('minggu', true);
+
+        $is_local    = in_array($_SERVER['HTTP_HOST'], array('localhost', '127.0.0.1'));
+        $base_moneva = $is_local ? 'http://127.0.0.1:8000' : rtrim(base_url(), '/') . '/moneva';
+
+        if (!empty($tahun) && !empty($bulan)) {
+            $m_param = !empty($minggu) ? $minggu : 'ALL';
+            $url     = $base_moneva . '/api/dashboard-moneva/' . rawurlencode($m_param) . '/' . rawurlencode($bulan) . '/' . rawurlencode($tahun) . '?format=json';
+        } else {
+            $url = $base_moneva . '/api/dashboard-moneva?format=json';
+        }
+
+        // Harus sama dengan $secret di Moneva_sso.php & SIMWAS_SSO_SECRET di .env MONEVA
+        $secret = $is_local ? 'rahasia-lokal-untuk-tes' : 'Kementrans123!MonevaRahasia';
+
+        $ch = curl_init($url);
+        curl_setopt_array($ch, array(
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_TIMEOUT        => 15,
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_HTTPHEADER     => array(
+                'Accept: application/json',
+                'X-Simwas-Key: ' . $secret,
+            ),
+        ));
+        $response  = curl_exec($ch);
+        $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curl_err  = curl_error($ch);
+        curl_close($ch);
+
+        if ($response === false || $http_code !== 200) {
+            echo json_encode(array(
+                'status'  => 'error',
+                'message' => 'Gagal memuat data MONEVA' . ($curl_err ? ' (' . $curl_err . ')' : ' (HTTP ' . $http_code . ')'),
+            ));
+            return;
+        }
+
+        $decoded = json_decode($response, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+            echo json_encode(array(
+                'status'  => 'error',
+                'message' => 'Respons MONEVA bukan JSON valid (kemungkinan masih mengembalikan HTML). Cek posisi blok ?format=json di MonevaController.php.',
+            ));
+            return;
+        }
+
+        echo $response;
+    }
+
+    public function tlrhp_summary()
+    {
+        $this->output->set_content_type('application/json');
+        $kategori = strtolower((string) $this->input->get('kategori', true));
+        if ($kategori === '') {
+            $kategori = 'eksternal_bpk';
+        }
+
+        if ($kategori === 'eksternal_bpk') {
+            $this->load->model('tlhp/audit_eksternal_model', 'audit_eksternal_model');
+            $tahun_awal  = '2003';
+            $tahun_akhir = date('Y') + 1;
+            $eselon_id   = 'ALL';
+            $satker_id   = 'ALL';
+
+            $j_all = (int) $this->audit_eksternal_model->get_jumlah_rekomendasi('ALL', $tahun_awal, $tahun_akhir, 'ALL', 'ALL', $eselon_id, $satker_id);
+            $j_s1  = (int) $this->audit_eksternal_model->get_jumlah_rekomendasi('ALL', $tahun_awal, $tahun_akhir, 4, 'ALL', $eselon_id, $satker_id); // Sesuai
+            $j_s2  = (int) $this->audit_eksternal_model->get_jumlah_rekomendasi('ALL', $tahun_awal, $tahun_akhir, 2, 'ALL', $eselon_id, $satker_id); // Belum Sesuai
+            $j_s3  = (int) $this->audit_eksternal_model->get_jumlah_rekomendasi('ALL', $tahun_awal, $tahun_akhir, 1, 'ALL', $eselon_id, $satker_id); // Belum Di TL
+            $j_s4  = (int) $this->audit_eksternal_model->get_jumlah_rekomendasi('ALL', $tahun_awal, $tahun_akhir, 3, 'ALL', $eselon_id, $satker_id); // TPTD
+
+            $n_all = (float) $this->audit_eksternal_model->get_nilai_rekomendasi('ALL', $tahun_awal, $tahun_akhir, 'ALL', 'ALL', $eselon_id, $satker_id);
+            $n_s1  = (float) $this->audit_eksternal_model->get_nilai_rekomendasi('ALL', $tahun_awal, $tahun_akhir, 4, 'ALL', $eselon_id, $satker_id);
+            $n_s2  = (float) $this->audit_eksternal_model->get_nilai_rekomendasi('ALL', $tahun_awal, $tahun_akhir, 2, 'ALL', $eselon_id, $satker_id);
+            $n_s3  = (float) $this->audit_eksternal_model->get_nilai_rekomendasi('ALL', $tahun_awal, $tahun_akhir, 1, 'ALL', $eselon_id, $satker_id);
+            $n_s4  = (float) $this->audit_eksternal_model->get_nilai_rekomendasi('ALL', $tahun_awal, $tahun_akhir, 3, 'ALL', $eselon_id, $satker_id);
+
+            $selesai = $j_s1 + $j_s4;
+            $persen  = $j_all > 0 ? round(($selesai / $j_all) * 100, 2) : 0;
+
+            echo json_encode(array(
+                'status'       => 'ok',
+                'kategori'     => 'eksternal_bpk',
+                'label'        => 'Eksternal — BPK RI',
+                'detail_url'   => site_url('tlhp/tlhp/bpk'),
+                'has_data'     => ($j_all > 0),
+                'persentase'   => $persen,
+                'selesai'      => $selesai,
+                'total_jumlah' => $j_all,
+                'total_nilai'  => $n_all,
+                'sesuai'       => array('jumlah' => $j_s1, 'nilai' => $n_s1),
+                'belum_sesuai' => array('jumlah' => $j_s2, 'nilai' => $n_s2),
+                'belum_tl'     => array('jumlah' => $j_s3, 'nilai' => $n_s3),
+                'tptd'         => array('jumlah' => $j_s4, 'nilai' => $n_s4),
+            ));
+            return;
+        }
+
+        if ($kategori === 'internal') {
+            $rows = $this->db->select("status, COUNT(id) AS jumlah, COALESCE(SUM(nilai), 0) AS nilai", false)
+                ->from('z_audit_internal_tlhp_rekomendasi_satker')
+                ->where('deleted', 0)
+                ->group_by('status')
+                ->get()
+                ->result();
+
+            $map = array(
+                1 => array('jumlah' => 0, 'nilai' => 0.0),
+                2 => array('jumlah' => 0, 'nilai' => 0.0),
+                3 => array('jumlah' => 0, 'nilai' => 0.0),
+                4 => array('jumlah' => 0, 'nilai' => 0.0),
+            );
+            $j_all = 0;
+            $n_all = 0.0;
+            foreach ($rows as $r) {
+                $st = (int) $r->status;
+                $j  = (int) $r->jumlah;
+                $n  = (float) $r->nilai;
+                $j_all += $j;
+                $n_all += $n;
+                if (isset($map[$st])) {
+                    $map[$st]['jumlah'] += $j;
+                    $map[$st]['nilai']  += $n;
+                }
+            }
+
+            $selesai = $map[4]['jumlah'] + $map[3]['jumlah'];
+            $persen  = $j_all > 0 ? round(($selesai / $j_all) * 100, 2) : 0;
+
+            echo json_encode(array(
+                'status'       => 'ok',
+                'kategori'     => 'internal',
+                'label'        => 'Internal — Inspektorat I & II',
+                'detail_url'   => site_url('tlhp/tlhp/internal'),
+                'has_data'     => ($j_all > 0),
+                'empty_msg'    => 'Data rekapitulasi TLRHP Internal (Inspektorat I & II) belum tersedia atau sedang dalam tahap penyiapan.',
+                'persentase'   => $persen,
+                'selesai'      => $selesai,
+                'total_jumlah' => $j_all,
+                'total_nilai'  => $n_all,
+                'sesuai'       => $map[4],
+                'belum_sesuai' => $map[2],
+                'belum_tl'     => $map[1],
+                'tptd'         => $map[3],
+            ));
+            return;
+        }
+
+        echo json_encode(array(
+            'status'       => 'ok',
+            'kategori'     => 'eksternal_bpkp',
+            'label'        => 'Eksternal — BPKP',
+            'detail_url'   => site_url('tlhp/tlhp/bpkp'),
+            'has_data'     => false,
+            'empty_msg'    => 'Data rekapitulasi TLRHP Eksternal BPKP sedang dalam tahap penyiapan.',
+            'persentase'   => 0,
+            'selesai'      => 0,
+            'total_jumlah' => 0,
+            'total_nilai'  => 0,
+            'sesuai'       => array('jumlah' => 0, 'nilai' => 0),
+            'belum_sesuai' => array('jumlah' => 0, 'nilai' => 0),
+            'belum_tl'     => array('jumlah' => 0, 'nilai' => 0),
+            'tptd'         => array('jumlah' => 0, 'nilai' => 0),
+        ));
     }
 }
