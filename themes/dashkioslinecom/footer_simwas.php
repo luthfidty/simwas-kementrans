@@ -114,66 +114,44 @@
 <div class="sidebar_penugasan"></div>
 <div id="modal-video"></div>
 <?php
-$module_menu = modules::run('navigation/menu_module');
-$segment     = $this->uri->segment(1);
+$module_menu     = modules::run('navigation/menu_module');
+$segment         = strtolower((string) $this->uri->segment(1));
+$hide_home_roles = array(10, 11, 12, 31, 32, 33, 19, 20, 34);
+$show_home       = !in_array((int) $this->session->userdata('role_id'), $hide_home_roles, true);
 ?>
 <div class="bottom-menu">
-  <nav class="bottom-nav">
-    <?php
-		if ($this->session->userdata('role_id') == 10 || $this->session->userdata('role_id') == 11 || $this->session->userdata('role_id') == 12 || $this->session->userdata('role_id') == 31 || $this->session->userdata('role_id') == 32 || $this->session->userdata('role_id') == 33 || $this->session->userdata('role_id') == 19 || $this->session->userdata('role_id') == 20 || $this->session->userdata('role_id') == 34) {
-    } else {
-      ?>
-      <div class="bottom-nav-item" id="<?php echo site_url().'profil/dashboard' ?>">
-        <div class="bottom-nav-link" title="Home">
-          <i class="fas fa-home"></i>
-          <span>Home</span>
-        </div>
-      </div>
-      <?php
-    }
-    ?>
-    <?php
-    foreach ($module_menu as $menu)
-    {
-      if ($segment == strtolower($menu->name))
-      {
-        $active = 'active';
-      }
-      else
-      {
-        $active = '';
-      }
+    <nav class="bottom-nav">
+        <?php if ($show_home): ?>
+            <a href="<?= site_url('profil/dashboard') ?>" class="bottom-nav-item <?= ($segment == 'profil') ? 'active' : '' ?>" title="Home">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+        <?php endif; ?>
 
-      if (strtolower($menu->name) == 'audit' || strtolower($menu->name) == 'pepka' || strtolower($menu->name) == 'espj' || strtolower($menu->name) == 'ebmn' || strtolower($menu->name) == 'ewai' || strtolower($menu->name) == 'tlhp' || strtolower($menu->name) == 'pasti')
-      {
-        ?>
-        <div class="bottom-nav-item <?=$active?>" id="<?php echo site_url(); ?><?php echo strtolower($menu->name); ?>">
-          <div class="bottom-nav-link" title="<?php echo $menu->name; ?>">
-            <i class="<?php echo strtolower($menu->icon); ?>"></i>
-            <span><?php echo $menu->caption; ?></span>
-          </div>
-        </div>
         <?php
-      }
-    }
-    if ($segment == 'profil')
-    {
-      $active = 'active';
-    }
-    else
-    {
-      $active = '';
-    }
-    ?>
-    <div class="bottom-nav-item <?=$active?>" id="<?php echo site_url().'profil' ?>">
-      <div class="bottom-nav-link" title="Profil">
-        <i class="fa fa-gears"></i>
-        <span>Profil</span>
-      </div>
-    </div>
-    <?php
-    ?>
-  </nav>
+        if (is_array($module_menu) && $this->auth->role_id() != 20) {
+            foreach ($module_menu as $menu) {
+                $mName = strtolower($menu->name);
+                if (!in_array($mName, array('parameter', 'tlhp', 'ewai'), true)) {
+                    continue;
+                }
+                $active  = ($segment == $mName) ? 'active' : '';
+                $caption = ($mName == 'tlhp') ? 'TLRHP' : $menu->caption;
+        ?>
+            <a href="<?= site_url($mName) ?>" class="bottom-nav-item <?= $active ?>" title="<?= htmlspecialchars($menu->caption) ?>">
+                <i class="<?= strtolower($menu->icon) ?>"></i>
+                <span><?= htmlspecialchars($caption) ?></span>
+            </a>
+        <?php
+            }
+        }
+        ?>
+
+        <a href="<?= site_url('moneva_sso') ?>" class="bottom-nav-item" title="Monitoring dan Evaluasi (MONEVA)">
+            <i class="fa fa-bar-chart"></i>
+            <span>MONEVA</span>
+        </a>
+    </nav>
 </div>
 <?php
 ?>
@@ -192,11 +170,6 @@ $segment     = $this->uri->segment(1);
     });
   });
 
-  $('.bottom-nav-item').bind('click', function(e) {
-    e.preventDefault();
-    var url_menu = $(this).attr('id');
-    window.location.href = url_menu;
-  });
 
   $('.open-notification-sidebar').bind('click', function(e) {
     e.preventDefault();

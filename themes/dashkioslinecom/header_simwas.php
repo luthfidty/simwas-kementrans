@@ -213,71 +213,91 @@
 		padding-bottom: 0.5rem !important;
 		margin-bottom: 0.15rem !important;
 	}
-	.bottom-nav {
-		display: flex;
-		position: fixed;
-		bottom: 0;
-		left: 0;
-		right: 0;
-		padding: 0.5rem 0;
-		background-color: white;
-		z-index: 998;
-		will-change: transform;
-		transform: translateZ(0);
-		box-shadow: rgb(3 18 26 / 15%) 0px 0px 10px;
-	}
-	.bottom-nav-item {
-		cursor: pointer;
-		display: flex;
-		flex-direction: column;
-		flex-grow: 1;
-		justify-content: center;
-		text-align: center;
-		font-size: 0.8rem;
-		color: #687176;
-	}
-	.bottom-nav-link {
-		font-size: 4vw;
-		display: flex;
-		flex-direction: column;
-	}
-	.bottom-nav-link span {
-		font-size: 3vw;
-	}
-	.bottom-nav .active {
-		color: #1ba0e2;
-	}
-	.bottom-menu {
-		display: none;
-	}
-	@media (max-width: 480px)
-	{
-		.bottom-menu {
-			display: inline-block;
-		}
-		.main-footer {
-			padding: 0.75rem;
-		}
-		.title-footer {
-			display: none;
-		}
-		.nav-header-title {
-			font-size: 3.5vw !important;
-			text-align: center;
-			width: 100%;
-		}
-		.open-task-sidebar {
-			display: none;
-		}
-		.nav-header {
-			width: 100%;
-			text-align: center;
-		}
-		.audit-time {
-			text-align: center;
-			font-size: 3.75vw;
-		}
-	}
+	.bottom-menu { display: none; }
+.bottom-nav {
+    display: flex;
+    align-items: stretch;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    z-index: 1060;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-nav-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #64748b !important;
+    text-decoration: none !important;
+    position: relative;
+    padding: 4px 2px;
+    transition: color 0.15s ease;
+}
+.bottom-nav-item i {
+    font-size: 17px;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+.bottom-nav-item span {
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.bottom-nav-item.active {
+    color: #323d90 !important;
+}
+.bottom-nav-item.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18%;
+    right: 18%;
+    height: 3px;
+    background-color: #323d90;
+    border-radius: 0 0 3px 3px;
+}
+
+@media (max-width: 575.98px) {
+    .bottom-menu { display: block; }
+    .content-wrapper { padding-bottom: 72px !important; }
+    .main-footer { display: none !important; }
+    .main-header.navbar {
+        min-height: 56px !important;
+        height: auto !important;
+        padding: 6px 10px !important;
+    }
+    .nav-header-title {
+        line-height: 1.2 !important;
+        text-align: left !important;
+        min-width: 0;
+    }
+    .nav-header-title .fw800 {
+        font-size: 12.5px !important;
+        display: block;
+    }
+    .nav-header-title .fw200 {
+        font-size: 10.5px !important;
+        display: block;
+    }
+    .open-task-sidebar { display: none; }
+    .audit-time { text-align: center; font-size: 12px; }
+	.nav-header-title br {
+        display: none;
+    }
+}
 
 	.wa-pasti-wrapper {
 		position: fixed;
@@ -382,7 +402,7 @@ if ($cek_user_verifikasi)
 			<ul class="navbar-nav nav-header">
 				<li class="nav-item">
 					<a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
-				</li>
+				</li> 
 				<li class="nav-item d-sm-inline-block nav-header-title">
 					<span class="fw800">Sistem Informasi Manajemen Pengawasan</span>
 					<br>
@@ -423,8 +443,10 @@ if ($cek_user_verifikasi)
                 // 1. TAMPILKAN SEMUA MENU NORMAL
                 // ==========================================
                 foreach ($module_menu as $menu) {
-                    // Skip ebmn jika kebetulan muncul di looping agar tidak double
-                    if (strtolower($menu->name) == 'ebmn') continue; 
+					// Sembunyikan e-BMN, Audit, dan Renval dari header.
+					if (in_array(strtolower($menu->name), array('ebmn', 'audit', 'pepka'), true)) {
+						continue;
+					}
 
                     $active = ($segment == strtolower($menu->name)) ? 'active' : '';
                     $url = (strtolower($menu->name) == 'dashboard') ? site_url().''.strtolower($menu->name).'/dashboard/tlhp_bpk' : site_url().''.strtolower($menu->name);
@@ -444,7 +466,7 @@ if ($cek_user_verifikasi)
                 // ==========================================
                 // 2. TAMPILKAN E-BMN (BYPASS FILTER ROLE)
                 // ==========================================
-                if ($this->auth->role_id() != 20) {
+                /*if ($this->auth->role_id() != 20) {
                     // Tarik paksa data e-BMN langsung dari database
                     $ebmn_menu = $this->db->get_where('menu_module', ['name' => 'ebmn'])->row();
                     
@@ -485,8 +507,29 @@ if ($cek_user_verifikasi)
                         </li>
                         <?php
                     }
-                }
+                }*/
                 ?>
+
+				<!-- ========================================== -->
+				<!-- 3. TAMPILKAN MENU MONEVA (SSO)             -->
+				<!-- ========================================== -->
+				<?php 
+				// Opsional: Jika ingin filter agar hanya role tertentu yang melihat menu MONEVA
+				// $allowed_roles = [1, 2, 3, 4, 5];
+				// if (in_array($this->auth->role_id(), $allowed_roles)) {
+				?>
+				<li class="nav-item d-none d-sm-inline-block">
+					<a href="<?php echo site_url('moneva_sso'); ?>" 
+					class="nav-link icon-menu" 
+					title="Monitoring dan Evaluasi (MONEVA)" 
+					style="text-align-last: center;padding: 0px 10px; color: #17a2b8;">
+						<i class="fa fa-bar-chart" style="display: block;"></i>
+						<span class="header_menu_caption">&nbsp;&nbsp;MONEVA</span>
+					</a>
+				</li>
+				<?php 
+				// } 
+				?>
 				<!-- <?php
 				if ($this->session->userdata('role_id') == 35) 
 				{
@@ -516,21 +559,19 @@ if ($cek_user_verifikasi)
 					<?php
 				}
 				?>
-				<li class="nav-item dropdown">
+				<!-- <li class="nav-item dropdown">
                     <a class="nav-link open-notification-sidebar" style="cursor: pointer;">
-                        <?php if ($notification->jumlah_notification > 0): ?>
-                            <!-- Lonceng bergoyang & angka merah muncul jika ada notif baru -->
+                       <?php if ($notification->jumlah_notification > 0): ?>
                             <i class="bell fa fa-bell-o"></i>
                             <span class="badge badge-danger navbar-badge bg-red fs12 fw800" style="margin-top: -8px;">
                                 <?=$notification->jumlah_notification?>
                             </span>
                         <?php else: ?>
-                            <!-- Lonceng diam & angka merah hilang jika kosong -->
                             <i class="fa fa-bell-o" style="display:block; font-size: large;"></i>
                         <?php endif; ?>
                     </a>
-                </li>
-				<li class="dropdown d-none d-sm-inline-block user user-menu">
+                </li> -->
+				<li class="dropdown user user-menu d-flex align-items-center">
 					<a class="nav-link" data-toggle="dropdown" href="#">
 						<img src="<?=$foto_user?>" class="img-circle" alt="User Image" style="width: 35px;height: 35px;margin-top: -7px;object-fit: cover;">
 						<!-- <span class="hidden-xs fs14 fw400"><?=$current_user->display_name?></span> -->
