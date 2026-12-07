@@ -7,9 +7,10 @@ class Pegawai extends Cms_Controller {
 
 	//--------------------------------------------------------------------
 
-	public function __construct() 
+	public function __construct()
 	{
 		parent::__construct();
+		redirect('parameter');
 	}
 	
 	//--------------------------------------------------------------------
