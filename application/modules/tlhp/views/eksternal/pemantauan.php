@@ -56,31 +56,7 @@ $list_status_tl2 = array(
 	'DONE'    => 'Proses Selesai',
 	'ALL'     => 'Seluruh Tindak Lanjut',
 );
-$list_tahun = array(
-	'ALL' => 'Pilih Semua',
-	date('Y',strtotime('-20 years')) => date('Y',strtotime('-20 years')),
-	date('Y',strtotime('-19 years')) => date('Y',strtotime('-19 years')),
-	date('Y',strtotime('-18 years')) => date('Y',strtotime('-18 years')),
-	date('Y',strtotime('-17 years')) => date('Y',strtotime('-17 years')),
-	date('Y',strtotime('-16 years')) => date('Y',strtotime('-16 years')),
-	date('Y',strtotime('-15 years')) => date('Y',strtotime('-15 years')),
-	date('Y',strtotime('-14 years')) => date('Y',strtotime('-14 years')),
-	date('Y',strtotime('-13 years')) => date('Y',strtotime('-13 years')),
-	date('Y',strtotime('-12 years')) => date('Y',strtotime('-12 years')),
-	date('Y',strtotime('-11 years')) => date('Y',strtotime('-11 years')),
-	date('Y',strtotime('-10 years')) => date('Y',strtotime('-10 years')),
-	date('Y',strtotime('-9 years')) => date('Y',strtotime('-9 years')),
-	date('Y',strtotime('-8 years')) => date('Y',strtotime('-8 years')),
-	date('Y',strtotime('-7 years')) => date('Y',strtotime('-7 years')),
-	date('Y',strtotime('-6 years')) => date('Y',strtotime('-6 years')),
-	date('Y',strtotime('-5 years')) => date('Y',strtotime('-5 years')),
-	date('Y',strtotime('-4 years')) => date('Y',strtotime('-4 years')),
-	date('Y',strtotime('-3 years')) => date('Y',strtotime('-3 years')),
-	date('Y',strtotime('-2 years')) => date('Y',strtotime('-2 years')),
-	date('Y',strtotime('-1 years')) => date('Y',strtotime('-1 years')),
-	date('Y') => date('Y'),
-	date('Y',strtotime('+1 years')) => date('Y',strtotime('+1 years'))
-);
+
 ?>
 <section class="content">
 	<div class="container-fluid fs14 ffRoboto">
@@ -91,7 +67,7 @@ $list_tahun = array(
 						<h3 class="card-title fs16"><i class="fa fa-filter"></i> Filter <?=$toolbar_title?></h3>
 					</div>
 					<div class="card-body">
-						<?php echo form_open($this->uri->uri_string(), 'class="form-horizontal form-validation" '); ?>
+						<?php echo form_open($this->uri->uri_string(), 'id="form-filter-pemantauan" class="form-horizontal form-validation" '); ?>
 						<div class="row">
 							<div class="col-sm-3">
 								<div class="form-group">
@@ -135,7 +111,7 @@ $list_tahun = array(
 									<?= form_dropdown('status[]', $list_status, set_value('status', isset($default['status']) ? $default['status'] : $status), '', "id='status' class='form-control form-control-sm select2' multiple='multiple' data-placeholder='Pilih Semua' style='width: 100%;'") ?>
 								</div>
 							</div>
-							<div class="col-sm-3">
+							<!-- <div class="col-sm-3">
 								<div class="form-group">
 									<label>Status Rekomendasi BPK</label>
 									<?= form_dropdown('status_bpk[]', $list_status, set_value('status_bpk', isset($default['status_bpk']) ? $default['status_bpk'] : $status_bpk), '', "id='status_bpk' class='form-control form-control-sm select2' multiple='multiple' data-placeholder='Pilih Semua' style='width: 100%;'") ?>
@@ -166,11 +142,16 @@ $list_tahun = array(
 										</div>
 									</div>
 								</div>
-							</div>
-							<div class="col-sm-12">
-								<!-- <label>&nbsp;</label> -->
+							</div> -->
+							<div class="col-sm-12 d-flex" style="gap: 8px;">
+								<input type="hidden" name="cari" value="cari">
 								<input type="hidden" name="tanggal_tindaklanjut" value="<?=$tanggal_tindaklanjut?>" id="tanggal_tindaklanjut">
-								<button class="btn btn-sm btn-default" type="submit" value="cari" name="cari" style="width: 100%;">Cari <i class="fa fa-search"></i></button>
+								<button class="btn btn-sm btn-primary flex-grow-1" type="submit" value="cari" name="cari">
+									<i class="fa fa-search mr-1"></i> Tampilkan Data
+								</button>
+								<a href="<?= site_url('tlhp/eksternal/pemantauan') ?>" class="btn btn-sm btn-outline-secondary" title="Kembalikan ke filter default">
+									<i class="fa fa-undo mr-1"></i> Reset
+								</a>
 							</div>
 						</div>
 						<?php echo form_close()?>
@@ -200,7 +181,7 @@ $list_tahun = array(
 									<td>Rekomendasi Satker</td>
 									<td>Nilai Rekomendasi</td>
 									<td>Status Rekomendasi Oleh ITJEN</td>
-									<td>Status Rekomendasi Oleh BPK</td>
+									<!-- <td>Status Rekomendasi Oleh BPK</td> -->
 									<td>Jumlah Tindak Lanjut</td>
 									<td align="center">Aksi</td>
 								</tr>
@@ -282,9 +263,9 @@ $list_tahun = array(
 										<td align="center" style="background: <?=$background?>;color: white;font-weight: 800;">
 											<?=$status?>
 										</td>
-										<td align="center" style="background: <?=$background_bpk?>;color: white;font-weight: 800;">
+										<!-- <td align="center" style="background: <?=$background_bpk?>;color: white;font-weight: 800;">
 											<?=$status_bpk?>
-										</td>
+										</td> -->
 										<td align="center">
 											<b><?=rupiah($tindaklanjut->jumlah_tindak_lanjut)?></b>
 											<br><a href="<?php echo site_url();?>tlhp/eksternal/tindaklanjut/<?=base64_encode($row->id)?>" class="btn btn-sm bg-gradient-warning btn-xs" title="View Tindak Lanjut Satker" target="_blank"><i class="fa fa-search"></i></a>
@@ -298,77 +279,23 @@ $list_tahun = array(
 										?> -->
 									</td>
 									<td align="center">
-										<a class="btn btn-sm bg-gradient-default btn-md action-detail-tindaklanjut-modal-<?=$row->id?>" title="Rincian Data"><i class="fa fa-info-circle" style="color: gray;"></i></a>
-									</td>
-								</tr>
-								<script type="text/javascript">
-									$(document).ready(function () {
-											// $('.action-detail-tindaklanjut-<?=$row->id?>').bind('click', function(e) {
-											// 	e.preventDefault();
-											// 	window.location.replace("<?php echo site_url();?>tlhp/eksternal/tindaklanjut/<?=base64_encode($row->id)?>");
-											// });
-
-										$('.action-tambah-tindaklanjut-<?=$row->id?>').bind('click', function(e) {
-											e.preventDefault();
-											$.ajax({
-												url: '<?php echo site_url();?>tlhp/eksternal/tindaklanjut_add_modal/<?=base64_encode($row->id)?>',
-												dataType: 'html',
-												beforeSend: function() {
-													$.blockUI({ css: {
-														border: 'none',
-														backgroundColor: '#000',
-														'-webkit-border-radius': '10px',
-														'-moz-border-radius': '10px',
-														opacity: .5,
-														color: '#fff'
-													} });
-												},
-												success: function (data) {
-													setTimeout(function(){
-														$.unblockUI();
-														$('#activator').html(data);
-													}, 500);
-												}
-											});
-										});
-
-										$('.action-detail-tindaklanjut-modal-<?=$row->id?>').bind('click', function(e) {
-											e.preventDefault();
-											$.ajax({
-												url: '<?php echo site_url();?>tlhp/eksternal/rekomendasi_satker_detail/<?=base64_encode($row->id)?>',
-												dataType: 'html',
-												beforeSend: function() {
-													$.blockUI({ css: {
-														border: 'none',
-														backgroundColor: '#000',
-														'-webkit-border-radius': '10px',
-														'-moz-border-radius': '10px',
-														opacity: .5,
-														color: '#fff'
-													} });
-												},
-												success: function (data) {
-													setTimeout(function(){
-														$.unblockUI();
-														$('#activator').html(data);
-													}, 500);
-												}
-											});
-										});
-
-									});
-								</script>
-								<?php
-							}
-							?>
-						</tbody>
-						<tfoot>
-							<tr style="font-weight: 800;background-image: -webkit-linear-gradient(top,#ffffff,#e0e0e0);">
-								<td colspan="5" align="center">Total Nilai Rekomendasi</td>
-								<td align="right"><?=rupiah($t_nilai_rekomendasi)?></td>
-								<td colspan="4">&nbsp;</td>
-							</tr>
-						</tfoot>
+							<a href="javascript:void(0);"
+							class="btn btn-sm bg-gradient-default btn-md action-detail-tindaklanjut-modal"
+							data-id="<?= base64_encode($row->id) ?>"
+							title="Rincian Data">
+							<i class="fa fa-info-circle" style="color: gray;"></i>
+							</a>
+						</td>
+					</tr>
+					<?php } ?>
+					</tbody>
+					<tfoot>
+						<tr style="font-weight: 800;background-image: -webkit-linear-gradient(top,#ffffff,#e0e0e0);">
+							<td colspan="5" align="center">Total Nilai Rekomendasi</td>
+							<td align="right"><?=rupiah($t_nilai_rekomendasi)?></td>
+							<td colspan="3">&nbsp;</td>
+						</tr>
+					</tfoot>
 					</table>
 				</div>
 			</div>
@@ -378,71 +305,90 @@ $list_tahun = array(
 </section>
 <div id="activator"></div>
 <script type="text/javascript">
-	var oTable;
-	$(document).ready(function () {
-		const Toast = Swal.mixin({
-			toast: true,
-			position: 'bottom-end',
-			showConfirmButton: false,
-			timer: 3000
-		});
+var oTable;
+$(document).ready(function () {
+    $('.select2').select2({
+        width: '100%'
+    });
 
-		$('.select2').select2();
+    $('#tanggal_awal').datetimepicker({ format: 'Y-MM-DD' });
+    $('#tanggal_akhir').datetimepicker({ format: 'Y-MM-DD' });
 
-		$('#tanggal_awal').datetimepicker({
-			format: 'Y-MM-DD'
-		});
-		$('#tanggal_akhir').datetimepicker({
-			format: 'Y-MM-DD'
-		});
+    oTable = $("#datatable").DataTable({
+        "dom": '<"dt-buttons"Bfli>rtp',
+        "responsive": true,
+        "autoWidth": false,
+        "fixedHeader": true,
+        "buttons": [
+            'colvis',
+            'copyHtml5',
+            'csvHtml5',
+            'excelHtml5',
+            'print'
+        ]
+    });
 
-		$('.swalDefaultSuccess').click(function() {
-			Toast.fire({
-				icon: 'success',
-				title: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr.'
-			})
-		});
+    function submitFilterPemantauan() {
+        $.blockUI({
+            message: '<div style="padding:10px 16px;font-weight:600;"><i class="fas fa-spinner fa-spin mr-2"></i>Memuat data...</div>',
+            css: { border: 'none', backgroundColor: '#131d6a', borderRadius: '10px', opacity: 0.9, color: '#fff' }
+        });
+        $('#form-filter-pemantauan')[0].submit();
+    }
 
-		oTable = $("#datatable").dataTable({
-			"dom": '<"dt-buttons"Bfli>rtp',
-			"responsive": true,
-			"autoWidth": false,
-			"fixedHeader": true,
-			"buttons": [
-				'colvis',
-				'copyHtml5',
-				'csvHtml5',
-				'excelHtml5',
-			// 'pdfHtml5',
-				'print'
-				],
-		});
+    // 1. Ganti Tahun -> reset LHP ke ALL lalu langsung muat ulang tabel & daftar LHP tahun tsb
+    $('#tahun').on('change', function() {
+        $('#eksternal_id').val('ALL');
+        submitFilterPemantauan();
+    });
 
-		$('#eselon').on('change', function() {
-			var esselon_id = $(this).val();
-			var html = '<option value="ALL">Pilih Semua</option>';
-			$.ajax({
-				type: "POST",
-				url : "<?php echo site_url('/tlhp/eksternal/get_satker')?>",
-				dataType: "json",
-				data: {esselon_id: esselon_id},
-				success: function(json){
-					$.each(json, function(i, value) {
-						html +='<option value="'+value.id+'">'+value.nama+'</option>';
-					});
-					$('#satker').html(html);
-				},
-			});
-		});
+    // 2. Ganti Eselon I -> reset Satker ke ALL lalu langsung muat ulang tabel & daftar Satker
+    $('#eselon').on('change', function() {
+        $('#satker').val('ALL');
+        submitFilterPemantauan();
+    });
 
-		$('body').on('change', '.cb-tanggal-tl', function() {
-			if (this.checked) {
-				$("#tanggal_tindaklanjut").val("");
-				$(".tanggal_tindaklanjut").removeAttr("readonly");
-			} else {
-				$("#tanggal_tindaklanjut").val("ALL");
-				$(".tanggal_tindaklanjut").attr("readonly", "readonly");
-			}
-		});
-	});
+    // 3. Ganti LHP, Satker, Informasi Data TL, atau Status TL -> langsung muat ulang tabel
+    $('#eksternal_id, #satker, #status_tl2, #status_tl').on('change', function() {
+        submitFilterPemantauan();
+    });
+
+    // 4. Multi-select Status Rekomendasi ITJEN -> muat ulang saat dropdown ditutup jika pilihan berubah
+    var initialStatus = JSON.stringify($('#status').val() || []);
+    $('#status').on('select2:close', function() {
+        var currentStatus = JSON.stringify($(this).val() || []);
+        if (currentStatus !== initialStatus) {
+            submitFilterPemantauan();
+        }
+    });
+
+    // 5. Modal rincian data (event delegation, aman di semua halaman DataTables)
+    $('body').on('click', '.action-detail-tindaklanjut-modal', function(e) {
+        e.preventDefault();
+        var id = $(this).data('id');
+        $.ajax({
+            url: '<?= site_url("tlhp/eksternal/rekomendasi_satker_detail") ?>/' + id,
+            dataType: 'html',
+            beforeSend: function() {
+                $.blockUI({ css: { border: 'none', backgroundColor: '#000', '-webkit-border-radius': '10px', '-moz-border-radius': '10px', opacity: .5, color: '#fff' } });
+            },
+            success: function(data) {
+                setTimeout(function() {
+                    $.unblockUI();
+                    $('#activator').html(data);
+                }, 300);
+            }
+        });
+    });
+
+    $('body').on('change', '.cb-tanggal-tl', function() {
+        if (this.checked) {
+            $("#tanggal_tindaklanjut").val("");
+            $(".tanggal_tindaklanjut").removeAttr("readonly");
+        } else {
+            $("#tanggal_tindaklanjut").val("ALL");
+            $(".tanggal_tindaklanjut").attr("readonly", "readonly");
+        }
+    });
+});
 </script>
