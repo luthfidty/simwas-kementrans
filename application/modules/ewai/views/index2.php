@@ -357,13 +357,10 @@
 
 	/* Mobile (Small devices, less than 768px) */
 	@media only screen and (max-width: 767px) {
-		#floatmenu {
-			display: block;
-		}
-
-		.card-img-top {
-			height: 120px !important;
-			object-fit: cover;
+		#floatmenu { display: block; }
+		.card-img-top { height: 120px !important; object-fit: cover; }
+		.info-container {
+			padding-bottom: 90px;
 		}
 	}
 
@@ -398,6 +395,51 @@
 	.breadcrumb-wrapper {
 		display: none;
 	}
+
+	.user-profile-header-banner img {
+    width: 100%;
+    object-fit: cover;
+}
+.info-value {
+    word-break: break-word;
+}
+
+@media only screen and (max-width: 575.98px) {
+    .profile-info {
+        margin-left: 0 !important;
+        width: 100%;
+    }
+    .profile-info h3 {
+        font-size: 1.25rem;
+        word-break: break-word;
+    }
+    .badge-container .nip-badge {
+        font-size: 13px !important;
+        padding: 7px 12px !important;
+        width: 100%;
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1.35;
+    }
+    /* Tumpuk Label di atas Value agar teks panjang tidak terpotong */
+    .info-row {
+        flex-direction: column;
+        margin-bottom: 10px;
+    }
+    .info-label {
+        width: 100%;
+        margin-right: 0 !important;
+        padding: 8px 14px;
+        font-size: 12px;
+        border-radius: 10px 10px 0 0;
+    }
+    .info-value {
+        width: 100%;
+        padding: 10px 14px;
+        font-size: 13.5px;
+        border-radius: 0 0 10px 10px;
+    }
+}
 </style>
 <div class="row">
     <div class="col-12">
@@ -410,25 +452,28 @@
             <img src="<?=$foto_user?>" alt="user image" class="d-block h-px-130 ms-0 ms-sm-4 rounded user-profile-img object-fit-cover">
           </div>
           <div class="flex-grow-1 mt-3 mt-sm-5">
-            <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start mx-4 flex-md-row flex-column gap-4">
-                <div class="profile-info ms-4">
-                    <h3 class="fw-bold text-uppercase mb-2"><?=$users->nama?></h3>
-                    <div class="badge-container mb-0">
-                        <div class="nip-badge text-uppercase w-100 px-5"><?=$users->nip?></div>
-                        <br>
-                        <div class="nip-badge text-uppercase w-100 px-5 mb-0"><?=$users->jabatan?></div>
-                    </div>
-                </div>  
+            <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start mx-3 mx-sm-4 flex-md-row flex-column gap-3">
+				<div class="profile-info ms-0 ms-sm-4 w-100">
+					<h3 class="fw-bold text-uppercase mb-2"><?= !empty($users->nama) ? $users->nama : '-' ?></h3>
+					<div class="badge-container mb-0">
+						<?php if (!empty(trim((string) $users->nip))): ?>
+							<div class="nip-badge text-uppercase w-100 px-3 px-sm-5"><?= $users->nip ?></div>
+						<?php endif; ?>
+						<?php if (!empty(trim((string) $users->jabatan))): ?>
+							<div class="nip-badge text-uppercase w-100 px-3 px-sm-5 mb-0"><?= $users->jabatan ?></div>
+						<?php endif; ?>
+					</div>
+				</div>  
                 <div class="card shadow-none mb-0 border-0 mt-5">
-                    <div class="card-body p-0">
-                        <!-- <div class="card-title header-elements">
+                    <!-- <div class="card-body p-0">
+                         <div class="card-title header-elements">
                             <h5 class="m-0 me-2 fs16"><i class="mdi mdi-timer-settings-outline mdi-24px mr-2"></i> Informasi Jam Pelajaran</h5>
                             <div class="card-title-elements ms-auto">
                                 <?=form_dropdown('tahun',$list_tahun,set_value('tahun',isset($tahun) ? $tahun : date('Y')),'', "id='tahun-diklat' class='form-select form-select-sm w-px-100'")?>
                             </div>
-                        </div> -->
+                        </div> 
                         <div id="content-diklat"></div>
-                    </div>
+                    </div> -->
                 </div>
             </div>
           </div>
@@ -438,78 +483,38 @@
   </div>
   
 <div class="row">
-    <div class="col-xl-8 col-lg-8 col-md-8">
+    <div class="col-12">
         <div class="info-container">
             <div class="info-row">
-                <div class="info-label me-2">PANGKAT/GOLONGAN</div>
-                <div class="info-value text-uppercase"><?=$users->golongan?> <?=$users->pangkat?></div>
-            </div>
-            <div class="info-row">
                 <div class="info-label me-2">SATUAN KERJA</div>
-                <div class="info-value text-uppercase"><?=$users->satker?></div>
+                <div class="info-value text-uppercase"><?= !empty($users->satker) ? $users->satker : '-' ?></div>
             </div>
             <div class="info-row">
-                <div class="info-label me-2">BATAS USIA PENSIUN</div>
-                <div class="info-value text-uppercase"><?php if ($users->bup != '') { echo $users->bup; } else { echo '-'; } ?></div>
+                <div class="info-label me-2">JABATAN</div>
+                <div class="info-value text-uppercase"><?= !empty($users->jabatan) ? $users->jabatan : '-' ?></div>
             </div>
             <div class="info-row">
-                <div class="info-label me-2">TANGGAL PERKIRAAN PENSIUN</div>
-                <div class="info-value text-uppercase"><?php if ($users->tmt_pensiun != '') { echo tanggal2($users->tmt_pensiun); } else { echo '-'; } ?></div>
+                <div class="info-label me-2">PANGKAT/GOLONGAN</div>
+                <div class="info-value">
+                    <?php
+                    $gol_pangkat = array_filter([
+                        !empty($users->pangkat) ? trim($users->pangkat) : '',
+                        !empty($users->golongan) ? trim($users->golongan) : '',
+                    ]);
+                    echo !empty($gol_pangkat) ? implode(' - ', $gol_pangkat) : '-';
+                    ?>
+                </div>
             </div>
             <div class="info-row">
-                <div class="info-label me-2">TMT KGB BERIKUTNYA</div>
-                <div class="info-value text-uppercase">
-					<?php 
-					if ($kgb) {
-						?>
-						<?=tanggal2($kgb->next_tmt)?>
-						<?php
-					} else {
-						echo '-';
-					}
-					?>
-				</div>
-            </div>
-			<?php 
-			if ($kgb->next_gaji > 0) {
-				?>
-				<div class="info-row">
-					<div class="info-label me-2" style="background:transparent;">&nbsp;</div>
-					<div class="info-value text-uppercase">
-						<?=rupiah2($kgb->next_gaji)?>
-					</div>
-				</div>
-				<?php
-			}
-			?>
-			<div class="info-row">
-                <div class="info-label me-2">PENGHARGAAN</div>
-                <div class="info-value text-uppercase">
-					<?php 
-					if ($penghargaan) {
-						if (COUNT($penghargaan) > 1) {
-							echo '<ul class="mb-0 ps-3">';
-							foreach ($penghargaan as $row) {
-								echo '<li>'.$row->nama_penghargaan . ' (' . $row->tahun . ')</li>';
-							}
-							echo '</ul>';
-						} else {
-							foreach ($penghargaan as $row) {
-								echo $row->nama_penghargaan . ' (' . $row->tahun . ')';
-							}
-						}
-					} else {
-						echo '-';
-					}
-					?>
-				</div>
+                <div class="info-label me-2">EMAIL</div>
+                <div class="info-value"><?= !empty($users->email) ? $users->email : '-' ?></div>
             </div>
         </div>
       </div>
-      <div class="col-xl-4 col-lg-4 col-md-4">
+      <!-- <div class="col-xl-4 col-lg-4 col-md-4">
         <h5 class="p-0 fs16 ffSystemUi fw600 mb-3"><i class="fa fa-bell text-danger me-2"></i>Announcement</h5>
 		<hr class="mt-0">
-        <div id="content-announcement"></div>
+        <div id="content-announcement"></div> -->
 
 		<?php
 		if ($summary_jabatan) {
