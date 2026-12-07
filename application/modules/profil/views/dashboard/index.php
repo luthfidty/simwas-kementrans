@@ -1356,9 +1356,11 @@ if ($users->foto == '0' || $users->foto == '') {
                     <button type="button" class="tlrhp-tab-btn" data-kategori="internal">Internal</button>
                     <button type="button" class="tlrhp-tab-btn" data-kategori="eksternal_bpkp">BPKP</button>
                 </div>
-                <a href="<?= site_url('tlhp') ?>" class="home-link-more">
-                    Lebih Lanjut <i class="fas fa-arrow-right"></i>
-                </a>
+                <?php if ($this->auth->has_permission('Tlhp.Tlhp.Index')) : ?>
+					<a href="<?= site_url('tlhp') ?>" id="home-tlrhp-more" class="home-link-more">
+						Lebih Lanjut <i class="fas fa-arrow-right"></i>
+					</a>
+				<?php endif; ?>
             </div>
         </div>
 
@@ -1470,9 +1472,9 @@ if ($users->foto == '0' || $users->foto == '') {
                             <span style="font-size: 13px; font-weight: 700; color: #475569;" id="tl-total-rp">Rp 0</span>
                         </div>
                     </div>
-                    <a href="<?= site_url('tlhp/tlhp/bpk') ?>" id="tl-detail-btn" class="btn btn-sm font-weight-bold px-3" style="background: #102a4a; color: #ffffff; border-radius: 7px;">
+                    <!-- <a href="<?= site_url('tlhp/tlhp/bpk') ?>" id="tl-detail-btn" class="btn btn-sm font-weight-bold px-3" style="background: #102a4a; color: #ffffff; border-radius: 7px;">
                         <i class="fas fa-search mr-1"></i> Lihat Seluruh Rincian
-                    </a>
+                    </a> -->
                 </div>
             </div>
         </div>
@@ -2453,24 +2455,49 @@ function loadHomeMoneva(params) {
             var $minggu = $('#home-moneva-minggu').empty();
             var $tahun  = $('#home-moneva-tahun').empty();
 
-            (f.list_bulan || []).forEach(function(item) {
-                $bulan.append($('<option>', { value: item.value, text: item.label, selected: String(item.value) === String(f.bulan) }));
-            });
-            (f.list_minggu || []).forEach(function(item) {
-                $minggu.append($('<option>', { value: item.value, text: item.label, selected: String(item.value) === String(f.minggu) }));
-            });
+            if (f.list_bulan && f.list_bulan.length > 0) {
+                f.list_bulan.forEach(function(item) {
+                    $bulan.append($('<option>', {
+                        value: item.value,
+                        text: item.label,
+                        selected: parseInt(item.value, 10) === parseInt(f.bulan, 10)
+                    }));
+                });
+            } else {
+                $bulan.append($('<option>', { value: '', text: 'Belum ada bulan', disabled: true, selected: true }));
+            }
+
+            if (f.list_minggu && f.list_minggu.length > 0) {
+                f.list_minggu.forEach(function(item) {
+                    $minggu.append($('<option>', {
+                        value: item.value,
+                        text: item.label,
+                        selected: String(item.value) === String(f.minggu)
+                    }));
+                });
+            } else {
+                $minggu.append($('<option>', { value: '', text: 'Belum ada data periode', disabled: true, selected: true }));
+            }
+
             (f.list_tahun || []).forEach(function(yr) {
-                $tahun.append($('<option>', { value: yr, text: yr, selected: String(yr) === String(f.tahun) }));
+                $tahun.append($('<option>', {
+                    value: yr,
+                    text: yr,
+                    selected: String(yr) === String(f.tahun)
+                }));
             });
 
             // Isi 4 kartu KPI
             var s = res.summary;
+            var devVal = parseFloat(s.total_deviasi_persen) || 0;
             $('#mv-total-pagu').text(formatRupiah(s.total_pagu, false));
             $('#mv-total-rencana').text(formatRupiah(s.total_rencana, false));
-            $('#mv-rencana-persen').text((s.total_rencana_persen || 0).toFixed(2) + '%');
+            $('#mv-rencana-persen').text((parseFloat(s.total_rencana_persen) || 0).toFixed(2) + '%');
             $('#mv-total-realisasi').text(formatRupiah(s.total_realisasi, false));
-            $('#mv-realisasi-persen').text((s.total_realisasi_persen || 0).toFixed(2) + '%');
-            $('#mv-total-deviasi').text((s.total_deviasi_persen || 0).toFixed(2) + '%');
+            $('#mv-realisasi-persen').text((parseFloat(s.total_realisasi_persen) || 0).toFixed(2) + '%');
+            $('#mv-total-deviasi')
+                .text((devVal > 0 ? '+' : '') + devVal.toFixed(2) + '%')
+                .css('color', devVal >= 0 ? '#047857' : '#dc2626');
 
             // Render 4 Grafik Cincin Eselon I via Highcharts
             var $ukesWrap = $('#home-moneva-ukes').empty();

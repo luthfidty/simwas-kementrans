@@ -1221,6 +1221,12 @@ class Dashboard extends Cms_Controller {
 
 	public function moneva_summary()
     {
+        if (!$this->input->is_ajax_request() && stripos((string) $this->input->get_request_header('Accept', true), 'text/html') !== false) {
+            $this->session->keep_flashdata('message');
+            redirect('profil/dashboard');
+            return;
+        }
+
         $this->output->set_content_type('application/json');
 
         $tahun  = $this->input->get('tahun', true);
@@ -1279,6 +1285,12 @@ class Dashboard extends Cms_Controller {
 
     public function tlrhp_summary()
     {
+        if (!$this->input->is_ajax_request() && stripos((string) $this->input->get_request_header('Accept', true), 'text/html') !== false) {
+            $this->session->keep_flashdata('message');
+            redirect('profil/dashboard');
+            return;
+        }
+
         $this->output->set_content_type('application/json');
         $kategori = strtolower((string) $this->input->get('kategori', true));
         if ($kategori === '') {
