@@ -755,6 +755,11 @@ if (empty($users) || $users->foto == '0' || $users->foto == '') {
                         $show = false;
                     }
 
+                    // Sembunyikan menu Pegawai (Akses Daftar Hadir) khusus di modul Parameter
+                    if (strtolower((string) $this->uri->segment(1)) === 'parameter' && strtolower(trim((string) $kat['caption'])) === 'pegawai') {
+                        $show = false;
+                    }
+
                     if ($this->auth->role_id() == 20 && $kat['caption'] == 'Dashboard') {
                     } else {
                         if ($show == true) {
