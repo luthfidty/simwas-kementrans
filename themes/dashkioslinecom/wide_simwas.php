@@ -1,5 +1,5 @@
 <?php echo theme_view('header_simwas_wide');?>
-<?php echo theme_view('sidebar_simwas');?>	
+<?php if (empty($hide_sidebar)) { echo theme_view('sidebar_simwas'); } ?>
 <section class="content">
 	<div class="container-fluid">
 		<?php echo Template::message();?>

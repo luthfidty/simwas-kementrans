@@ -447,7 +447,8 @@ if ($cek_user_verifikasi)
                             $hdr_seg2 = strtolower((string) $this->uri->segment(2));
                             $hdr_seg3 = strtolower((string) $this->uri->segment(3));
                             $is_tlrhp_portal = ($hdr_seg1 === 'tlhp' && ($hdr_seg2 === '' || $hdr_seg2 === 'index' || ($hdr_seg2 === 'tlhp' && ($hdr_seg3 === '' || $hdr_seg3 === 'index'))));
-                            if (($hdr_seg1 == 'profil' && $hdr_seg2 == 'dashboard') || $hdr_seg1 == 'board' || $is_tlrhp_portal) {
+							$is_audit_mt     = ($hdr_seg1 === 'audit' && $hdr_seg3 === 'maintenance');
+							if (($hdr_seg1 == 'profil' && $hdr_seg2 == 'dashboard') || $hdr_seg1 == 'board' || $is_tlrhp_portal || $is_audit_mt || !empty($hide_sidebar)) {
                                     ?>
                                     <li class="nav-item">
                                             <img src="<?php echo base_url(); ?>uploads/logo-kementrans.png" class="brand-image mr-1 mt-1" style="margin-top: 0px;width:40px;">
@@ -523,7 +524,7 @@ if ($cek_user_verifikasi)
                 // ==========================================
                 foreach ($module_menu as $menu) {
 					// Sembunyikan e-BMN, Audit, dan Renval dari header.
-					if (in_array(strtolower($menu->name), array('ebmn', 'audit', 'pepka'), true)) {
+					if (in_array(strtolower($menu->name), array('ebmn', 'pepka'), true)) {
 						continue;
 					}
 

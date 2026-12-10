@@ -136,9 +136,19 @@ class Base_Controller extends MX_Controller
             $this->requested_page = $this->session->userdata('requested_page');
         }
 
+        // [UNDER MAINTENANCE] Alihkan seluruh URL modul Audit ke halaman maintenance
+        $audit_seg1 = strtolower((string) $this->uri->segment(1));
+        $audit_uri  = strtolower(trim((string) $this->uri->uri_string(), '/'));
+        if ($audit_seg1 === 'audit' && $audit_uri !== 'audit/audit/maintenance') {
+            $this->load->helper('url');
+            redirect('audit/audit/maintenance');
+            exit;
+        }
+
         // After-Controller Constructor Event
         $controllerClass = get_class($this);
         Events::trigger('after_controller_constructor', $controllerClass);
+
     }
 
     /**

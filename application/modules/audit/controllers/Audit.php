@@ -17,16 +17,26 @@ class Audit extends Cms_Controller {
 		$this->load->model('ebmn/bmn_model', null, true);
 	}
 
-	public function index()
-	{
-		Template::redirect('audit/manajemen/pelaksanaan');
-		// $this->view();
-		// if (date('Y-m-d') == '2025-01-02') {
-		// 	$this->view();
-		// } else {
-		// 	Template::redirect('profil/dashboard');
-		// }
-	}
+    public function index()
+    {
+        redirect('audit/audit/maintenance');
+        return;
+                // Sementara dialihkan ke halaman maintenance (aktifkan kembali baris di bawah jika sudah siap)
+                // Template::redirect('audit/manajemen/pelaksanaan');
+    }
+
+    public function maintenance()
+    {
+        if (!$this->auth->is_logged_in()) {
+            redirect('login');
+            return;
+        }
+
+        Template::set('hide_sidebar', true);
+        Template::set('toolbar_title', 'SIMWAS Audit - Under Maintenance');
+        Template::render('wide_simwas');
+    }
+
 
 	public function view()
 	{

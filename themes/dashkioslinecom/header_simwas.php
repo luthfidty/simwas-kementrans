@@ -443,10 +443,11 @@ if ($cek_user_verifikasi)
                 // 1. TAMPILKAN SEMUA MENU NORMAL
                 // ==========================================
                 foreach ($module_menu as $menu) {
-					// Sembunyikan e-BMN, Audit, dan Renval dari header.
-					if (in_array(strtolower($menu->name), array('ebmn', 'audit', 'pepka'), true)) {
+					// Sembunyikan e-BMN dan Renval dari header (Audit ditampilkan dengan halaman Under Maintenance).
+					if (in_array(strtolower($menu->name), array('ebmn', 'pepka'), true)) {
 						continue;
 					}
+
 
                     $active = ($segment == strtolower($menu->name)) ? 'active' : '';
                     $url = (strtolower($menu->name) == 'dashboard') ? site_url().''.strtolower($menu->name).'/dashboard/tlhp_bpk' : site_url().''.strtolower($menu->name);

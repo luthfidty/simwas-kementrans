@@ -1060,9 +1060,10 @@ $menu_content     = $this->uri->segment(4);
                       // 1. Menu Modul Normal (sembunyikan ebmn, audit, pepka)
                       if (is_array($module_menu) && $this->auth->role_id() != 20) {
                           foreach ($module_menu as $menu) {
-                              if (in_array(strtolower($menu->name), array('ebmn', 'audit', 'pepka'), true)) {
-                                  continue;
-                              }
+                              if (in_array(strtolower($menu->name), array('ebmn', 'pepka'), true)) {
+                                    continue;
+                                }
+
                               $active = ($segment == strtolower($menu->name)) ? 'active' : '';
                               $url = (strtolower($menu->name) == 'dashboard')
                                   ? site_url() . strtolower($menu->name) . '/dashboard/tlhp_bpk'
@@ -1185,7 +1186,7 @@ $bm_show_home  = !in_array((int) $this->session->userdata('role_id'), $bm_hide_h
     if (is_array($module_menu) && $this->auth->role_id() != 20) {
         foreach ($module_menu as $m) {
             $mName = strtolower($m->name);
-            if (!in_array($mName, array('parameter', 'tlhp', 'ewai'), true)) {
+            if (!in_array($mName, array('parameter', 'tlhp', 'audit', 'ewai'), true)) {
                 continue;
             }
             $mActive  = ($bm_segment == $mName) ? 'active' : '';

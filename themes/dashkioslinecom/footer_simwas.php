@@ -132,9 +132,10 @@ $show_home       = !in_array((int) $this->session->userdata('role_id'), $hide_ho
         if (is_array($module_menu) && $this->auth->role_id() != 20) {
             foreach ($module_menu as $menu) {
                 $mName = strtolower($menu->name);
-                if (!in_array($mName, array('parameter', 'tlhp', 'ewai'), true)) {
+                if (!in_array($mName, array('parameter', 'tlhp', 'audit', 'ewai'), true)) {
                     continue;
                 }
+
                 $active  = ($segment == $mName) ? 'active' : '';
                 $caption = ($mName == 'tlhp') ? 'TLRHP' : $menu->caption;
         ?>
