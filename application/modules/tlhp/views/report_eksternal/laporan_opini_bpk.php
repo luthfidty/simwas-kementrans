@@ -104,29 +104,32 @@ if ($this->auth->role_id() == 1)
 								}
 								?>
 							</tr>
-							<tr>
-								<td>Opini</td>
-								<?php
-								foreach ($result as $row) {
-									?>
-									<td align="center" class="ubah-opini" id="<?=$row->id?>" title="Lihat Detail"><b class="fcgreen"><?=$row->opini?></b></td>
-									<?php
-								}
-								?>
-							</tr>
-							<!-- <tr>
-								<td>&nbsp;</td>
-								<?php
-								foreach ($result as $row) {
-									?>
-									<td align="center">
-										<button type="button" class="btn btn-default btn-xs ubah-opini" id="<?=$row->id?>" title="Manage Opini BPK"><i class="fa fa-pencil"></i></button>
-										<button type="button" class="btn btn-default btn-xs hapus-opini" id="<?=$row->id?>" title="Hapus Opini BPK"><i class="fa fa-times"></i></button>
-									</td>
-									<?php
-								}
-								?>
-							</tr> -->
+							                                                        <tr>
+                                                                <td>Opini</td>
+                                                                <?php
+                                                                foreach ($result as $row) {
+                                                                        ?>
+                                                                        <td align="center" <?= ($this->auth->role_id() == 1) ? 'class="ubah-opini" id="' . $row->id . '" style="cursor:pointer;" title="Klik untuk Ubah"' : '' ?>><b class="fcgreen"><?=$row->opini?></b></td>
+                                                                        <?php
+                                                                }
+                                                                ?>
+                                                        </tr>
+                                                        <?php if ($this->auth->role_id() == 1) { ?>
+                                                        <tr>
+                                                                <td>Aksi</td>
+                                                                <?php
+                                                                foreach ($result as $row) {
+                                                                        ?>
+                                                                        <td align="center" style="white-space: nowrap;">
+                                                                                <button type="button" class="btn bg-gradient-warning btn-xs ubah-opini" id="<?=$row->id?>" title="Ubah Opini BPK"><i class="fa fa-edit"></i> Ubah</button>
+                                                                                <button type="button" class="btn bg-gradient-danger btn-xs hapus-opini" id="<?=$row->id?>" title="Hapus Opini BPK"><i class="fa fa-times"></i> Hapus</button>
+                                                                        </td>
+                                                                        <?php
+                                                                }
+                                                                ?>
+                                                        </tr>
+                                                        <?php } ?>
+
 							<!-- <?php
 							$no = 1;
 							foreach ($result as $row) {

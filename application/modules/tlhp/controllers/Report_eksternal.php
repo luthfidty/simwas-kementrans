@@ -2074,7 +2074,7 @@ class Report_eksternal extends Cms_Controller {
 		}
 		else
 		{
-			$tahun         = date('Y');
+			$tahun         = date('');
 			$tanggal_awal  = date('Y-01-01');
 			$tanggal_akhir = date('Y-12-t');
 			$status        = 'ALL';
@@ -2405,17 +2405,17 @@ class Report_eksternal extends Cms_Controller {
 		$this->auth->restrict('Tlhp.Report_eksternal.Eksternal_capaian_1persen');
 		if ($this->input->post('cari'))
 		{
-			$eselon_id     = $this->input->post('eselon_id');
-			$eksternal_id  = $this->input->post('eksternal_id');
+			$eselon_id    = $this->input->post('eselon_id');
+			$eksternal_id = $this->input->post('eksternal_id');
 		}
 		else
 		{
-			if ($this->auth->role_id() == 11){
-				$eselon_id     = $this->audit_eksternal_model->cek_auditee($this->auth->user_id());
+			if ($this->auth->role_id() == 11) {
+				$eselon_id = $this->audit_eksternal_model->cek_auditee($this->auth->user_id());
 			} else {
-				$eselon_id     = 'ALL';
+				$eselon_id = 'ALL';
 			}
-			$eksternal_id  = '';
+			$eksternal_id = '';
 		}
 
 		$unit_id = $this->audit_eksternal_model->cek_auditee($this->auth->user_id());
@@ -2426,19 +2426,20 @@ class Report_eksternal extends Cms_Controller {
 		$lhp = $this->db->get()->row();
 		if ($lhp)
 		{
-			$tahun = $lhp->tahun_anggaran;
+			$tahun = !empty($lhp->tahun_anggaran) ? $lhp->tahun_anggaran : $lhp->tahun_audit;
 		}
 		else
 		{
 			$tahun = null;
 		}
 
+		// 1. Ambil daftar Unit Kerja (Eselon I) yang memiliki data LHP
 		$this->db->select("e.*", false);
 		$this->db->from("z_audit_eksternal a");
-		$this->db->join("z_audit_eksternal_temuan b","a.id = b.eksternal_id AND b.deleted = 0","LEFT");
-		$this->db->join("z_audit_eksternal_satker_rekomendasi c","a.id = c.eksternal_id AND c.deleted = 0","LEFT");
-		$this->db->join("z_manajemen_auditee d","c.satker_id = d.id","LEFT");
-		$this->db->join("z_manajemen_auditee e","d.esselon_id = e.id","LEFT");
+		$this->db->join("z_audit_eksternal_temuan b", "a.id = b.eksternal_id AND b.deleted = 0", "LEFT");
+		$this->db->join("z_audit_eksternal_satker_rekomendasi c", "a.id = c.eksternal_id AND c.deleted = 0", "LEFT");
+		$this->db->join("z_manajemen_auditee d", "c.satker_id = d.id", "LEFT");
+		$this->db->join("z_manajemen_auditee e", "d.esselon_id = e.id", "LEFT");
 		$this->db->where("a.deleted", 0);
 		if ($this->auth->role_id() == 11) {
 			$this->db->where("d.esselon_id", $unit_id);
@@ -2447,20 +2448,47 @@ class Report_eksternal extends Cms_Controller {
 		$this->db->group_by("e.id");
 		$query_unit_kerja = $this->db->get()->result();
 		$list_unit_kerja['ALL'] = 'Pilih Semua';
-		foreach ($query_unit_kerja as $row) { if ($row->id != '') { $list_unit_kerja[$row->id] = $row->kode; } }
+		foreach ($query_unit_kerja as $row) {
+			if ($row->id != '') {
+				$list_unit_kerja[$row->id] = $row->kode;
+			}
+		}
 		Template::set('list_unit_kerja', $list_unit_kerja);
 
+		// 2. Ambil daftar LHP sesuai Unit Kerja ($eselon_id) yang dipilih
 		$list_lhp[''] = 'Pilih LHP';
-		$query_lhp = $this->db->query("SELECT * FROM z_audit_eksternal WHERE deleted = 0 AND judul LIKE '%LK%' ORDER BY tahun_audit DESC")->result();
-		foreach ($query_lhp as $row) { $list_lhp[$row->id] = $row->judul; }
+		$this->db->select("a.id, a.judul, a.tahun_audit", false);
+		$this->db->from("z_audit_eksternal a");
+		$this->db->join("z_audit_eksternal_temuan b", "a.id = b.eksternal_id AND b.deleted = 0", "LEFT");
+		$this->db->join("z_audit_eksternal_satker_rekomendasi c", "a.id = c.eksternal_id AND c.deleted = 0", "LEFT");
+		$this->db->join("z_manajemen_auditee d", "c.satker_id = d.id", "LEFT");
+		$this->db->join("z_manajemen_auditee e", "d.esselon_id = e.id", "LEFT");
+		$this->db->where("a.deleted", 0);
+		$this->db->where("c.id IS NOT NULL", null, false); // Hanya LHP yang memiliki rekomendasi pada satker
+
+		if ($eselon_id != 'ALL' && $eselon_id != '') {
+			$this->db->where("e.id", $eselon_id);
+		} else if ($this->auth->role_id() == 11) {
+			$this->db->where("d.esselon_id", $unit_id);
+		}
+
+		$this->db->group_by("a.id");
+		$this->db->order_by("a.tahun_audit", "DESC");
+		$this->db->order_by("a.id", "DESC");
+		$query_lhp = $this->db->get()->result();
+
+		foreach ($query_lhp as $row) {
+			$list_lhp[$row->id] = $row->judul;
+		}
 		Template::set('list_lhp', $list_lhp);
 
+		// 3. Query untuk menampilkan baris tabel Unit Kerja
 		$this->db->select("e.*", false);
 		$this->db->from("z_audit_eksternal a");
-		$this->db->join("z_audit_eksternal_temuan b","a.id = b.eksternal_id AND b.deleted = 0","LEFT");
-		$this->db->join("z_audit_eksternal_satker_rekomendasi c","a.id = c.eksternal_id AND c.deleted = 0","LEFT");
-		$this->db->join("z_manajemen_auditee d","c.satker_id = d.id","LEFT");
-		$this->db->join("z_manajemen_auditee e","d.esselon_id = e.id","LEFT");
+		$this->db->join("z_audit_eksternal_temuan b", "a.id = b.eksternal_id AND b.deleted = 0", "LEFT");
+		$this->db->join("z_audit_eksternal_satker_rekomendasi c", "a.id = c.eksternal_id AND c.deleted = 0", "LEFT");
+		$this->db->join("z_manajemen_auditee d", "c.satker_id = d.id", "LEFT");
+		$this->db->join("z_manajemen_auditee e", "d.esselon_id = e.id", "LEFT");
 		$this->db->where("a.deleted", 0);
 		if ($eselon_id != 'ALL')
 		{
@@ -2486,9 +2514,60 @@ class Report_eksternal extends Cms_Controller {
 		Template::set('tahun', $tahun);
 		Template::set('eselon_id', $eselon_id);
 		Template::set('eksternal_id', $eksternal_id);
-		Template::set('toolbar_title','Rekap Laporan Capaian Target 1%');
+		Template::set('toolbar_title', 'Rekap Laporan Capaian Target 1%');
 		Template::render();
 	}
+
+	// Fungsi AJAX untuk memfilter dropdown LHP berdasarkan Unit Kerja yang dipilih
+	public function get_lhp_by_eselon()
+	{
+		$eselon_id = $this->input->post('eselon_id');
+		$unit_id   = $this->audit_eksternal_model->cek_auditee($this->auth->user_id());
+
+		$this->db->select("a.id, a.judul, a.tahun_audit", false);
+		$this->db->from("z_audit_eksternal a");
+		$this->db->join("z_audit_eksternal_temuan b", "a.id = b.eksternal_id AND b.deleted = 0", "LEFT");
+		$this->db->join("z_audit_eksternal_satker_rekomendasi c", "a.id = c.eksternal_id AND c.deleted = 0", "LEFT");
+		$this->db->join("z_manajemen_auditee d", "c.satker_id = d.id", "LEFT");
+		$this->db->join("z_manajemen_auditee e", "d.esselon_id = e.id", "LEFT");
+		$this->db->where("a.deleted", 0);
+		$this->db->where("c.id IS NOT NULL", null, false);
+
+		if ($eselon_id != 'ALL' && $eselon_id != '') {
+			$this->db->where("e.id", $eselon_id);
+		} else if ($this->auth->role_id() == 11) {
+			$this->db->where("d.esselon_id", $unit_id);
+		}
+
+		$this->db->group_by("a.id");
+		$this->db->order_by("a.tahun_audit", "DESC");
+		$this->db->order_by("a.id", "DESC");
+		$result = $this->db->get()->result();
+
+		echo json_encode($result);
+	}
+
+	public function get_lhp_by_tahun() {
+        $tahun = $this->input->post('tahun');
+        
+        $this->db->select("id, judul");
+        $this->db->from("z_audit_eksternal");
+        $this->db->where("deleted", 0);
+        
+        // Filter berdasarkan tahun jika tahun tidak kosong / bukan "Pilih Tahun"
+        if (!empty($tahun)) {
+            $this->db->where("tahun_audit", $tahun); 
+        }
+        
+        $this->db->order_by("id", "DESC");
+        $query = $this->db->get()->result();
+
+        if ($query) {
+            echo json_encode(['status' => 'success', 'data' => $query]);
+        } else {
+            echo json_encode(['status' => 'error', 'data' => []]);
+        }
+    }
 
 	public function eksternal_capaian_1persen_parameter()
 	{
@@ -2849,7 +2928,7 @@ class Report_eksternal extends Cms_Controller {
 		Template::set('result', $result);
 
 		Template::set('tahun', $tahun);
-		Template::set('toolbar_title','Daftar Perolehan Opini BPK atas Laporan Keuangan Kementerian Komunikasi dan Informatika');
+		Template::set('toolbar_title','Daftar Perolehan Opini BPK atas Laporan Keuangan Kementerian Transmigrasi');
 		Template::render();
 	}
 
@@ -2899,18 +2978,31 @@ class Report_eksternal extends Cms_Controller {
 		$detail = $this->db->get()->row();
 		Template::set('detail', $detail);
 
-		if ($this->input->post('submit'))
-		{
-			$id         = $this->input->post('id');
-			$tahun      = $this->input->post('tahun');
-			$opini      = $this->input->post('opini');
-			$keterangan = $this->input->post('keterangan');
+		                if ($this->input->post('submit'))
+                {
+                        $id         = $this->input->post('id');
+                        $tahun      = $this->input->post('tahun');
+                        $opini      = $this->input->post('opini');
+                        $keterangan = $this->input->post('keterangan');
 
-			$data = array(
-				"tahun"      => $tahun,
-				"opini"      => $opini,
-				"keterangan" => $keterangan,
-			);
+                        // Cegah duplikat tahun yang sama (kecuali baris yang sedang diedit)
+                        $this->db->from("z_audit_eksternal_opini_bpk");
+                        $this->db->where("tahun", $tahun);
+                        $this->db->where("deleted", 0);
+                        if ($id != '') {
+                                $this->db->where("id !=", $id);
+                        }
+                        if ($this->db->count_all_results() > 0) {
+                                Template::set_message('Data Opini BPK tahun ' . $tahun . ' sudah ada. Silakan ubah data tahun tersebut.', 'error');
+                                Template::redirect($this->module_path . $this->controller_path . '/laporan_opini_bpk');
+                        }
+
+                        $data = array(
+                                "tahun"      => $tahun,
+                                "opini"      => $opini,
+                                "keterangan" => $keterangan,
+                        );
+
 
 			if ($id != '')
 			{
