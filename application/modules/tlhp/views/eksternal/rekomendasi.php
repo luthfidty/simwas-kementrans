@@ -82,6 +82,10 @@
 		margin-top: 0;
 		margin-bottom: 0rem;
 	}
+
+	.dataTables_scrollHeadInner, .dataTables_scrollHeadInner table {
+		width: 100% !important;
+	}
 </style>
 <?php
 $list_status = array(
@@ -229,23 +233,30 @@ $list_status = array(
 											?> -->
 										</td>
 									</tr>
-									<?php
-										if (!empty($detail->sebab)) {
-										?>
-											<tr>
-												<td colspan="3"><?=$detail->sebab?></td>
-											</tr>
-										<?php
-										} else {
-										?>
-											<tr>
-												<td colspan="3" align="center">
-													<i class="fa fa-info-circle"></i> Sebab belum tersedia
-												</td>
-											</tr>
-										<?php
-										}
-									?>
+									                                                                        <?php
+                                                                                if (!empty($detail->sebab) || !empty($detail->kode_penyebab)) {
+                                                                                ?>
+                                                                                        <tr>
+                                                                                                <td colspan="3">
+                                                                                                        <?php if (!empty($detail->kode_penyebab)) { ?>
+                                                                                                                <div class="mb-2">
+                                                                                                                        <span class="badge badge-info">Kode Penyebab: <?= htmlspecialchars($detail->kode_penyebab) ?><?= !empty($detail->penyebab_nama) ? ' - ' . htmlspecialchars($detail->penyebab_nama) : '' ?></span>
+                                                                                                                </div>
+                                                                                                        <?php } ?>
+                                                                                                        <?= $detail->sebab ?>
+                                                                                                </td>
+                                                                                        </tr>
+                                                                                <?php
+                                                                                } else {
+                                                                                ?>
+                                                                                        <tr>
+                                                                                                <td colspan="3" align="center">
+                                                                                                        <i class="fa fa-info-circle"></i> Sebab belum tersedia
+                                                                                                </td>
+                                                                                        </tr>
+                                                                                <?php
+                                                                                }
+                                                                        ?>
 									<tr style="background:#f2f2f2;">
 										<td colspan="2"><i class="fa fa-angle-double-right"></i> Akibat</td>
 										<td width="10%" align="center">
@@ -581,7 +592,7 @@ $list_status = array(
 															$(document).ready(function () {
 																$('.action-detail-rekomendasi-eselon-<?=$row_rekomendasi->id?>').bind('click', function(e) {
 																	e.preventDefault();
-																	window.location.replace("<?php echo site_url();?>tlhp/eksternal/rekomendasi_satker/<?=base64_encode($detail->eksternal_id)?>/<?=base64_encode($detail->id)?>/<?=base64_encode($row->id)?>/<?=base64_encode($row_rekomendasi->eselon_id)?>");
+																	window.location.href = "<?php echo site_url();?>tlhp/eksternal/rekomendasi_satker/<?=base64_encode($detail->eksternal_id)?>/<?=base64_encode($detail->id)?>/<?=base64_encode($row->id)?>/<?=base64_encode($row_rekomendasi->eselon_id)?>";
 																});
 															});
 														</script>
@@ -627,7 +638,7 @@ $list_status = array(
 										$(document).ready(function () {
 											$('.action-detail-rekomendasi-satker-<?=$row->id?>').bind('click', function(e) {
 												e.preventDefault();
-												window.location.replace("<?php echo site_url();?>tlhp/eksternal/rekomendasi_satker/<?=base64_encode($detail->eksternal_id)?>/<?=base64_encode($detail->id)?>/<?=base64_encode($row->id)?>");
+												window.location.href = "<?php echo site_url();?>tlhp/eksternal/rekomendasi_satker/<?=base64_encode($detail->eksternal_id)?>/<?=base64_encode($detail->id)?>/<?=base64_encode($row->id)?>";
 											});
 										});
 									</script>
@@ -674,18 +685,19 @@ $list_status = array(
 
 		oTable = $("#datatable").dataTable({
 			"dom": '<"dt-buttons"Bfli>rtp',
-			"responsive": true,
+			"responsive": false, /* Matikan responsive agar tidak melipat */
+			"scrollX": true,     /* Tambahkan ini agar tabel bisa di-scroll ke kanan */
 			"autoWidth": false,
 			"fixedHeader": true,
 			"paging":   false,
+			"aaSorting": [],
 			"buttons": [
 				'colvis',
 				'copyHtml5',
 				'csvHtml5',
 				'excelHtml5',
-			// 'pdfHtml5',
 				'print'
-				],
+			],
 		});
 
 		$('.action-tambah').bind('click', function(e) {

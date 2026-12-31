@@ -165,7 +165,7 @@
 												?>
 													<tr>
 														<td align="center" class="countrow-kondisi"><?= $no++ ?></td>
-														<td><input type="hidden" name="kksa_id[]" value="<?= $row->id ?>" /><input type="hidden" name="kategori[]" value="<?= $row->kategori ?>" /><textarea name="deskripsi[]" class="form-control form-control-sm textarea" placeholder="Isian deskripsi..." required><?= $row->deskripsi ?></textarea></td>
+														<td><input type="hidden" name="kksa_id[]" value="<?= $row->id ?>" /><input type="hidden" name="kategori[]" value="<?= $row->kategori ?>" /><input type="hidden" name="kode_penyebab[]" value="" /><textarea name="deskripsi[]" class="form-control form-control-sm textarea" placeholder="Isian deskripsi..." required><?= $row->deskripsi ?></textarea></td>
 														<td><a class="btn btn-sm btn-danger action-delete-kondisi" href="#"><i class="fa fa-times"></i></a></td>
 													</tr>
 												<?php
@@ -193,7 +193,7 @@
 												?>
 													<tr>
 														<td align="center" class="countrow-kriteria"><?= $no++ ?></td>
-														<td><input type="hidden" name="kksa_id[]" value="<?= $row->id ?>" /><input type="hidden" name="kategori[]" value="<?= $row->kategori ?>" /><textarea name="deskripsi[]" class="form-control form-control-sm textarea" placeholder="Isian deskripsi..." required><?= $row->deskripsi ?></textarea></td>
+														<td><input type="hidden" name="kksa_id[]" value="<?= $row->id ?>" /><input type="hidden" name="kategori[]" value="<?= $row->kategori ?>" /><input type="hidden" name="kode_penyebab[]" value="" /><textarea name="deskripsi[]" class="form-control form-control-sm textarea" placeholder="Isian deskripsi..." required><?= $row->deskripsi ?></textarea></td>
 														<td><a class="btn btn-sm btn-danger action-delete-kriteria" href="#"><i class="fa fa-times"></i></a></td>
 													</tr>
 												<?php
@@ -221,7 +221,7 @@
 												?>
 													<tr>
 														<td align="center" class="countrow-sebab"><?= $no++ ?></td>
-														<td><input type="hidden" name="kksa_id[]" value="<?= $row->id ?>" /><input type="hidden" name="kategori[]" value="<?= $row->kategori ?>" /><textarea name="deskripsi[]" class="form-control form-control-sm textarea" placeholder="Isian deskripsi..." required><?= $row->deskripsi ?></textarea></td>
+														<td><input type="hidden" name="kksa_id[]" value="<?= $row->id ?>" /><input type="hidden" name="kategori[]" value="<?= $row->kategori ?>" /><?= form_dropdown('kode_penyebab[]', $list_penyebab, isset($row->kode_penyebab) ? $row->kode_penyebab : '', '', "class='form-control form-control-sm mb-2'") ?><textarea name="deskripsi[]" class="form-control form-control-sm textarea" placeholder="Isian deskripsi..." required><?= $row->deskripsi ?></textarea></td>
 														<td><a class="btn btn-sm btn-danger action-delete-sebab" href="#"><i class="fa fa-times"></i></a></td>
 													</tr>
 												<?php
@@ -249,7 +249,7 @@
 												?>
 													<tr>
 														<td align="center" class="countrow-akibat"><?= $no++ ?></td>
-														<td><input type="hidden" name="kksa_id[]" value="<?= $row->id ?>" /><input type="hidden" name="kategori[]" value="<?= $row->kategori ?>" /><textarea name="deskripsi[]" class="form-control form-control-sm textarea" placeholder="Isian deskripsi..." required><?= $row->deskripsi ?></textarea></td>
+														<td><input type="hidden" name="kksa_id[]" value="<?= $row->id ?>" /><input type="hidden" name="kategori[]" value="<?= $row->kategori ?>" /><input type="hidden" name="kode_penyebab[]" value="" /><textarea name="deskripsi[]" class="form-control form-control-sm textarea" placeholder="Isian deskripsi..." required><?= $row->deskripsi ?></textarea></td>
 														<td><a class="btn btn-sm btn-danger action-delete-akibat" href="#"><i class="fa fa-times"></i></a></td>
 													</tr>
 												<?php
@@ -368,7 +368,7 @@
 		$('.action-add-kondisi').bind('click', function(e) {
 			e.preventDefault();
 			var bcountKondisi = Math.floor(Math.random() * 500) + 1;
-			$('#form-kondisi table').append("<tr><td align='center' class='countrow-kondisi'>#</td><td><input type='hidden' name='kksa_id[]' value=''/><input type='hidden' name='kategori[]' value='KONDISI'/><textarea name='deskripsi[]' class='form-control form-control-sm textarea' placeholder='Isian deskripsi...' required></textarea></td><td><a class='btn btn-sm btn-danger action-delete-kondisi' href='#'><i class='fa fa-times'></i></a></td></tr>");
+			$('#form-kondisi table').append("<tr><td align='center' class='countrow-kondisi'>#</td><td><input type='hidden' name='kksa_id[]' value=''/><input type='hidden' name='kategori[]' value='KONDISI'/><input type='hidden' name='kode_penyebab[]' value=''/><textarea name='deskripsi[]' class='form-control form-control-sm textarea' placeholder='Isian deskripsi...' required></textarea></td><td><a class='btn btn-sm btn-danger action-delete-kondisi' href='#'><i class='fa fa-times'></i></a></td></tr>");
 			nomorKondisi();
 			tinymce.init({
 				selector: '.textarea',
@@ -388,7 +388,7 @@
 		$('.action-add-kriteria').bind('click', function(e) {
 			e.preventDefault();
 			var bcountKriteria = Math.floor(Math.random() * 500) + 1;
-			$('#form-kriteria table').append("<tr><td align='center' class='countrow-kriteria'>#</td><td><input type='hidden' name='kksa_id[]' value=''/><input type='hidden' name='kategori[]' value='KRITERIA'/><textarea name='deskripsi[]' class='form-control form-control-sm textarea' placeholder='Isian deskripsi...' required></textarea></td><td><a class='btn btn-sm btn-danger action-delete-kriteria' href='#'><i class='fa fa-times'></i></a></td></tr>");
+			$('#form-kriteria table').append("<tr><td align='center' class='countrow-kriteria'>#</td><td><input type='hidden' name='kksa_id[]' value=''/><input type='hidden' name='kategori[]' value='KRITERIA'/><input type='hidden' name='kode_penyebab[]' value=''/><textarea name='deskripsi[]' class='form-control form-control-sm textarea' placeholder='Isian deskripsi...' required></textarea></td><td><a class='btn btn-sm btn-danger action-delete-kriteria' href='#'><i class='fa fa-times'></i></a></td></tr>");
 			nomorKriteria();
 			tinymce.init({
 				selector: '.textarea',
@@ -408,7 +408,8 @@
 		$('.action-add-sebab').bind('click', function(e) {
 			e.preventDefault();
 			var bcountSebab = Math.floor(Math.random() * 500) + 1;
-			$('#form-sebab table').append("<tr><td align='center' class='countrow-sebab'>#</td><td><input type='hidden' name='kksa_id[]' value=''/><input type='hidden' name='kategori[]' value='SEBAB'/><textarea name='deskripsi[]' class='form-control form-control-sm textarea' placeholder='Isian deskripsi...' required></textarea></td><td><a class='btn btn-sm btn-danger action-delete-sebab' href='#'><i class='fa fa-times'></i></a></td></tr>");
+			var dropdownPenyebab = <?= json_encode(form_dropdown('kode_penyebab[]', $list_penyebab, '', '', "class='form-control form-control-sm mb-2'")) ?>;
+			$('#form-sebab table').append("<tr><td align='center' class='countrow-sebab'>#</td><td><input type='hidden' name='kksa_id[]' value=''/><input type='hidden' name='kategori[]' value='SEBAB'/>" + dropdownPenyebab + "<textarea name='deskripsi[]' class='form-control form-control-sm textarea' placeholder='Isian deskripsi...' required></textarea></td><td><a class='btn btn-sm btn-danger action-delete-sebab' href='#'><i class='fa fa-times'></i></a></td></tr>");
 			nomorSebab();
 			tinymce.init({
 				selector: '.textarea',
@@ -428,7 +429,7 @@
 		$('.action-add-akibat').bind('click', function(e) {
 			e.preventDefault();
 			var bcountAkibat = Math.floor(Math.random() * 500) + 1;
-			$('#form-akibat table').append("<tr><td align='center' class='countrow-akibat'>#</td><td><input type='hidden' name='kksa_id[]' value=''/><input type='hidden' name='kategori[]' value='AKIBAT'/><textarea name='deskripsi[]' class='form-control form-control-sm textarea' placeholder='Isian deskripsi...' required></textarea></td><td><a class='btn btn-sm btn-danger action-delete-akibat' href='#'><i class='fa fa-times'></i></a></td></tr>");
+			$('#form-akibat table').append("<tr><td align='center' class='countrow-akibat'>#</td><td><input type='hidden' name='kksa_id[]' value=''/><input type='hidden' name='kategori[]' value='AKIBAT'/><input type='hidden' name='kode_penyebab[]' value=''/><textarea name='deskripsi[]' class='form-control form-control-sm textarea' placeholder='Isian deskripsi...' required></textarea></td><td><a class='btn btn-sm btn-danger action-delete-akibat' href='#'><i class='fa fa-times'></i></a></td></tr>");
 			nomorAkibat();
 			tinymce.init({
 				selector: '.textarea',

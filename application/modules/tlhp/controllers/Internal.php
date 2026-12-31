@@ -1772,8 +1772,15 @@ class Internal extends Cms_Controller
 			Template::set('list_kelompok_sub_jenis', $list_kelompok_sub_jenis);
 		}
 		
-		Template::set('id', $id);
-		Template::set('internal_tlhp_id', $internal_tlhp_id);
+		$list_penyebab[''] = 'Pilih Kode Penyebab';
+        $query_penyebab = $this->db->query("SELECT * FROM z_parameter_pengawasan_penyebab WHERE deleted = 0 ORDER BY kode ASC")->result();
+        foreach ($query_penyebab as $row) {
+            $list_penyebab[$row->kode] = $row->kode . ' - ' . $row->keterangan;
+        }
+        Template::set('list_penyebab', $list_penyebab);
+
+        Template::set('id', $id);
+        Template::set('internal_tlhp_id', $internal_tlhp_id);
 		Template::set('toolbar_title', 'Manage Temuan Pemeriksaan');
 		Template::render();
 	}
@@ -2220,9 +2227,10 @@ class Internal extends Cms_Controller
 		$kode_kelompok_sub_jenis = $this->input->post('kode_kelompok_sub_jenis');
 		$judul 			         = $this->input->post('judul');
 		$kondisi                 = $this->input->post('kondisi');
-		$kriteria 			     = $this->input->post('kriteria');
-		$sebab 			         = $this->input->post('sebab');
-		$akibat 			     = $this->input->post('akibat');
+        $kriteria                            = $this->input->post('kriteria');
+        $kode_penyebab                   = $this->input->post('kode_penyebab');
+        $sebab                           = $this->input->post('sebab');
+        $akibat                              = $this->input->post('akibat');
 		$nilai                   = (float)str_replace('.', '', $this->input->post('nilai'));
 		$nilai_tgr               = (float)str_replace('.', '', $this->input->post('nilai_tgr'));
 		$nilai_nontgr            = (float)str_replace('.', '', $this->input->post('nilai_nontgr'));
@@ -2243,7 +2251,8 @@ class Internal extends Cms_Controller
 		if (trim($kondisi) != '') { $data['kondisi'] = $kondisi; }
 		if (trim($kriteria) != '') { $data['kriteria'] = $kriteria; }
 		if (trim($sebab) != '') { $data['sebab'] = $sebab; }
-		if (trim($akibat) != '') { $data['akibat'] = $akibat; }
+        if ($kode_penyebab !== null && $kode_penyebab !== '') { $data['kode_penyebab'] = $kode_penyebab; }
+        if (trim($akibat) != '') { $data['akibat'] = $akibat; }
 		
 		if ($id != '') {
 			$data['modified_by']       = $this->auth->user_id();
@@ -2272,80 +2281,93 @@ class Internal extends Cms_Controller
 		die(json_encode($result));
 	}
 	
-	public function save_lhp_temuan_kksa($internal_tlhp_temuan_id)
-	{
-		$this->auth->restrict('Tlhp.Internal.Lhp');
-		$kksa_id             = $this->input->post('kksa_id');
-		$kategori            = $this->input->post('kategori');
-		$internal_tlhp_id    = $this->input->post('internal_tlhp_id');
-		$deskripsi 			 = $this->input->post('deskripsi');
-		$jumlah_data		 = COUNT($deskripsi);
-		if ($jumlah_data > 0) {
-			
-			$this->db->select("*", false);
-			$this->db->from("z_audit_internal_tlhp_temuan_kksa");
-			$this->db->where("internal_tlhp_id", $internal_tlhp_id);
-			$this->db->where("internal_tlhp_temuan_id", $internal_tlhp_temuan_id);
-			$this->db->where("deleted", 0);
-			$cek = $this->db->get()->row();
-			if ($cek)
-			{
-				$data_delete['deleted'] = 1;
-				$this->db->where("internal_tlhp_id", $internal_tlhp_id);
-				$this->db->where("internal_tlhp_temuan_id", $internal_tlhp_temuan_id);
-				$hapus = $this->db->update("z_audit_internal_tlhp_temuan_kksa", $data_delete);
-				if ($hapus)
-				{
-					for ($a=0; $a < $jumlah_data; $a++)
-					{
-						$data = array(
-							"kategori" 			  	  => $kategori[$a],
-							"internal_tlhp_id" 		  => $internal_tlhp_id,
-							"internal_tlhp_temuan_id" => $internal_tlhp_temuan_id,
-							"deskripsi"           	  => $deskripsi[$a],
-						);
-						
-						if ($kksa_id[$a] != '')
-						{
-							$data['modified_by']       = $this->auth->user_id();
-							$data['modified_username'] = $this->auth->user_name();
-							$data['modified_on']       = date('Y-m-d H:i:s', time());
-							$data['deleted'] = 0;
-							$this->db->where("id", $kksa_id[$a]);
-							$this->db->update("z_audit_internal_tlhp_temuan_kksa", $data);
-						}
-						else
-						{
-							$data['created_by']       = $this->auth->user_id();
-							$data['created_username'] = $this->auth->user_name();
-							$data['created_on']       = date('Y-m-d H:i:s', time());
-							$this->audit_internal_tlhp_temuan_kksa_model->insert($data);
-						}
-					}
-				}
-			}
-			else
-			{
-				for ($a=0; $a < $jumlah_data; $a++)
-				{
-					$data[] = array(
-						"kategori" 			  	  => $kategori[$a],
-						"internal_tlhp_id" 	  	  => $internal_tlhp_id,
-						"internal_tlhp_temuan_id" => $internal_tlhp_temuan_id,
-						"deskripsi"           	  => $deskripsi[$a],
-						"created_by"          	  => $this->auth->user_id(),
-						"created_username"    	  => $this->auth->user_name(),
-						"created_on"          	  => date('Y-m-d H:i:s', time()),
-					);
-				}
-				$this->audit_internal_tlhp_temuan_kksa_model->insert_batch($data);
-			}
-			
-			return true;
-		} else {
-			return true;
-		}
-	}
+        public function save_lhp_temuan_kksa($internal_tlhp_temuan_id)
+        {
+                $this->auth->restrict('Tlhp.Internal.Lhp');
+                $kksa_id          = $this->input->post('kksa_id');
+                $kategori         = $this->input->post('kategori');
+                $kode_penyebab    = $this->input->post('kode_penyebab');
+                $internal_tlhp_id = $this->input->post('internal_tlhp_id');
+                $deskripsi        = $this->input->post('deskripsi');
+                $jumlah_data      = is_array($deskripsi) ? count($deskripsi) : 0;
+                if ($jumlah_data > 0) {
+
+                        $this->db->select("*", false);
+                        $this->db->from("z_audit_internal_tlhp_temuan_kksa");
+                        $this->db->where("internal_tlhp_id", $internal_tlhp_id);
+                        $this->db->where("internal_tlhp_temuan_id", $internal_tlhp_temuan_id);
+                        $this->db->where("deleted", 0);
+                        $cek = $this->db->get()->row();
+                        if ($cek)
+                        {
+                                $data_delete['deleted'] = 1;
+                                $this->db->where("internal_tlhp_id", $internal_tlhp_id);
+                                $this->db->where("internal_tlhp_temuan_id", $internal_tlhp_temuan_id);
+                                $hapus = $this->db->update("z_audit_internal_tlhp_temuan_kksa", $data_delete);
+                                if ($hapus)
+                                {
+                                        for ($a = 0; $a < $jumlah_data; $a++)
+                                        {
+                                                $kp = ($kategori[$a] == 'SEBAB' && isset($kode_penyebab[$a]) && $kode_penyebab[$a] !== '')
+                                                        ? $kode_penyebab[$a]
+                                                        : null;
+
+                                                $data = array(
+                                                        "kategori"                => $kategori[$a],
+                                                        "kode_penyebab"           => $kp,
+                                                        "internal_tlhp_id"        => $internal_tlhp_id,
+                                                        "internal_tlhp_temuan_id" => $internal_tlhp_temuan_id,
+                                                        "deskripsi"               => $deskripsi[$a],
+                                                );
+
+                                                if ($kksa_id[$a] != '')
+                                                {
+                                                        $data['modified_by']       = $this->auth->user_id();
+                                                        $data['modified_username'] = $this->auth->user_name();
+                                                        $data['modified_on']       = date('Y-m-d H:i:s', time());
+                                                        $data['deleted'] = 0;
+                                                        $this->db->where("id", $kksa_id[$a]);
+                                                        $this->db->update("z_audit_internal_tlhp_temuan_kksa", $data);
+                                                }
+                                                else
+                                                {
+                                                        $data['created_by']       = $this->auth->user_id();
+                                                        $data['created_username'] = $this->auth->user_name();
+                                                        $data['created_on']       = date('Y-m-d H:i:s', time());
+                                                        $this->audit_internal_tlhp_temuan_kksa_model->insert($data);
+                                                }
+                                        }
+                                }
+                        }
+                        else
+                        {
+                                for ($a = 0; $a < $jumlah_data; $a++)
+                                {
+                                        $kp = ($kategori[$a] == 'SEBAB' && isset($kode_penyebab[$a]) && $kode_penyebab[$a] !== '')
+                                                ? $kode_penyebab[$a]
+                                                : null;
+
+                                        $data[] = array(
+                                                "kategori"                => $kategori[$a],
+                                                "kode_penyebab"           => $kp,
+                                                "internal_tlhp_id"        => $internal_tlhp_id,
+                                                "internal_tlhp_temuan_id" => $internal_tlhp_temuan_id,
+                                                "deskripsi"               => $deskripsi[$a],
+                                                "created_by"              => $this->auth->user_id(),
+                                                "created_username"        => $this->auth->user_name(),
+                                                "created_on"              => date('Y-m-d H:i:s', time()),
+                                        );
+                                }
+                                $this->audit_internal_tlhp_temuan_kksa_model->insert_batch($data);
+                        }
+
+                        return true;
+                } else {
+                        return true;
+                }
+        }
+
+
 	
 	public function save_lhp_rekomendasi()
 	{

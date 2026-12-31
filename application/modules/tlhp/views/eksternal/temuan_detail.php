@@ -106,9 +106,15 @@ function custom_echo($x, $length)
 								<div class="tab-pane fade" id="kriteria" role="tabpanel" aria-labelledby="kriteria-tab">
 									<?= $detail->kriteria ?>
 								</div>
-								<div class="tab-pane fade" id="sebab" role="tabpanel" aria-labelledby="sebab-tab">
-									<?= $detail->sebab ?>
-								</div>
+								                                                                <div class="tab-pane fade" id="sebab" role="tabpanel" aria-labelledby="sebab-tab">
+                                                                        <?php if (!empty($detail->kode_penyebab)) { ?>
+                                                                                <div class="mb-2">
+                                                                                        <span class="badge badge-info">Kode Penyebab: <?= htmlspecialchars($detail->kode_penyebab) ?><?= !empty($detail->penyebab_nama) ? ' - ' . htmlspecialchars($detail->penyebab_nama) : '' ?></span>
+                                                                                </div>
+                                                                        <?php } ?>
+                                                                        <?= $detail->sebab ?>
+                                                                </div>
+
 								<div class="tab-pane fade" id="akibat" role="tabpanel" aria-labelledby="akibat-tab">
 									<?= $detail->akibat ?>
 								</div>

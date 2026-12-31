@@ -1291,7 +1291,7 @@ class Eksternal extends Cms_Controller
 		$this->db->join("z_audit_eksternal_satker_rekomendasi g", "a.id = g.eksternal_temuan_id AND f.id = g.rekomendasi_id AND g.deleted = 0", "LEFT");
 		$this->db->join("z_manajemen_auditee h", "g.satker_id = h.id AND h.deleted = 0", "LEFT");
 		$this->db->join("z_parameter_pengawasan_kelompok_temuan c", "a.kode_kelompok = c.kode AND c.kategori = 'EKSTERNAL' AND c.deleted = 0", "LEFT");
-		$this->db->join("z_parameter_pengawasan_kelompok_temuan_sub d", "a.kode_kelompok_sub = d.kode AND d.kategori = 'EKSTERNAL' AND d.deleted = 0", "LEFT");
+		$this->db->join("z_parameter_pengawasan_kelompok_temuan_sub d", "a.kode_kelompok = d.kode_kelompok AND a.kode_kelompok_sub = d.kode AND d.kategori = 'EKSTERNAL' AND d.deleted = 0", "LEFT");
 		$this->db->join("z_parameter_pengawasan_kelompok_temuan_jenis e", "a.kode_kelompok_sub_jenis = e.kode AND e.kategori = 'EKSTERNAL' AND e.deleted = 0", "LEFT");
 		$this->db->where("a.eksternal_id", $id);
 		$this->db->where("a.deleted", 0);
@@ -1424,10 +1424,11 @@ class Eksternal extends Cms_Controller
 		$eksternal_id        = base64_decode($this->uri->segment(4));
 		$eksternal_temuan_id = base64_decode($this->uri->segment(5));
 
-		$this->db->select("a.*, b.judul as judul_lhp", false);
-		$this->db->from("z_audit_eksternal_temuan a");
-		$this->db->join("z_audit_eksternal b", "a.eksternal_id = b.id", "LEFT");
-		$this->db->where("a.id", $eksternal_temuan_id);
+        $this->db->select("a.*, b.judul as judul_lhp, p.keterangan as penyebab_nama", false);
+        $this->db->from("z_audit_eksternal_temuan a");
+        $this->db->join("z_audit_eksternal b", "a.eksternal_id = b.id", "LEFT");
+        $this->db->join("z_parameter_pengawasan_penyebab p", "a.kode_penyebab = p.kode AND p.deleted = 0", "LEFT");
+        $this->db->where("a.id", $eksternal_temuan_id);
 		$detail = $this->db->get()->row();
 		Template::set('detail', $detail);
 
@@ -1522,6 +1523,14 @@ class Eksternal extends Cms_Controller
         }
         Template::set('list_kelompok_sub_jenis', $list_kelompok_sub_jenis);
         // --- AKHIR PERUBAHAN ---
+
+        $list_penyebab[''] = 'Pilih Kode Penyebab';
+        $query_penyebab = $this->db->query("SELECT * FROM z_parameter_pengawasan_penyebab WHERE deleted = 0 ORDER BY kode ASC")->result();
+        foreach ($query_penyebab as $row) {
+            $list_penyebab[$row->kode] = $row->kode . ' - ' . $row->keterangan;
+        }
+        Template::set('list_penyebab', $list_penyebab);
+
 
         if ($detail) {
             $list_kelompok_sub['0'] = 'Pilih Sub Kelompok Temuan';
@@ -1696,6 +1705,7 @@ class Eksternal extends Cms_Controller
         $eselon                  = $this->input->post('eselon');
         $kondisi                 = $this->input->post('kondisi');
         $kriteria                = $this->input->post('kriteria');
+        $kode_penyebab           = $this->input->post('kode_penyebab');
         $sebab                   = $this->input->post('sebab');
         $akibat                  = $this->input->post('akibat');
         $tipe                    = $this->input->post('tipe');
@@ -1729,6 +1739,7 @@ class Eksternal extends Cms_Controller
             "judul"                   => $judul,
             "kondisi"                 => $kondisi,
             "kriteria"                => $kriteria,
+            "kode_penyebab"           => ($kode_penyebab !== '' ? $kode_penyebab : null),
             "sebab"                   => $sebab,
             "akibat"                  => $akibat,
             "nilai"                   => $nilai,
@@ -2731,10 +2742,11 @@ class Eksternal extends Cms_Controller
 				$impeselon = "'" . implode("', '", $data['union']) . "'";
 			}
 		}
+        $this->db->select("a.*, b.tahun_audit, b.nomor as nomor_lhp, b.judul as judul_lhp, a.judul as judul_temuan, a.nilai as nilai_temuan, p.keterangan as penyebab_nama", false);
+        $this->db->from("z_audit_eksternal_temuan a");
+        $this->db->join("z_audit_eksternal b", "a.eksternal_id = b.id", "LEFT");
+        $this->db->join("z_parameter_pengawasan_penyebab p", "a.kode_penyebab = p.kode AND p.deleted = 0", "LEFT");
 
-		$this->db->select("a.*, b.tahun_audit, b.nomor as nomor_lhp, b.judul as judul_lhp, a.judul as judul_temuan, a.nilai as nilai_temuan", false);
-		$this->db->from("z_audit_eksternal_temuan a");
-		$this->db->join("z_audit_eksternal b", "a.eksternal_id = b.id", "LEFT");
 		$this->db->where("a.id", $temuan_id);
 		$this->db->where("a.eksternal_id", $eksternal_id);
 		$detail = $this->db->get()->row();

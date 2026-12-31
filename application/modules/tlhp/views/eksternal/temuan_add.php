@@ -156,40 +156,52 @@ $list_status_tgr = array(
 						<div class="form-group row">
 							<label class="col-sm-3 col-form-label">Unit Kerja</label>
 							<div class="col-sm-4">
-								<select id="jenis_unit" name="jenis_unit" class="form-control select2" style="width:100%">
+								<select name="jenis_unit" id="jenis_unit" class="form-control select2" style="width: 100%;">
 									<option value="">Pilih Unit</option>
-									<option value="pusat" <?= isset($detail->jenis_unit) && $detail->jenis_unit == 'pusat' ? 'selected' : '' ?>>Pusat</option>
-									<option value="daerah" <?= isset($detail->jenis_unit) && $detail->jenis_unit == 'daerah' ? 'selected' : '' ?>>Daerah</option>
+									<option value="pusat" <?= (isset($detail->jenis_unit) && $detail->jenis_unit == 'pusat') ? 'selected' : '' ?>>Pusat</option>
+									<option value="daerah" <?= (isset($detail->jenis_unit) && $detail->jenis_unit == 'daerah') ? 'selected' : '' ?>>Daerah</option>
 								</select>
 							</div>
 						</div>
 
-						<div id="wrap_provinsi" class="form-group row dnone">
+						<div id="wrap_provinsi" class="form-group row <?= (isset($detail->jenis_unit) && $detail->jenis_unit == 'daerah') ? '' : 'dnone' ?>">
 							<label class="col-sm-3 col-form-label">Provinsi</label>
 							<div class="col-sm-6">
-								<select id="provinsi" name="provinsi_id" class="form-control select2" style="width:100%">
-									<option value="">Pilih Provinsi</option>
+								<select id="provinsi" name="provinsi_id[]" class="form-control select2" multiple="multiple" data-placeholder="Pilih Provinsi" style="width:100%">
 								</select>
 							</div>
 						</div>
 
-						<div id="wrap_kabupaten" class="form-group row dnone">
+						<div id="wrap_kabupaten" class="form-group row <?= (isset($detail->jenis_unit) && $detail->jenis_unit == 'daerah') ? '' : 'dnone' ?>">
 							<label class="col-sm-3 col-form-label">Kabupaten</label>
 							<div class="col-sm-6">
-								<select id="kabupaten" name="kabupaten_id" class="form-control select2" style="width:100%">
-									<option value="">Pilih Kabupaten</option>
+								<select id="kabupaten" name="kabupaten_id[]" class="form-control select2" multiple="multiple" data-placeholder="Pilih Kabupaten" style="width:100%">
 								</select>
 							</div>
 						</div>
-
 						<hr style="border-top: 1px dashed #c1c1c1">
 							<div class="form-group row">
 								<label class="col-sm-3 col-form-label">Kategori</label>
 								<div class="col-sm-4">
+									<?php
+									// Daftar pilihan Kategori (Silakan tambah/ubah daftar di bawah ini sesuai kebutuhan)
+									$opsi_kategori = array(
+										'Belanja',
+										'Aset',
+										'SPI',
+										'Kepatuhan'
+									);
+
+									// Jika di database sudah ada kategori tersimpan yang belum ada di daftar atas, tetap tampilkan agar tidak hilang saat diedit
+									if (!empty($detail->tipe) && !in_array($detail->tipe, $opsi_kategori)) {
+										$opsi_kategori[] = $detail->tipe;
+									}
+									?>
 									<select id="tipe" name="tipe" class="form-control select2" style="width:100%">
 										<option value="">Pilih Kategori</option>
-										<option value="Barang" <?= isset($detail->tipe) && $detail->tipe == 'Barang' ? 'selected' : '' ?>>Barang</option>
-										<option value="Aset" <?= isset($detail->tipe) && $detail->tipe == 'Aset' ? 'selected' : '' ?>>Aset</option>
+										<?php foreach ($opsi_kategori as $kat) : ?>
+											<option value="<?= $kat ?>" <?= (isset($detail->tipe) && $detail->tipe == $kat) ? 'selected' : '' ?>><?= $kat ?></option>
+										<?php endforeach; ?>
 									</select>
 								</div>
 							</div>
@@ -199,36 +211,62 @@ $list_status_tgr = array(
 						<hr style="border-top: 1px dashed #c1c1c1">
 						<div class="form-group row">
 							<label class="col-sm-3 col-form-label">Satuan Kerja Eselon I</label>
-							<div class="col-sm-9">
-								<div class="row pt-2"> <?php 
-									// Ambil data eselon yang sudah terpilih (jika mode edit)
-									$selected_eselon = isset($eselon) ? $eselon : array();
-									
-									if (!empty($list_eselon)):
-										foreach ($list_eselon as $id_eselon => $kode_eselon): 
-											// Cek apakah ID eselon ini ada di dalam daftar yang sudah tersimpan
-											$checked = in_array($id_eselon, $selected_eselon) ? 'checked' : '';
-									?>
-										<div class="col-sm-4 mb-3"> <div class="custom-control custom-checkbox">
-												<input class="custom-control-input custom-control-input-danger" 
-													type="checkbox" 
-													name="eselon[]" 
-													id="eselon_<?= $id_eselon ?>" 
-													value="<?= $id_eselon ?>" 
-													<?= $checked ?>>
-												<label class="custom-control-label" for="eselon_<?= $id_eselon ?>" style="font-weight: 500; cursor: pointer; user-select: none;">
-													<?= $kode_eselon ?>
-												</label>
+								<div class="col-sm-9">
+									<div class="row pt-2">
+										<?php
+										// 1. Pastikan $selected_eselon selalu berbentuk Array
+										$selected_eselon = (isset($eselon) && is_array($eselon)) ? array_filter($eselon) : array();
+
+										// 2. Fallback otomatis saat Mode Edit: jika dari Controller $eselon kosong, ambil langsung dari database
+										if (empty($selected_eselon) && !empty($detail->id)) {
+											// Cek untuk form Temuan (z_audit_eksternal_satker)
+											$q_satker_temuan = $this->db->select('a.satker_id, b.esselon_id')
+												->from('z_audit_eksternal_satker a')
+												->join('z_manajemen_auditee b', 'a.satker_id = b.id', 'LEFT')
+												->where('a.temuan_id', $detail->id)
+												->where('a.deleted', 0)
+												->get()->result();
+
+											foreach ($q_satker_temuan as $r_st) {
+												$selected_eselon[] = !empty($r_st->esselon_id) ? $r_st->esselon_id : $r_st->satker_id;
+											}
+											$selected_eselon = array_unique(array_filter($selected_eselon));
+										}
+
+										if (!empty($list_eselon)):
+											foreach ($list_eselon as $id_eselon => $kode_eselon):
+												// 3. Lewati opsi default seperti '' (Pilih Satuan Kerja) atau 'ALL' (Pilih Semua) agar tidak ikut jadi checkbox
+												if ($id_eselon === '' || $id_eselon === 'ALL' || $id_eselon === 0 || $id_eselon === '0') {
+													continue;
+												}
+
+												// 4. Ubah tampilan SEKJEN menjadi SETJEN secara otomatis
+												$label_eselon = str_replace('SEKJEN', 'SETJEN', $kode_eselon);
+
+												// 5. Cek apakah ID eselon ini ada di dalam daftar yang sudah tersimpan
+												$checked = in_array($id_eselon, $selected_eselon) ? 'checked' : '';
+										?>
+											<div class="col-sm-4 mb-3">
+												<div class="custom-control custom-checkbox">
+													<input class="custom-control-input custom-control-input-danger" 
+														type="checkbox" 
+														name="eselon[]" 
+														id="eselon_<?= $id_eselon ?>" 
+														value="<?= $id_eselon ?>" 
+														<?= $checked ?>>
+													<label class="custom-control-label" for="eselon_<?= $id_eselon ?>" style="font-weight: 500; cursor: pointer; user-select: none;">
+														<?= $label_eselon ?>
+													</label>
+												</div>
 											</div>
-										</div>
-									<?php 
-										endforeach; 
-									else:
-									?>
-										<div class="col-sm-12 text-muted"><em>Tidak ada data Satuan Kerja.</em></div>
-									<?php endif; ?>
+										<?php 
+											endforeach; 
+										else:
+										?>
+											<div class="col-sm-12 text-muted"><em>Tidak ada data Satuan Kerja.</em></div>
+										<?php endif; ?>
+									</div>
 								</div>
-							</div>
 						</div>
 				
 						<hr style="border-top: 1px dashed #c1c1c1">
@@ -264,10 +302,16 @@ $list_status_tgr = array(
 												</textarea>
 											</div>
 											<div class="tab-pane fade" id="sebab" role="tabpanel" aria-labelledby="sebab-tab">
-												<textarea type="text" class="form-control textarea" name="sebab" placeholder="Sebab">
-													<?= $detail->sebab ?>
-												</textarea>
-											</div>
+                                                <div class="form-group row">
+                                                    <label class="col-sm-3 col-form-label">Kode Penyebab</label>
+                                                    <div class="col-sm-9">
+                                                        <?= form_dropdown('kode_penyebab', $list_penyebab, set_value('kode_penyebab', isset($detail->kode_penyebab) ? $detail->kode_penyebab : ''), '', "id='kode_penyebab' class='form-control select2' style='width: 100%;'") ?>
+                                                    </div>
+                                                </div>
+                                                <textarea type="text" class="form-control textarea" name="sebab" placeholder="Sebab">
+                                                   <?= $detail->sebab ?>
+                                                </textarea>
+                                            </div>
 											<div class="tab-pane fade" id="akibat" role="tabpanel" aria-labelledby="akibat-tab">
 												<textarea type="text" class="form-control textarea" name="akibat" placeholder="Akibat">
 													<?= $detail->akibat ?>
@@ -282,7 +326,7 @@ $list_status_tgr = array(
 						<div class="form-group row">
 							<label class="col-sm-3 col-form-label">Total Nilai Temuan</label>
 							<div class="col-sm-3">
-								<input type="number" class="form-control" name="nilai" id="nilai" value="<?= $detail->nilai * 1 ?>" placeholder="Nilai Temuan">
+								<input type="number" step="0.01" class="form-control" name="nilai" id="nilai" value="<?= $detail->nilai * 1 ?>" placeholder="Nilai Temuan">
 							</div>
 						</div>
 						<!-- <hr style="border-top: 1px dashed #c1c1c1">
@@ -297,15 +341,14 @@ $list_status_tgr = array(
 						<div class="form-group row">
 							<label class="col-sm-3 col-form-label">Nilai TGR</label>
 							<div class="col-sm-3">
-								<input type="number" class="form-control" name="nilai_tgr" id="nilai_tgr" value="<?= $detail->nilai_tgr * 1 ?>" placeholder="Nilai TGR">
+									<input type="number" step="0.01" class="form-control" name="nilai_tgr" id="nilai_tgr" value="<?= $detail->nilai_tgr * 1 ?>" placeholder="Nilai TGR">
 							</div>
 						</div>
 						<hr style="border-top: 1px dashed #c1c1c1">
 						<div class="form-group row">
 							<label class="col-sm-3 col-form-label">Nilai Non TGR / Setor / Pengembalian</label>
 							<div class="col-sm-3">
-								<input type="number" class="form-control" name="nilai_nontgr" id="nilai_nontgr" value="<?= $detail->nilai_nontgr * 1 ?>" placeholder="Nilai Non TGR / Setor / Pengembalian">
-							</div>
+								<input type="number" step="0.01" class="form-control" name="nilai_nontgr" id="nilai_nontgr" value="<?= $detail->nilai_nontgr * 1 ?>" placeholder="Nilai Non TGR / Setor / Pengembalian">
 						</div>
 						<hr style="border-top: 1px dashed #c1c1c1">
 						<div class="form-group row">
@@ -370,7 +413,7 @@ $list_status_tgr = array(
 
 		$('#back').bind('click', function(e) {
 			e.preventDefault();
-			window.location.replace("<?php echo site_url(); ?>tlhp/eksternal/temuan/<?= base64_encode($eksternal_id) ?>");
+			window.location.href = "<?php echo site_url(); ?>tlhp/eksternal/temuan/<?= base64_encode($eksternal_id) ?>";
 		});
 
 		$('#kode_kelompok').on('change', function() {
@@ -424,59 +467,73 @@ $list_status_tgr = array(
 		// 		}
 		// 	});
 		// });
-		$('#jenis_unit').on('change', function () {
-			let val = $(this).val();
+		var savedProvinsi  = "<?= isset($detail->provinsi_id) ? $detail->provinsi_id : '' ?>";
+        var savedKabupaten = "<?= isset($detail->kabupaten_id) ? $detail->kabupaten_id : '' ?>";
 
-			if (val === 'daerah') {
-				$('#wrap_provinsi').removeClass('dnone');
-				$('#wrap_kabupaten').removeClass('dnone');
-			} else {
-				$('#wrap_provinsi').addClass('dnone');
-				$('#wrap_kabupaten').addClass('dnone');
-			}
-		});
+        var selectedProvArray = savedProvinsi ? savedProvinsi.split(',').map(function(s) { return s.trim(); }).filter(Boolean) : [];
+        var selectedKabArray  = savedKabupaten ? savedKabupaten.split(',').map(function(s) { return s.trim(); }).filter(Boolean) : [];
 
-		// Load Provinsi saat halaman siap
-				function loadProvinsi() {
-					$.ajax({
-						url: "<?= site_url('tlhp/eksternal/get_provinsi') ?>",
-						type: "GET",
-						dataType: "json",
-						success: function(res) {
-							let html = '<option value="">Pilih Provinsi</option>';
-							$.each(res, function(i, v) {
-								// v.id dan v.nama sesuai dengan kolom di tabel z_provinsi
-								html += `<option value="${v.id}">${v.nama}</option>`;
-							});
-							$('#provinsi').html(html);
-						}
-					});
-				}
+        $('#jenis_unit').on('change', function () {
+            let val = $(this).val();
+            if (val === 'daerah') {
+                $('#wrap_provinsi').removeClass('dnone');
+                $('#wrap_kabupaten').removeClass('dnone');
+            } else {
+                $('#wrap_provinsi').addClass('dnone');
+                $('#wrap_kabupaten').addClass('dnone');
+                $('#provinsi').val(null).trigger('change.select2');
+                $('#kabupaten').html('').trigger('change.select2');
+            }
+        });
 
-				// Load Kabupaten ketika Provinsi berubah
-				$('#provinsi').on('change', function () {
-					let id = $(this).val();
-					if(id !== "") {
-						$.ajax({
-							url: "<?= site_url('tlhp/eksternal/get_kabupaten') ?>",
-							type: "POST",
-							data: { id_provinsi: id }, // Mengirimkan ID provinsi
-							dataType: "json",
-							success: function(res) {
-								let html = '<option value="">Pilih Kabupaten</option>';
-								$.each(res, function(i, v) {
-									// v.id dan v.nama sesuai dengan kolom di tabel z_kabupaten
-									html += `<option value="${v.id}">${v.nama}</option>`;
-								});
-								$('#kabupaten').html(html);
-							}
-						});
-					} else {
-						$('#kabupaten').html('<option value="">Pilih Kabupaten</option>');
-					}
-				});
+        function loadProvinsi() {
+            $.ajax({
+                url: "<?= site_url('tlhp/eksternal/get_provinsi') ?>",
+                type: "GET",
+                dataType: "json",
+                success: function(res) {
+                    let html = '';
+                    $.each(res, function(i, v) {
+                        let sel = selectedProvArray.includes(String(v.id)) ? 'selected' : '';
+                        html += `<option value="${v.id}" ${sel}>${v.nama}</option>`;
+                    });
+                    $('#provinsi').html(html).trigger('change.select2');
 
-		// Panggil awal
-		loadProvinsi();
+                    if (selectedProvArray.length > 0) {
+                        loadKabupaten(selectedProvArray, selectedKabArray);
+                    }
+                }
+            });
+        }
+
+        function loadKabupaten(provIds, currentSelectedKab) {
+            if (provIds && provIds.length > 0) {
+                $.ajax({
+                    url: "<?= site_url('tlhp/eksternal/get_kabupaten') ?>",
+                    type: "POST",
+                    data: { id_provinsi: provIds },
+                    dataType: "json",
+                    success: function(res) {
+                        let html = '';
+                        $.each(res, function(i, v) {
+                            let sel = (currentSelectedKab && currentSelectedKab.includes(String(v.id))) ? 'selected' : '';
+                            let labelKab = v.nama_provinsi ? `${v.nama} (${v.nama_provinsi})` : v.nama;
+                            html += `<option value="${v.id}" ${sel}>${labelKab}</option>`;
+                        });
+                        $('#kabupaten').html(html).trigger('change.select2');
+                    }
+                });
+            } else {
+                $('#kabupaten').html('').trigger('change.select2');
+            }
+        }
+
+        $('#provinsi').on('change', function () {
+            let provIds = $(this).val() || [];
+            let currentKabIds = $('#kabupaten').val() || selectedKabArray;
+            loadKabupaten(provIds, currentKabIds);
+        });
+
+        loadProvinsi();
 	});
 </script>
