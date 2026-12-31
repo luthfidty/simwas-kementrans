@@ -355,10 +355,11 @@ class Pengawasan extends Cms_Controller {
 	{
 		$this->auth->restrict('Parameter.Pengawasan.Sub_kelompok_temuan');
 		$this->db->select("a.*, b.nama as kelompok_temuan", false);
-		$this->db->from("z_parameter_pengawasan_kelompok_temuan_sub a");
-		$this->db->join("z_parameter_pengawasan_kelompok_temuan b","a.kode_kelompok = b.kode");
-		$this->db->where("a.deleted", 0);
-		$result = $this->db->get()->result();
+        $this->db->from("z_parameter_pengawasan_kelompok_temuan_sub a");
+        $this->db->join("z_parameter_pengawasan_kelompok_temuan b", "a.kode_kelompok = b.kode AND a.kategori = b.kategori AND b.deleted = 0", "LEFT");
+        $this->db->where("a.deleted", 0);
+        $this->db->order_by("a.kategori DESC, a.kode_kelompok ASC, a.kode ASC");
+        $result = $this->db->get()->result();
 		Template::set('result',$result);
 		Template::set('toolbar_title','Daftar Sub Kelompok Temuan');
 		Template::render();
@@ -477,12 +478,13 @@ class Pengawasan extends Cms_Controller {
 	{
 		$this->auth->restrict('Parameter.Pengawasan.Jenis_temuan');
 		$this->db->select("a.*, b.nama as kelompok_temuan, c.nama as kelompok_sub_temuan", false);
-		$this->db->from("z_parameter_pengawasan_kelompok_temuan_jenis a");
-		$this->db->join("z_parameter_pengawasan_kelompok_temuan b","a.kode_kelompok = b.kode");
-		$this->db->join("z_parameter_pengawasan_kelompok_temuan_sub c","a.kode_sub_kelompok = c.kode");
-		$this->db->where("a.deleted", 0);
-		$this->db->group_by("a.id");
-		$result = $this->db->get()->result();
+        $this->db->from("z_parameter_pengawasan_kelompok_temuan_jenis a");
+        $this->db->join("z_parameter_pengawasan_kelompok_temuan b", "a.kode_kelompok = b.kode AND a.kategori = b.kategori AND b.deleted = 0", "LEFT");
+        $this->db->join("z_parameter_pengawasan_kelompok_temuan_sub c", "a.kode_kelompok = c.kode_kelompok AND a.kode_sub_kelompok = c.kode AND a.kategori = c.kategori AND c.deleted = 0", "LEFT");
+        $this->db->where("a.deleted", 0);
+        $this->db->group_by("a.id");
+        $this->db->order_by("a.kategori DESC, a.kode_kelompok ASC, a.kode_sub_kelompok ASC, a.kode ASC");
+        $result = $this->db->get()->result();
 		Template::set('result',$result);
 		Template::set('toolbar_title','Daftar Jenis Temuan');
 		Template::render();
@@ -729,10 +731,11 @@ class Pengawasan extends Cms_Controller {
 	public function kelompok_rekomendasi() 
 	{
 		$this->auth->restrict('Parameter.Pengawasan.Kelompok_rekomendasi');
-		$this->db->select("*", false);
-		$this->db->from("z_parameter_pengawasan_kelompok_rekomendasi");
-		$this->db->where("deleted", 0);
-		$result = $this->db->get()->result();
+        $this->db->select("*", false);
+        $this->db->from("z_parameter_pengawasan_kelompok_rekomendasi");
+        $this->db->where("deleted", 0);
+        $this->db->order_by("kategori DESC, kode ASC");
+        $result = $this->db->get()->result();
 		Template::set('result',$result);
 		Template::set('toolbar_title','Daftar Kelompok Rekomendasi');
 		Template::render();

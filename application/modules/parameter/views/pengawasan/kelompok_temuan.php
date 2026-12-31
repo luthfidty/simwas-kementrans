@@ -18,7 +18,8 @@
 									<td align="center" width="1%">No</td>
 									<td>Kode Kelompok Temuan</td>
 									<td>Kelompok Temuan</td>
-									<td align="center">Aksi</td>
+                                    <td align="center">Kategori</td>
+                                    <td align="center">Aksi</td>
 								</tr>
 							</thead>
 							<tbody>
@@ -31,7 +32,10 @@
 										<td align="center"><?=$no++?>.</td>
 										<td><?=$row->kode?></td>
 										<td><?=$row->nama?></td>
-										<td width="15%" align="center">
+                                            <td align="center">
+                                                <span class="badge <?= ($row->kategori == 'INTERNAL') ? 'badge-info' : 'badge-primary' ?>"><?=$row->kategori?></span>
+                                            </td>
+                                            <td width="15%" align="center">
 											<a class="btn bg-gradient-warning action-ubah-<?=$row->id?> btn-xs" title="Ubah Data Kelompok Temuan"><i class="fa fa-edit"></i> Ubah</a>
 											<a onclick="return confirm('Apakah anda yakin data tersebut akan dihapus?')" href="<?php echo site_url();?>parameter/pengawasan/kelompok_temuan_delete/<?=$row->id?>" class="btn bg-gradient-danger btn-xs" title="Hapus Data Kelompok Temuan"><i class="fa fa-times"></i> Hapus</a>
 										</td>
